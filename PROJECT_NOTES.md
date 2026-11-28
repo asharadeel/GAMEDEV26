@@ -41,6 +41,7 @@ All project content lives in `Assets/`:
   - `UI/` - buttons, menus and the player HUD
   - `Weapons/` - weapon types and projectiles
   - `World/` - things in the level the player interacts with (doors, hub portals and menu zones)
+- `adminPanel/` - the **admin panel, for testing only** (see adminPanel below). `AdminPanel.cs`, `AdminPanelSections.cs`, `Resources/AdminPanel.prefab`
 - `UI/` - UI prefabs
   - `MobHealthBar` - health bar shown above mobs
   - `GeneralPopUpWindow` - standard pop-up: centred box with a title, one action button and a Close button. Already has `InactiveOnStart` and `OverlayUI`. Use it as a menu's `Frame` for prompts (see UI POLICY in `AUTOMATIONS.md`)
@@ -166,6 +167,7 @@ All controls use the Input System package and are set up in one place, `Scripts/
 | H | Hide / show the player UI |
 | F | Flashlight on / off (points where you aim) |
 | Esc | Menu |
+| P | Admin panel (testing only) |
 
 # Scripts
 All scripts are in `Assets/Scripts/`.
@@ -181,7 +183,7 @@ All scripts are in `Assets/Scripts/`.
   - The ball takes the profile's colour (only when a profile was picked on the Main Menu)
   - `uiEnabled` (static) - true while a menu with `OverlayUI` is open, all movement and camera controls stop
   - Right click + drag spins the camera (`Rotate Speed`), scroll zooms Orthographic Size between `Min Zoom` (8) and `Max Zoom` (20) in steps of `Zoom Step` (1), starting at `Start Zoom` (10)
-  - `Camera Settings` controls the camera (Camera, Pitch, Yaw, Roll, Distance, Orthographic Size). The camera follows the player and always uses these values, change them here not on the camera
+  - `Camera Settings` controls the camera (Camera, Pitch, Yaw, Roll, Distance, Orthographic Size, `Orthographic`: off = perspective using `Field Of View`, and scroll then zooms the FOV between `Min Fov` and `Max Fov`). The camera follows the player and always uses these values, change them here not on the camera
 - `DayNight.cs` - goes on GameController
   - Rotates the Directional Light (sun) for a day/night cycle and fades it out at night
   - `Sun` is the light, `Day Length` is seconds per day, `Time Of Day` is where the day starts (0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset), `Max Intensity` is noon brightness. At night the same light becomes a dim blue moon (`Moon Intensity` 0.3, `Moon Colour`) so it never goes fully black
@@ -208,6 +210,7 @@ All scripts are in `Assets/Scripts/`.
   - To add a new stat: add a private `[SerializeField]` field and a public property
 - `PlayerStats.cs` - goes on the Player
   - `TakeDamage(amount)` - mobs and enemy shots call this to lower health
+  - `invincible` (hidden) - no damage while true, set by the admin panel
   - Hunger and thirst each drop by 1 every 5 seconds (`Hunger Drop Every`, `Thirst Drop Every`)
   - While hunger or thirst is at 25 or below (`Low Level`), health drops by 1 every 8 seconds (`Health Drop Every`)
   - Stamina drains while sprinting and refills otherwise
@@ -392,6 +395,26 @@ Loot (each rolled separately when the mob dies):
 - `OnClickMoveToPos.cs` - on a Button: moves the player (tagged `Player`) to `Target`'s position when clicked. Used by the Enter Building pop-up's Enter button
 - `FaceCamera.cs` - keeps a label turned towards the camera (used for the names above the portals and stalls). With `Face Player Within` above 0, while the player is that close it smoothly turns to point straight at the camera (which follows the player), so it turns as they walk around it and always reads square-on; it turns back when they leave (`Turn Speed`). The SHOP, INVENTORY and SKILL TREE signs use 10
 - `InactiveOnStart.cs` - turns its object off when the scene starts. Leave the object switched on in the editor, otherwise this won't run until it's first enabled
+
+## adminPanel/ (testing only)
+The admin panel is **only for testing**, it isn't part of the game. Written by Claude (Anthropic), owner Ashar.
+- Press **P** in any scene to open/close it (`GameInput.AdminPanel`). It's a scrolling side panel on the right 20% of the screen (`Width Percent` on the prefab)
+- Nothing goes in a scene: `AdminPanel` spawns `Resources/AdminPanel.prefab` by itself when the game starts and keeps it across scene loads (`DontDestroyOnLoad`). It rebuilds its rows on every scene load so it only shows what that scene has
+- The prefab only holds settings (built-in font and UI sprites, `Width Percent`, `Start Open`, `Include In Builds`: untick to keep it out of WebGL/exe builds). The UI itself is built in code: `AdminPanel` container (always on) > `Frame` (P toggles it) > `Panel` > title bar + scroll view, following the UI POLICY layers
+- While you type in one of its fields, or the mouse is over it, its `InputBlocker` (an `OverlayUI`) freezes the player, so typing numbers doesn't eat food and clicks don't shoot
+- `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`)
+- `AdminPanelSections.cs` - every control, one method per section:
+  - **Info**: scene, profile, FPS
+  - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, current velocity
+  - **Collision and stats**: no collision (collider and gravity off, Space flies up, Ctrl down, fly speed), invincible, freeze hunger/thirst/stamina, health/stamina/hunger/thirst sliders, refill all, kill player (tests the death screen)
+  - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
+  - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, top-down, reset to the scene's values
+  - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level
+  - **Items**: unlock all weapons, unlock all skill nodes, ores (+1/+10/0), stored food and drink (+1/+5/0), armour (+1/wear), repair worn armour
+  - **World**: time scale (pause/1x/2x), time of day and day length (scenes with `DayNight`), mobs alive, kill all mobs
+  - **Scenes and save**: load any scene in Build Settings, reload, save profile now
+- Cheats (no collision, invincible, freeze) stay on across scene loads until switched off
+- **Adding something that can be tuned?** Add a control for it here too (see `CLAUDE.md` and `AUTOMATIONS.md` > Admin Panel)
 
 ## Scripts/Editor/
 - `RingLine.cs` - draws a flat 1-unit circle with a LineRenderer, used for the radius rings (`RadiusUI`, `DoorInteract`, boss slam warning). Written with Claude (Anthropic), owner cthullu96
