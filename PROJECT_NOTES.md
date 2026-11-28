@@ -407,6 +407,7 @@ The admin panel is **only for testing**, it isn't part of the game. Written by C
   - **Info**: scene, profile, FPS
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, current velocity
   - **Collision and stats**: no collision (collider and gravity off, Space flies up, Ctrl down, fly speed), invincible, freeze hunger/thirst/stamina, health/stamina/hunger/thirst sliders, refill all, kill player (tests the death screen)
+  - **Survival**: exact health, Hit 10/25 (through armour, like a mob), Heal 25, Health 1, hunger/thirst to 20, stamina 0, every `PlayerStats` rate (hunger/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen), worn armour's shield
   - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
   - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, top-down, reset to the scene's values
   - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level

@@ -69,6 +69,7 @@ public partial class AdminPanel
         InfoSection();
         PlayerSection();
         CheatSection();
+        SurvivalSection();
         PositionSection();
         CameraSection();
         CurrencySection();
@@ -142,6 +143,56 @@ public partial class AdminPanel
                     invincible = false;   // or it would heal straight back
                     P.Health = 0f;
                 }));
+    }
+
+    //PlayerStats' drain/regen rates, damage tests and the armour shield
+    void SurvivalSection()
+    {
+        Header("Survival");
+        if (stats == null)
+        {
+            Note("No player in this scene");
+            return;
+        }
+
+        FieldRow("Exact health", () => Num(P.Health), s =>
+        {
+            if (TryNumber(s, out float v))
+                P.Health = v;
+        });
+        Buttons(("Hit 10", () => stats.TakeDamage(10f)), ("Hit 25", () => stats.TakeDamage(25f)),
+                ("Heal 25", () => P.Health += 25f), ("Health 1", () => P.Health = 1f));
+        Note("Hits go through armour first, like a mob's (not while invincible)");
+        Buttons(("Hunger/thirst to 20", () =>
+                {
+                    P.Hunger = 20f;   // below Low level: health starts draining
+                    P.Thirst = 20f;
+                }),
+                ("Stamina 0", () => P.Stamina = 0f));
+
+        Note("Rates (seconds per -1 or +1)");
+        SliderRow("Hunger drop", 0.1f, 30f, () => stats.hungerDropEvery, v => stats.hungerDropEvery = v, "0.0");
+        SliderRow("Thirst drop", 0.1f, 30f, () => stats.thirstDropEvery, v => stats.thirstDropEvery = v, "0.0");
+        SliderRow("Health drop", 0.1f, 30f, () => stats.healthDropEvery, v => stats.healthDropEvery = v, "0.0");
+        SliderRow("Health regen", 0.1f, 10f, () => stats.regenEvery, v => stats.regenEvery = v, "0.0");
+        Note("Levels");
+        SliderRow("Low level", 0f, PlayerProfile.MaxStat, () => stats.lowLevel, v => stats.lowLevel = v, "0");
+        SliderRow("Well fed level", 0f, PlayerProfile.MaxStat, () => stats.wellFedLevel, v => stats.wellFedLevel = v, "0");
+        Note("Stamina (per second)");
+        SliderRow("Sprint cost", 0f, 100f, () => stats.sprintCost, v => stats.sprintCost = v, "0");
+        SliderRow("Stamina regen", 0f, 100f, () => stats.staminaRegen, v => stats.staminaRegen = v, "0");
+
+        Note("Armour shield (worn armour)");
+        Info(() =>
+        {
+            ArmorData worn = ProfileManager.GetEquippedArmor();
+            return worn == null ? "No armour worn" : worn.displayName + ": " + Num(P.ArmorShield, "0") + " / " + Num(worn.healthBonus, "0");
+        });
+        SliderRow("Shield", 0f, 200f, () => P.ArmorShield, v =>
+        {
+            ArmorData worn = ProfileManager.GetEquippedArmor();
+            P.ArmorShield = worn != null ? Mathf.Min(v, worn.healthBonus) : 0f;
+        }, "0");
     }
 
     void PositionSection()
