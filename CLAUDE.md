@@ -11,7 +11,7 @@ Instructions for Claude Code (and other AI assistants) working in this Unity pro
 `Assets/adminPanel/` holds the admin panel: a side panel opened with **P** in every scene. It exists **solely for testing**: speed, no collision, camera (orthographic/perspective, FOV...), teleporting, coins/XP, items, time of day and scene loading.
 
 **Whenever you add or change a feature that has a value someone could adjust or give** (a player stat, movement setting, camera setting, currency, new item category, world/time setting, or a cheat that would help test it), **add a control for it to the admin panel in the same change**:
-1. Add the row in `Assets/adminPanel/AdminPanelSections.cs` (the matching section, or a new section method called from `BuildSections()`), using the helpers in `AdminPanel.cs` (`Header`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`, `CountRow`)
+1. Add the row in `Assets/adminPanel/AdminPanelSections.cs` (the matching section, or a new section method called from `BuildSections()`), using the helpers in `AdminPanel.cs` (`Header` (starts a dropdown section), `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`, `CountRow`)
 2. Go through `ProfileManager` / `PlayerProfile` setters or the component's public fields, so values stay in range and save
 3. Show a `Note` instead of erroring when the scene doesn't have what the control needs
 4. List it under `adminPanel/` in `PROJECT_NOTES.md`

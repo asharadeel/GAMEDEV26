@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       AdminPanel
-// Version:     1.0
+// Version:     1.1
 // Written by:  Claude (Anthropic), for Ashar
 //              ai use: written by claude (anthropic) with claude code, owner Ashar
 // Description: TESTING ONLY. A side panel (right 20% of the screen)
@@ -9,8 +9,8 @@
 //              placed in a scene, and it survives scene changes.
 //              This file is the core: spawning, the P key, the
 //              Canvas/Frame/Panel/scroll view and the small helpers
-//              that make rows (headers, buttons, sliders, toggles,
-//              fields). The controls themselves are in
+//              that make rows (dropdown sections, buttons, sliders,
+//              toggles, fields). The controls themselves are in
 //              AdminPanelSections.cs, add new ones there.
 // ============================================================
 
@@ -61,6 +61,20 @@ public partial class AdminPanel : MonoBehaviour
     private readonly List<Action> refreshers = new List<Action>();        // labels, sliders, toggles: kept live
     private readonly List<Action> fieldRefreshers = new List<Action>();   // input fields: only on open / scene load
     private float refreshTimer;
+
+    //dropdown sections
+    class Section
+    {
+        public string title;
+        public GameObject body;
+        public Text arrow;
+    }
+    private readonly List<Section> sections = new List<Section>();
+    private Transform currentParent;   // rows go here: the open section's body
+    private GameObject currentBody;
+    static readonly Dictionary<string, bool> expanded = new Dictionary<string, bool>();   // kept across scene loads
+    const string ArrowOpen = "▼";     // ▼
+    const string ArrowClosed = "►";   // ►
 
     //SPAWNING
     //runs once when the game starts, whatever scene it starts in
@@ -262,8 +276,8 @@ public partial class AdminPanel : MonoBehaviour
         content.pivot = new Vector2(0.5f, 1f);
         content.sizeDelta = Vector2.zero;
         VerticalLayoutGroup v = content.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.padding = new RectOffset(10, 8, 8, 20);
-        v.spacing = 4f;
+        v.padding = new RectOffset(8, 8, 8, 20);
+        v.spacing = 6f;
         v.childControlWidth = true;
         v.childControlHeight = true;
         v.childForceExpandWidth = true;
@@ -295,8 +309,13 @@ public partial class AdminPanel : MonoBehaviour
     {
         refreshers.Clear();
         fieldRefreshers.Clear();
+        sections.Clear();
         for (int i = content.childCount - 1; i >= 0; i--)
             Destroy(content.GetChild(i).gameObject);
+
+        currentParent = content;
+        currentBody = null;
+        Buttons(("Expand all", () => SetAllSections(true)), ("Collapse all", () => SetAllSections(false)));
 
         BuildSections();   // AdminPanelSections.cs
         RefreshFields();
@@ -327,15 +346,90 @@ public partial class AdminPanel : MonoBehaviour
         }
     }
 
-    // section title
-    void Header(string title)
+    // starts a dropdown section: a header bar that opens/closes it, every row after it goes inside
+    // (until the next Header). openByDefault is only used the first time, then it remembers
+    void Header(string title, bool openByDefault = false)
     {
-        Transform row = Row(34f);
-        Text t = Label(row, title.ToUpper(), 1f);
-        t.color = HeaderColour;
-        t.fontSize = 17;
-        t.fontStyle = FontStyle.Bold;
-        t.alignment = TextAnchor.LowerLeft;
+        RectTransform root = NewRect("Section " + title, content);
+        VerticalLayoutGroup rv = root.gameObject.AddComponent<VerticalLayoutGroup>();
+        rv.spacing = 4f;
+        rv.childControlWidth = true;
+        rv.childControlHeight = true;
+        rv.childForceExpandWidth = true;
+        rv.childForceExpandHeight = false;
+
+        //header bar
+        GameObject bar = DefaultControls.CreateButton(Res);
+        bar.name = "Header";
+        bar.transform.SetParent(root, false);
+        LayoutElement le = bar.AddComponent<LayoutElement>();
+        le.minHeight = 32f;
+        le.preferredHeight = 32f;
+        bar.GetComponent<Image>().color = Color.white;
+        Button button = bar.GetComponent<Button>();
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        ColorBlock cb = button.colors;
+        cb.normalColor = new Color(0.13f, 0.15f, 0.19f, 1f);
+        cb.selectedColor = cb.normalColor;
+        cb.highlightedColor = new Color(0.19f, 0.22f, 0.28f, 1f);
+        cb.pressedColor = new Color(0.25f, 0.3f, 0.38f, 1f);
+        button.colors = cb;
+
+        Text arrow = bar.GetComponentInChildren<Text>();
+        StyleText(arrow, "", HeaderColour);
+        arrow.fontSize = 16;
+        arrow.fontStyle = FontStyle.Bold;
+        arrow.alignment = TextAnchor.MiddleLeft;
+        arrow.rectTransform.offsetMin = new Vector2(10f, 0f);
+
+        //body: the section's rows
+        RectTransform body = NewRect("Body", root);
+        VerticalLayoutGroup bv = body.gameObject.AddComponent<VerticalLayoutGroup>();
+        bv.padding = new RectOffset(4, 0, 2, 6);
+        bv.spacing = 4f;
+        bv.childControlWidth = true;
+        bv.childControlHeight = true;
+        bv.childForceExpandWidth = true;
+        bv.childForceExpandHeight = false;
+
+        Section s = new Section { title = title, body = body.gameObject, arrow = arrow };
+        sections.Add(s);
+        if (!expanded.ContainsKey(title))
+            expanded[title] = openByDefault;
+        SetSection(s, expanded[title]);
+        button.onClick.AddListener(() =>
+        {
+            SetSection(s, !s.body.activeSelf);
+            Deselect();
+            Refresh();
+        });
+
+        currentParent = body;
+        currentBody = body.gameObject;
+    }
+
+    void SetSection(Section s, bool open)
+    {
+        expanded[s.title] = open;
+        s.body.SetActive(open);
+        s.arrow.text = (open ? ArrowOpen : ArrowClosed) + "  " + s.title.ToUpper();
+    }
+
+    void SetAllSections(bool open)
+    {
+        foreach (Section s in sections)
+            SetSection(s, open);
+    }
+
+    // keeps something up to date while its section is open
+    void Live(Action refresh)
+    {
+        GameObject body = currentBody;
+        refreshers.Add(() =>
+        {
+            if (body == null || body.activeInHierarchy)
+                refresh();
+        });
     }
 
     // grey line of text that stays up to date
@@ -345,7 +439,18 @@ public partial class AdminPanel : MonoBehaviour
         Text t = Label(row, "", 1f);
         t.color = DimTextColour;
         t.fontSize = 13;
-        refreshers.Add(() => t.text = text());
+        Live(() => t.text = text());
+    }
+
+    // small sub-heading inside a section
+    void SubHeader(string text)
+    {
+        Transform row = Row(24f);
+        Text t = Label(row, text, 1f);
+        t.color = HeaderColour * 0.85f;
+        t.fontSize = 13;
+        t.fontStyle = FontStyle.Bold;
+        t.alignment = TextAnchor.LowerLeft;
     }
 
     // one line of grey text, e.g. "No player in this scene"
@@ -392,7 +497,7 @@ public partial class AdminPanel : MonoBehaviour
             set(v);
             value.text = Num(v, format);
         });
-        refreshers.Add(() =>
+        Live(() =>
         {
             float current = get();
             if (!Dragging(go))
@@ -427,7 +532,7 @@ public partial class AdminPanel : MonoBehaviour
             set(v);
             Deselect();
         });
-        refreshers.Add(() => toggle.SetIsOnWithoutNotify(get()));
+        Live(() => toggle.SetIsOnWithoutNotify(get()));
     }
 
     // label | field | Set (Enter in the field works too)
@@ -497,7 +602,7 @@ public partial class AdminPanel : MonoBehaviour
 
     Transform Row(float height = RowHeight)
     {
-        RectTransform r = NewRect("Row", content);
+        RectTransform r = NewRect("Row", currentParent != null ? currentParent : content);
         HorizontalLayoutGroup h = r.gameObject.AddComponent<HorizontalLayoutGroup>();
         h.spacing = 4f;
         h.childControlWidth = true;

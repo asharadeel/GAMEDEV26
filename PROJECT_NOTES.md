@@ -402,16 +402,20 @@ The admin panel is **only for testing**, it isn't part of the game. Written by C
 - Nothing goes in a scene: `AdminPanel` spawns `Resources/AdminPanel.prefab` by itself when the game starts and keeps it across scene loads (`DontDestroyOnLoad`). It rebuilds its rows on every scene load so it only shows what that scene has
 - The prefab only holds settings (built-in font and UI sprites, `Width Percent`, `Start Open`, `Include In Builds`: untick to keep it out of WebGL/exe builds). The UI itself is built in code: `AdminPanel` container (always on) > `Frame` (P toggles it) > `Panel` > title bar + scroll view, following the UI POLICY layers
 - While you type in one of its fields, or the mouse is over it, its `InputBlocker` (an `OverlayUI`) freezes the player, so typing numbers doesn't eat food and clicks don't shoot
-- `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`)
-- `AdminPanelSections.cs` - every control, one method per section:
-  - **Info**: scene, profile, FPS
+- Every section is a **dropdown**: click its header bar to open/close it (▼ open, ► closed). **Expand all** / **Collapse all** sit at the top. Info, Player and Stats start open, and open/closed is remembered across scene loads. Closed sections don't update, so they cost nothing
+- `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`)
+- `AdminPanelSections.cs` - every control, one method per section, in this order:
+  - **Info**: scene, profile, FPS, time scale
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, current velocity
-  - **Collision and stats**: no collision (collider and gravity off, Space flies up, Ctrl down, fly speed), invincible, freeze hunger/thirst/stamina, health/stamina/hunger/thirst sliders, refill all, kill player (tests the death screen)
-  - **Survival**: exact health, Hit 10/25 (through armour, like a mob), Heal 25, Health 1, hunger/thirst to 20, stamina 0, every `PlayerStats` rate (hunger/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen), worn armour's shield
+  - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
+  - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
   - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
   - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, top-down, reset to the scene's values
+  - **Survival rates**: every `PlayerStats` rate (food/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen)
+  - **Armour**: worn armour's shield (slider, Repair, Break, Take off), owned pieces (+1, Wear)
   - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level
-  - **Items**: unlock all weapons, unlock all skill nodes, ores (+1/+10/0), stored food and drink (+1/+5/0), armour (+1/wear), repair worn armour
+  - **Items**: unlock all weapons, unlock all skill nodes, ores (+1/+10/0), stored food and drink (+1/+5/0)
+  - **Scene menus**: a tick box for every menu in the scene (any Frame under a Canvas with `InactiveOnStart` or `OverlayUI`, plus Esc menus), named after its container: tick to open it, untick to close it, and **Close all menus**. Lets you test a menu without walking to it. Closing a menu this way only hides it, it doesn't press the menu's own Close button (e.g. closing `IntroMenu` here won't remove the welcome stall)
   - **World**: time scale (pause/1x/2x), time of day and day length (scenes with `DayNight`), mobs alive, kill all mobs
   - **Scenes and save**: load any scene in Build Settings, reload, save profile now
 - Cheats (no collision, invincible, freeze) stay on across scene loads until switched off

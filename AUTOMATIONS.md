@@ -390,7 +390,7 @@ The admin panel (`Assets/adminPanel/`, P in any scene) is **for testing only**. 
 
 ## Rules
 1. Controls go in `Assets/adminPanel/AdminPanelSections.cs`, in the section they belong to. A new kind of thing gets a new section method, called from `BuildSections()` in the order it should show
-2. Use the row helpers from `AdminPanel.cs`, don't build UI by hand: `Header`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow` (`CountRow` for "name: count [+1] [+10]")
+2. Use the row helpers from `AdminPanel.cs`, don't build UI by hand: `Header` (starts a dropdown section), `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow` (`CountRow` for "name: count [+1] [+10]")
 3. Go through the same code the game uses (`ProfileManager` / `PlayerProfile` setters, the component's public fields), so values stay in range and save
 4. If the section needs something from the scene (player, `DayNight`, mobs...), find it in `FindSceneObjects()` and show a `Note` when it isn't there. Never throw
 5. Don't place the prefab in scenes, it spawns by itself

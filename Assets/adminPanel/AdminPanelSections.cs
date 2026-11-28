@@ -1,26 +1,28 @@
 // ============================================================
 // Title:       AdminPanelSections
-// Version:     1.0
+// Version:     1.1
 // Written by:  Claude (Anthropic), for Ashar
 //              ai use: written by claude (anthropic) with claude code, owner Ashar
 // Description: TESTING ONLY. Every control on the admin panel, one
-//              method per section. The panel is rebuilt on every
-//              scene load, so sections can check what the scene has
-//              (player, day/night, mobs...).
+//              method per dropdown section. The panel is rebuilt on
+//              every scene load, so sections can check what the
+//              scene has (player, day/night, mobs, menus...).
 //
 //              ADDING A CONTROL: when you add something that can be
 //              tuned (a player stat, camera setting, currency, item,
 //              world setting), add a row to the matching section
 //              here, or a new section method called from
 //              BuildSections(). Row helpers (in AdminPanel.cs):
-//                Header("Title")                    section title
+//                Header("Title", openByDefault)     starts a dropdown section
+//                SubHeader("text")                  small heading inside one
 //                Info(() => "text")                 live grey text
 //                Note("text")                       fixed grey text
 //                Buttons(("Label", () => ...), ...) row of buttons
 //                SliderRow(label, min, max, get, set, format, whole)
 //                ToggleRow(label, get, set)
 //                FieldRow(label, get, apply, contentType)
-//              Then list it in PROJECT_NOTES.md (Admin Panel).
+//                CountRow(() => "name: n", ("+1", () => ...), ...)
+//              Then list it in PROJECT_NOTES.md (adminPanel).
 // ============================================================
 
 using System.Collections.Generic;
@@ -32,6 +34,7 @@ using UnityEngine.UI;
 public partial class AdminPanel
 {
     const float DefaultSpeed = 5f;   // PlayerProfile's starting speed
+    const float Max = PlayerProfile.MaxStat;
 
     //scene objects (found again on every scene load)
     private PlayerController player;
@@ -68,34 +71,35 @@ public partial class AdminPanel
     {
         InfoSection();
         PlayerSection();
-        CheatSection();
-        SurvivalSection();
+        StatsSection();
+        CollisionSection();
         PositionSection();
         CameraSection();
+        SurvivalRatesSection();
+        ArmourSection();
         CurrencySection();
         ItemSection();
+        MenusSection();
         WorldSection();
         SceneSection();
     }
 
     void InfoSection()
     {
-        Header("Info");
+        Header("Info", true);
         Info(() => "Scene: " + SceneManager.GetActiveScene().name);
         Info(() => ProfileManager.HasProfile
             ? "Profile: " + P.PlayerName + " (slot " + (ProfileManager.CurrentSlot + 1) + ")"
             : "Profile: none picked (testing save, profile.json)");
-        Info(() => "FPS: " + Mathf.RoundToInt(fps));
+        Info(() => "FPS: " + Mathf.RoundToInt(fps) + "   Time scale: " + Num(Time.timeScale));
     }
 
+    //movement
     void PlayerSection()
     {
-        Header("Player");
-        if (player == null)
-        {
-            Note("No player in this scene");
+        Header("Player", true);
+        if (!NeedPlayer())
             return;
-        }
 
         SliderRow("Speed", 0f, 30f, () => P.Speed, v => P.Speed = snapSpeed ? Mathf.Round(v) : v, "0.0");
         FieldRow("Exact speed", () => Num(P.Speed), s =>
@@ -120,89 +124,56 @@ public partial class AdminPanel
         });
     }
 
-    void CheatSection()
+    //health, food, thirst, stamina (all 0-100)
+    void StatsSection()
     {
-        Header("Collision and stats");
-        if (player == null)
-        {
-            Note("No player in this scene");
+        Header("Stats (0-100)", true);
+        if (!NeedPlayer())
             return;
-        }
+
+        SliderRow("Health", 0f, Max, () => P.Health, v => P.Health = v, "0", true);
+        SliderRow("Food (hunger)", 0f, Max, () => P.Hunger, v => P.Hunger = v, "0", true);
+        SliderRow("Thirst", 0f, Max, () => P.Thirst, v => P.Thirst = v, "0", true);
+        SliderRow("Stamina", 0f, Max, () => P.Stamina, v => P.Stamina = v, "0", true);
+        Buttons(("All 100", () => P.RefillAll()),
+                ("All 50", () => SetAllStats(50f)),
+                ("Food/thirst 20", () =>
+                {
+                    P.Hunger = 20f;   // under Low level: health starts draining
+                    P.Thirst = 20f;
+                }));
+
+        SubHeader("Damage tests");
+        Buttons(("Hit 10", () => stats.TakeDamage(10f)), ("Hit 25", () => stats.TakeDamage(25f)),
+                ("Heal 25", () => P.Health += 25f), ("Health 1", () => P.Health = 1f));
+        Note("Hits go through armour first, like a mob's");
+        Buttons(("Kill player", () =>
+        {
+            invincible = false;   // or it would heal straight back
+            P.Health = 0f;
+        }));
+
+        SubHeader("Cheats");
+        ToggleRow("Invincible (no damage)", () => invincible, v => invincible = v);
+        ToggleRow("Freeze food, thirst, stamina at 100", () => freezeSurvival, v => freezeSurvival = v);
+    }
+
+    void CollisionSection()
+    {
+        Header("Collision");
+        if (!NeedPlayer())
+            return;
 
         ToggleRow("No collision (fly: Space up, Ctrl down)", () => noclip, v => noclip = v);
         SliderRow("Fly speed", 1f, 40f, () => noclipSpeed, v => noclipSpeed = v, "0");
-        ToggleRow("Invincible (no damage)", () => invincible, v => invincible = v);
-        ToggleRow("Freeze hunger, thirst, stamina", () => freezeSurvival, v => freezeSurvival = v);
-        SliderRow("Health", 0f, PlayerProfile.MaxStat, () => P.Health, v => P.Health = v, "0");
-        SliderRow("Stamina", 0f, PlayerProfile.MaxStat, () => P.Stamina, v => P.Stamina = v, "0");
-        SliderRow("Hunger", 0f, PlayerProfile.MaxStat, () => P.Hunger, v => P.Hunger = v, "0");
-        SliderRow("Thirst", 0f, PlayerProfile.MaxStat, () => P.Thirst, v => P.Thirst = v, "0");
-        Buttons(("Refill all", () => P.RefillAll()),
-                ("Kill player", () =>
-                {
-                    invincible = false;   // or it would heal straight back
-                    P.Health = 0f;
-                }));
-    }
-
-    //PlayerStats' drain/regen rates, damage tests and the armour shield
-    void SurvivalSection()
-    {
-        Header("Survival");
-        if (stats == null)
-        {
-            Note("No player in this scene");
-            return;
-        }
-
-        FieldRow("Exact health", () => Num(P.Health), s =>
-        {
-            if (TryNumber(s, out float v))
-                P.Health = v;
-        });
-        Buttons(("Hit 10", () => stats.TakeDamage(10f)), ("Hit 25", () => stats.TakeDamage(25f)),
-                ("Heal 25", () => P.Health += 25f), ("Health 1", () => P.Health = 1f));
-        Note("Hits go through armour first, like a mob's (not while invincible)");
-        Buttons(("Hunger/thirst to 20", () =>
-                {
-                    P.Hunger = 20f;   // below Low level: health starts draining
-                    P.Thirst = 20f;
-                }),
-                ("Stamina 0", () => P.Stamina = 0f));
-
-        Note("Rates (seconds per -1 or +1)");
-        SliderRow("Hunger drop", 0.1f, 30f, () => stats.hungerDropEvery, v => stats.hungerDropEvery = v, "0.0");
-        SliderRow("Thirst drop", 0.1f, 30f, () => stats.thirstDropEvery, v => stats.thirstDropEvery = v, "0.0");
-        SliderRow("Health drop", 0.1f, 30f, () => stats.healthDropEvery, v => stats.healthDropEvery = v, "0.0");
-        SliderRow("Health regen", 0.1f, 10f, () => stats.regenEvery, v => stats.regenEvery = v, "0.0");
-        Note("Levels");
-        SliderRow("Low level", 0f, PlayerProfile.MaxStat, () => stats.lowLevel, v => stats.lowLevel = v, "0");
-        SliderRow("Well fed level", 0f, PlayerProfile.MaxStat, () => stats.wellFedLevel, v => stats.wellFedLevel = v, "0");
-        Note("Stamina (per second)");
-        SliderRow("Sprint cost", 0f, 100f, () => stats.sprintCost, v => stats.sprintCost = v, "0");
-        SliderRow("Stamina regen", 0f, 100f, () => stats.staminaRegen, v => stats.staminaRegen = v, "0");
-
-        Note("Armour shield (worn armour)");
-        Info(() =>
-        {
-            ArmorData worn = ProfileManager.GetEquippedArmor();
-            return worn == null ? "No armour worn" : worn.displayName + ": " + Num(P.ArmorShield, "0") + " / " + Num(worn.healthBonus, "0");
-        });
-        SliderRow("Shield", 0f, 200f, () => P.ArmorShield, v =>
-        {
-            ArmorData worn = ProfileManager.GetEquippedArmor();
-            P.ArmorShield = worn != null ? Mathf.Min(v, worn.healthBonus) : 0f;
-        }, "0");
+        Note("Triggers don't fire while collision is off");
     }
 
     void PositionSection()
     {
         Header("Position");
-        if (player == null)
-        {
-            Note("No player in this scene");
+        if (!NeedPlayer())
             return;
-        }
 
         Info(() => "Now at " + FormatPos(player.transform.position));
 
@@ -239,24 +210,26 @@ public partial class AdminPanel
 
         //shortcuts to known spots, only the ones in this scene show
         List<Transform> spots = new List<Transform>();
-        foreach (string name in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn" })
+        foreach (string spot in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn" })
         {
-            GameObject go = GameObject.Find(name);
+            GameObject go = GameObject.Find(spot);
             if (go != null)
                 spots.Add(go.transform);
         }
+        if (spots.Count > 0)
+            SubHeader("Go to");
         for (int i = 0; i < spots.Count; i += 2)
         {
             Transform a = spots[i];
             if (i + 1 < spots.Count)
             {
                 Transform b = spots[i + 1];
-                Buttons(("To " + a.name, () => TeleportTo(a.position + Vector3.up)),
-                        ("To " + b.name, () => TeleportTo(b.position + Vector3.up)));
+                Buttons((a.name, () => TeleportTo(a.position + Vector3.up)),
+                        (b.name, () => TeleportTo(b.position + Vector3.up)));
             }
             else
             {
-                Buttons(("To " + a.name, () => TeleportTo(a.position + Vector3.up)));
+                Buttons((a.name, () => TeleportTo(a.position + Vector3.up)));
             }
         }
 
@@ -283,6 +256,66 @@ public partial class AdminPanel
         Note("Scroll zooms Ortho size, or FOV in perspective");
         Buttons(("Top-down", () => C.pitch = 90f),
                 ("Reset camera", () => ResetCamera()));
+    }
+
+    //PlayerStats' drain/regen rates
+    void SurvivalRatesSection()
+    {
+        Header("Survival rates");
+        if (!NeedPlayer())
+            return;
+
+        SubHeader("Seconds per -1 / +1");
+        SliderRow("Food drop", 0.1f, 30f, () => stats.hungerDropEvery, v => stats.hungerDropEvery = v, "0.0");
+        SliderRow("Thirst drop", 0.1f, 30f, () => stats.thirstDropEvery, v => stats.thirstDropEvery = v, "0.0");
+        SliderRow("Health drop", 0.1f, 30f, () => stats.healthDropEvery, v => stats.healthDropEvery = v, "0.0");
+        SliderRow("Health regen", 0.1f, 10f, () => stats.regenEvery, v => stats.regenEvery = v, "0.0");
+        SubHeader("Levels");
+        SliderRow("Low level", 0f, Max, () => stats.lowLevel, v => stats.lowLevel = v, "0", true);
+        SliderRow("Well fed level", 0f, Max, () => stats.wellFedLevel, v => stats.wellFedLevel = v, "0", true);
+        Note("Food or thirst at Low level drains health, food above Well fed regens it");
+        SubHeader("Stamina per second");
+        SliderRow("Sprint cost", 0f, 100f, () => stats.sprintCost, v => stats.sprintCost = v, "0");
+        SliderRow("Stamina regen", 0f, 100f, () => stats.staminaRegen, v => stats.staminaRegen = v, "0");
+    }
+
+    void ArmourSection()
+    {
+        Header("Armour");
+        ItemDatabase db = ItemDatabase.Instance;
+        if (db == null)
+        {
+            Note("No ItemDatabase found");
+            return;
+        }
+
+        Info(() =>
+        {
+            ArmorData worn = ProfileManager.GetEquippedArmor();
+            return worn == null ? "Worn: none" : "Worn: " + worn.displayName + ", shield " + Num(P.ArmorShield, "0") + " / " + Num(worn.healthBonus, "0");
+        });
+        SliderRow("Shield", 0f, 200f, () => P.ArmorShield, v =>
+        {
+            ArmorData worn = ProfileManager.GetEquippedArmor();
+            P.ArmorShield = worn != null ? Mathf.Min(v, worn.healthBonus) : 0f;
+        }, "0", true);
+        Buttons(("Repair", () =>
+                {
+                    ArmorData worn = ProfileManager.GetEquippedArmor();
+                    if (worn != null)
+                        P.ArmorShield = worn.healthBonus;
+                }),
+                ("Break", () => P.ArmorShield = 0f),
+                ("Take off", () => ProfileManager.UnequipArmor()));
+
+        SubHeader("Owned pieces");
+        foreach (ArmorData armor in db.GetAll<ArmorData>())
+        {
+            ArmorData a = armor;
+            CountRow(() => a.displayName + ": " + P.GetArmorCount(a.id) + (ProfileManager.IsArmorEquipped(a) ? " (worn)" : ""),
+                     ("+1", () => P.AddArmor(a.id, 1)),
+                     ("Wear", () => ProfileManager.EquipArmor(a)));
+        }
     }
 
     void CurrencySection()
@@ -327,7 +360,7 @@ public partial class AdminPanel
                             P.AddSkillNode(a.NodeId(i));
                 }));
 
-        Note("Ores");
+        SubHeader("Ores");
         foreach (OreData ore in db.GetAll<OreData>())
         {
             OreData o = ore;
@@ -337,7 +370,7 @@ public partial class AdminPanel
                      ("0", () => P.TakeOre(o.id, P.GetOreCount(o.id))));
         }
 
-        Note("Stored food and drink (Hub backpack tab)");
+        SubHeader("Stored food and drink (Hub backpack tab)");
         foreach (ConsumableData item in db.GetAll<ConsumableData>())
         {
             ConsumableData c = item;
@@ -349,21 +382,35 @@ public partial class AdminPanel
                          while (P.TakeStoredFood(c.id)) { }
                      }));
         }
+    }
 
-        Note("Armour");
-        foreach (ArmorData armor in db.GetAll<ArmorData>())
+    //open/close any of the scene's menus without walking to them
+    void MenusSection()
+    {
+        Header("Scene menus");
+        List<GameObject> menus = FindMenus();
+        if (menus.Count == 0)
         {
-            ArmorData a = armor;
-            CountRow(() => a.displayName + ": " + P.GetArmorCount(a.id) + (ProfileManager.IsArmorEquipped(a) ? " (worn)" : ""),
-                     ("+1", () => P.AddArmor(a.id, 1)),
-                     ("Wear", () => ProfileManager.EquipArmor(a)));
+            Note("No menus in this scene");
+            return;
         }
-        Buttons(("Repair worn armour", () =>
+
+        Buttons(("Close all menus", () =>
         {
-            ArmorData worn = ProfileManager.GetEquippedArmor();
-            if (worn != null)
-                P.ArmorShield = worn.healthBonus;
+            foreach (GameObject m in menus)
+                if (m != null)
+                    m.SetActive(false);
         }));
+        foreach (GameObject menu in menus)
+        {
+            GameObject m = menu;
+            ToggleRow(MenuName(m), () => m != null && m.activeSelf, v =>
+            {
+                if (m != null)
+                    m.SetActive(v);
+            });
+        }
+        Note("Ticked = showing. Menus with OverlayUI freeze the player");
     }
 
     void WorldSection()
@@ -375,6 +422,7 @@ public partial class AdminPanel
 
         if (dayNight != null)
         {
+            SubHeader("Day and night");
             SliderRow("Time of day", 0f, 1f, () => dayNight.timeOfDay, v => dayNight.timeOfDay = v, "0.00");
             SliderRow("Day length (s)", 10f, 600f, () => dayNight.dayLength, v => dayNight.dayLength = v, "0");
             Buttons(("Sunrise", () => dayNight.timeOfDay = 0.25f), ("Noon", () => dayNight.timeOfDay = 0.5f),
@@ -385,6 +433,7 @@ public partial class AdminPanel
             Note("No day/night cycle in this scene");
         }
 
+        SubHeader("Mobs");
         Info(() => "Mobs alive: " + FindObjectsByType<Mob>(FindObjectsSortMode.None).Length);
         Buttons(("Kill all mobs", () =>
         {
@@ -417,20 +466,70 @@ public partial class AdminPanel
 
     //HELPERS
 
+    // shows a note and returns false when the scene has no player
+    bool NeedPlayer()
+    {
+        if (player != null && stats != null)
+            return true;
+        Note("No player in this scene");
+        return false;
+    }
+
+    static void SetAllStats(float value)
+    {
+        P.Health = value;
+        P.Hunger = value;
+        P.Thirst = value;
+        P.Stamina = value;
+    }
+
     // live label + small buttons on one row, e.g. "Iron Ore: 3  [+1] [+10] [0]"
     void CountRow(System.Func<string> text, params (string label, System.Action onClick)[] buttons)
     {
         Transform row = Row();
         Text t = Label(row, "", 1.6f);
-        refreshers.Add(() => t.text = text());
+        Live(() => t.text = text());
         foreach (var b in buttons)
             Btn(row, b.label, b.onClick, 0.5f);
+    }
+
+    // menu frames: anything under a Canvas with InactiveOnStart or OverlayUI, plus Esc menus
+    List<GameObject> FindMenus()
+    {
+        HashSet<GameObject> found = new HashSet<GameObject>();
+        foreach (InactiveOnStart c in FindObjectsByType<InactiveOnStart>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            found.Add(c.gameObject);
+        foreach (OverlayUI c in FindObjectsByType<OverlayUI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            found.Add(c.gameObject);
+        foreach (EscapeMenu e in FindObjectsByType<EscapeMenu>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (e.menu != null)
+                found.Add(e.menu);
+
+        List<GameObject> menus = new List<GameObject>();
+        foreach (GameObject go in found)
+        {
+            if (!go.transform.IsChildOf(transform) && go.GetComponentInParent<Canvas>(true) != null)
+                menus.Add(go);
+        }
+        menus.Sort((a, b) => string.CompareOrdinal(MenuName(a), MenuName(b)));
+        return menus;
+    }
+
+    // frames are called "Frame" (or after their General prefab), so use the container's name
+    static string MenuName(GameObject go)
+    {
+        Transform parent = go.transform.parent;
+        bool generic = go.name == "Frame" || go.name.StartsWith("General");
+        return generic && parent != null ? parent.name : go.name;
     }
 
     void FindSceneObjects()
     {
         player = FindFirstObjectByType<PlayerController>();
         dayNight = FindFirstObjectByType<DayNight>();
+        rb = null;
+        col = null;
+        stats = null;
         if (player == null)
             return;
 
@@ -447,9 +546,8 @@ public partial class AdminPanel
 
     void ResetCamera()
     {
-        if (cameraDefaults == null)
-            return;
-        CopyCamera(cameraDefaults, C);
+        if (cameraDefaults != null)
+            CopyCamera(cameraDefaults, C);
     }
 
     static void CopyCamera(PlayerController.CameraSettings from, PlayerController.CameraSettings to)
@@ -506,12 +604,12 @@ public partial class AdminPanel
         if (stats != null)
             stats.invincible = invincible;
         if (invincible)
-            P.Health = PlayerProfile.MaxStat;   // starving hits health without TakeDamage
+            P.Health = Max;   // starving hits health without TakeDamage
         if (freezeSurvival)
         {
-            P.Hunger = PlayerProfile.MaxStat;
-            P.Thirst = PlayerProfile.MaxStat;
-            P.Stamina = PlayerProfile.MaxStat;
+            P.Hunger = Max;
+            P.Thirst = Max;
+            P.Stamina = Max;
         }
 
         //no collision: collider off, no gravity, FixedUpdate does the flying
