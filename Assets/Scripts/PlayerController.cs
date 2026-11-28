@@ -1,9 +1,10 @@
 // ============================================================
 // Title:       PlayerController
-// Version:     1.7
+// Version:     1.8
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
+//              Claude (v1.8: perspective camera option + FOV, used by the admin panel)
 // Description: WASD movement, jump, sprint and the follow camera.
 //              Hold right click + drag to spin the camera 360,
 //              scroll to zoom. WASD moves relative to the camera.
@@ -29,6 +30,8 @@ public class PlayerController : MonoBehaviour
         public float roll = 0f;
         public float distance = 50f;
         public float orthographicSize = 10f; //bigger = see more
+        public bool orthographic = true;     //false = perspective (admin panel testing)
+        public float fieldOfView = 60f;      //perspective only
 
         [Header("Controls")]
         public float rotateSpeed = 4f;
@@ -36,6 +39,8 @@ public class PlayerController : MonoBehaviour
         public float minZoom = 8f;
         public float maxZoom = 20f;
         public float startZoom = 10f;
+        public float minFov = 20f;   //perspective zoom limits
+        public float maxFov = 100f;
     }
 
     //true while a menu (OverlayUI) is open
@@ -108,8 +113,10 @@ public class PlayerController : MonoBehaviour
         float scroll = GameInput.Zoom.ReadValue<Vector2>().y;
         if (scroll != 0f)
             scroll = Mathf.Sign(scroll);
-        if (scroll != 0f)
+        if (scroll != 0f && c.orthographic)
             c.orthographicSize = Mathf.Clamp(c.orthographicSize - scroll * c.zoomStep, c.minZoom, c.maxZoom);
+        else if (scroll != 0f)
+            c.fieldOfView = Mathf.Clamp(c.fieldOfView - scroll * c.zoomStep * 5f, c.minFov, c.maxFov);
     }
 
     //MOVEMENT
@@ -153,7 +160,8 @@ public class PlayerController : MonoBehaviour
         cam.transform.rotation = rotation;
         cam.transform.position = transform.position - rotation * Vector3.forward * cameraSettings.distance;
 
-        cam.orthographic = true;
+        cam.orthographic = cameraSettings.orthographic;
         cam.orthographicSize = cameraSettings.orthographicSize;
+        cam.fieldOfView = cameraSettings.fieldOfView;
     }
 }
