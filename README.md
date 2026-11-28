@@ -58,6 +58,7 @@ To build the game, use **File > Build Settings**. The scenes are already in orde
 - **E** - Use a door when close
 - **I / J** - Inventory / achievements
 - **F** - Flashlight
+- **P** - Admin panel (testing only, see below)
 - **H** - Hide UI
 - **Esc** - Menu
 
@@ -71,6 +72,10 @@ Controls use the Input System package, all set up in `Assets/Scripts/Input/GameI
 - `Assets/Models`, `Assets/UI`, `Assets/Materials`: prefabs, reusable UI windows and the shared material palette
 
 Only Unity's built-in assets are used: primitives, the built-in font and built-in UI sprites.
+
+## Version Tracking
+
+The game's version shows in small text in the bottom left corner of every scene (e.g. `v1.0.1 | P for admin panel`), so testers can say which build they were on. The number is in `Assets/Resources/Version.txt` and goes up by one on every commit, done by the git hook in `.githooks/pre-commit`. Opening the project in Unity switches the hook on (`Editor/GitHooksSetup.cs`). Change the first or second number by hand for bigger releases.
 
 ## Project Docs
 
@@ -88,6 +93,7 @@ We used **Claude** (by Anthropic), mostly through **Claude Code**, to help build
 - **Scene and prefab setup:** building and wiring UI in the scene and prefab files, for example menus, pop-ups and inventory tabs.
 - **Code help:** debugging and assistance on the more complicated scripts. Scripts where AI was used are marked in their header (`ai use: ...`) along with the group member who owns them.
 - **Fixing problems:** debugging, merge conflicts and cleaning up.
+- **Admin panel (testing only):** the admin panel (press **P** in any scene) was written by Claude. It exists solely to make testing faster (speed, no collision, camera, teleporting, coins, items, time of day, loading scenes) and is not a game feature. Whenever someone adds something that can be tuned, a control for it gets added to the panel too (see `CLAUDE.md`).
 
 | Files | Tool | How it was used | Owner |
 |---|---|---|---|
@@ -99,4 +105,6 @@ We used **Claude** (by Anthropic), mostly through **Claude Code**, to help build
 | Scenes and UI prefabs (Hub, Scene 1 Plains, Main Menu, `Assets/UI/` windows and cards) | Claude (Anthropic) | Building and wiring UI and scene objects to Ashar's instructions: menus, pop-ups, inventory tabs, the Esc menu, the death screen, lights and drop models | Ashar Adeel |
 | `PROJECT_NOTES.md`, `AUTOMATIONS.md` | Claude (Anthropic) | AI-written docs, kept up to date as the project changed (see above) | Ashar Adeel |
 | `Abilities/SkillTreeUI.cs`, skill tree nodes in `Data/Abilities/` (Fire, Ice, Lightning) | Claude (Anthropic) | Debugging and assistance cloning and repeating the skill tree data across the three branches. The core logic was made by Ali | Ali Habib |
+| `Assets/adminPanel/` (`AdminPanel.cs`, `AdminPanelSections.cs`, `Resources/AdminPanel.prefab`); hooks for it in `PlayerController` (perspective camera + FOV), `PlayerStats` (`invincible`) and `GameInput` (P key) | Claude (Anthropic) | Written by Claude to Ashar's spec. The admin panel exists **only for testing**: it lets us change speed, collision, camera, position, coins, items and world settings while playing. It is not part of the game design | Ashar Adeel |
+| Version tracking: `UI/VersionLabel.cs`, `Editor/GitHooksSetup.cs`, `.githooks/pre-commit`, `Assets/Resources/Version.txt` | Claude (Anthropic) | Written with Claude to Ashar's spec: the version label in the bottom left corner and the hook that bumps the version on every commit, to help with testing | Ashar Adeel |
 | Achievements/AchievementData.cs, AchievementManager.cs, AchievementPanel.cs, AchievementPopup.cs, Loot/Pickup.cs, Loot/LootDropper.cs, Loot/FloatingText.cs; updates to Mobs/Mob.cs, Mobs/MobData.cs, Player/PlayerStats.cs | Claude (Anthropic) | Planning, efficiency and debugging. Claude suggested which Unity base classes to extend, which built-in methods to use and ways to make the code more efficient, and helped debug. | Davud Jabiyev |

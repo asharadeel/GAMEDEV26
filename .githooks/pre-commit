@@ -1,0 +1,28 @@
+#!/bin/sh
+# VERSION TRACKING (written by Ashar)
+# Every commit adds 1 to the last number in Assets/Resources/Version.txt
+# (1.0.1 -> 1.0.2) and puts the file in the commit. The game shows it in
+# the bottom left corner of every scene.
+# Switched on by: git config core.hooksPath .githooks
+# (opening the project in Unity does this for you, Editor/GitHooksSetup.cs)
+# Bigger releases: change the first or second number by hand, the hook
+# keeps counting from there.
+
+f="Assets/Resources/Version.txt"
+[ -f "$f" ] || exit 0
+
+v=$(tr -d ' \r\n' < "$f")
+major=${v%%.*}
+rest=${v#*.}
+minor=${rest%%.*}
+patch=${rest#*.}
+
+case "$major$minor$patch" in
+    ''|*[!0-9]*) echo "version tracking: couldn't read '$v' in $f, not bumped"; exit 0 ;;
+esac
+
+new="$major.$minor.$((patch + 1))"
+printf '%s\n' "$new" > "$f"
+git add "$f"
+echo "version tracking: $v -> $new"
+exit 0

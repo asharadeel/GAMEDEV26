@@ -1,10 +1,11 @@
 // ============================================================
 // Title:       PlayerStats
-// Version:     1.7
+// Version:     1.8
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: counts eating and drinking for achievements)
 //              Ashar (v1.5: armour takes damage before health, v1.6: +1 health a second while hunger is above 90,
 //              v1.7: dying shows the death screen and keeps what was picked up)
+//              Ashar (v1.8: invincible flag for the admin panel)
 // Description: Survival: hunger, thirst, stamina, health and death.
 // ============================================================
 
@@ -39,6 +40,9 @@ public class PlayerStats : MonoBehaviour
     }
 
     public bool IsSprinting { get; set; }
+
+    //no damage taken while true (set by the admin panel, testing only)
+    [HideInInspector] public bool invincible;
 
     //timers
     private float hungerTimer;
@@ -107,6 +111,8 @@ public class PlayerStats : MonoBehaviour
     //called via Damage.Hit / SendMessage
     public void TakeDamage(float amount)
     {
+        if (invincible)
+            return;
         amount = armor.Absorb(amount);   //shield first, the rest hits health
         profile.Health -= amount;
     }

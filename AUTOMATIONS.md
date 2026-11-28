@@ -15,6 +15,7 @@ Sections:
 - [Adding Items](#adding-items)
 - [Abilities and Skill Tree](#abilities-and-skill-tree)
 - [Adding Mobs](#adding-mobs)
+- [Admin Panel](#admin-panel)
 
 ---
 
@@ -380,3 +381,18 @@ Current mob models:
 - [ ] Root Box Collider on the mob prefab
 - [ ] Every `drops` item guid exists in a consumable `.meta`
 - [ ] PROJECT_NOTES mob table and loot table updated
+
+---
+
+# Admin Panel
+
+The admin panel (`Assets/adminPanel/`, P in any scene) is **for testing only**. It has to keep up with the game: **whenever a feature adds something that can be tuned or given** (a player stat, camera setting, currency, item type, world setting, or a cheat that helps test it), add a control for it in the same change.
+
+## Rules
+1. Controls go in `Assets/adminPanel/AdminPanelSections.cs`, in the section they belong to. A new kind of thing gets a new section method, called from `BuildSections()` in the order it should show
+2. Use the row helpers from `AdminPanel.cs`, don't build UI by hand: `Header` (starts a dropdown section), `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow` (`CountRow` for "name: count [+1] [+10]")
+3. Go through the same code the game uses (`ProfileManager` / `PlayerProfile` setters, the component's public fields), so values stay in range and save
+4. If the section needs something from the scene (player, `DayNight`, mobs...), find it in `FindSceneObjects()` and show a `Note` when it isn't there. Never throw
+5. Don't place the prefab in scenes, it spawns by itself
+6. List the new control under `adminPanel/` in `PROJECT_NOTES.md`
+7. New items, ores, armour and food from the guides above show up by themselves (the Items section reads the `ItemDatabase`), nothing to add for those
