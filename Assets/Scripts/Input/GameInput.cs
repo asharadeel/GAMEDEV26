@@ -38,7 +38,7 @@ public static class GameInput
     public static readonly InputAction HideUI;
     public static readonly InputAction Menu;
     public static readonly InputAction Flashlight;   // added by Ashar: F toggles the flashlight
-    public static readonly InputAction AdminPanel;   // added by Claude: P toggles the testing admin panel
+    public static readonly InputAction AdminPanel;   // added by Ashar: P toggles the testing admin panel
 
     static GameInput()
     {

@@ -1,8 +1,7 @@
 // ============================================================
 // Title:       AdminPanelSections
 // Version:     1.1
-// Written by:  Claude (Anthropic), for Ashar
-//              ai use: written by claude (anthropic) with claude code, owner Ashar
+// Written by:  Ashar
 // Description: TESTING ONLY. Every control on the admin panel, one
 //              method per dropdown section. The panel is rebuilt on
 //              every scene load, so sections can check what the

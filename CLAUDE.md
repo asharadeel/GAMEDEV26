@@ -5,7 +5,22 @@ Instructions for Claude Code (and other AI assistants) working in this Unity pro
 ## Read first
 - `PROJECT_NOTES.md`: how everything works (folders, scenes, every script). Keep it up to date when you change something.
 - `AUTOMATIONS.md`: team rules (UI POLICY etc.) and step-by-step guides for adding items, mobs, menus and admin panel controls. Its rules apply to every change.
-- `README.md` > AI Declaration: when Claude writes or substantially changes a script, add or update its row there and put `ai use: ...` with the owner in the script's header.
+- `README.md` > AI Declaration: when you write or substantially change a feature, add or update its row there (files, how AI was used, owner). That table is where AI use is declared.
+
+## Attribution in code and commits
+- Script headers say `Written by:` / `Updated by:` the **group member** you're working with (e.g. `Written by:  Ashar`), never Claude. Don't add `ai use: ... claude` lines or "added by Claude" comments to new code
+- Commit messages: no "Written by Claude" and no `Co-Authored-By: Claude` lines
+- Leave existing headers written by other members as they are
+- AI use is still declared, in the README's AI Declaration table (see above), so always keep that up to date
+
+## Version tracking (do this on every commit)
+The version is in `Assets/Resources/Version.txt` and shows in the bottom left corner of every scene (`v1.0.1 | P for admin panel`), so testers can say which build they were on. Each commit adds 1 to the last number.
+1. Before committing, check `git config --get core.hooksPath` prints `.githooks`. If it does, the pre-commit hook bumps the version for you, nothing else to do
+2. If it doesn't, the hook isn't on for this member: run `git config core.hooksPath .githooks` (opening the project in Unity also does it) and **tell them this is version tracking**: every commit bumps the version shown in the bottom left corner of the game, to help with testing
+3. If commits were made without a bump (the hook was off), catch up: add 1 for each commit since `Version.txt` last changed, plus 1 for this commit. Count them with `git rev-list --count $(git log -1 --format=%H -- Assets/Resources/Version.txt)..HEAD`
+4. Merge conflict on `Version.txt`: keep the higher number and add 1
+5. Only change the first or second number when the member asks (a bigger release)
+
 
 ## Admin panel (testing only), keep it updated
 `Assets/adminPanel/` holds the admin panel: a side panel opened with **P** in every scene. It exists **solely for testing**: speed, no collision, camera (orthographic/perspective, FOV...), teleporting, coins/XP, items, time of day and scene loading.

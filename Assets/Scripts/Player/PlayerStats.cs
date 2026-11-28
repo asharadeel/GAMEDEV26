@@ -5,7 +5,7 @@
 // Updated by:  Davud Jabiyev (v1.4: counts eating and drinking for achievements)
 //              Ashar (v1.5: armour takes damage before health, v1.6: +1 health a second while hunger is above 90,
 //              v1.7: dying shows the death screen and keeps what was picked up)
-//              Claude (v1.8: invincible flag for the admin panel)
+//              Ashar (v1.8: invincible flag for the admin panel)
 // Description: Survival: hunger, thirst, stamina, health and death.
 // ============================================================
 

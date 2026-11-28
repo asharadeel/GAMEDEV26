@@ -73,6 +73,10 @@ Controls use the Input System package, all set up in `Assets/Scripts/Input/GameI
 
 Only Unity's built-in assets are used: primitives, the built-in font and built-in UI sprites.
 
+## Version Tracking
+
+The game's version shows in small text in the bottom left corner of every scene (e.g. `v1.0.1 | P for admin panel`), so testers can say which build they were on. The number is in `Assets/Resources/Version.txt` and goes up by one on every commit, done by the git hook in `.githooks/pre-commit`. Opening the project in Unity switches the hook on (`Editor/GitHooksSetup.cs`). Change the first or second number by hand for bigger releases.
+
 ## Project Docs
 
 - `PROJECT_NOTES.md` covers how everything in the project works: folders, scenes, every script and the item and mob tables.
@@ -102,4 +106,5 @@ We used **Claude** (by Anthropic), mostly through **Claude Code**, to help build
 | `PROJECT_NOTES.md`, `AUTOMATIONS.md` | Claude (Anthropic) | AI-written docs, kept up to date as the project changed (see above) | Ashar Adeel |
 | `Abilities/SkillTreeUI.cs`, skill tree nodes in `Data/Abilities/` (Fire, Ice, Lightning) | Claude (Anthropic) | Debugging and assistance cloning and repeating the skill tree data across the three branches. The core logic was made by Ali | Ali Habib |
 | `Assets/adminPanel/` (`AdminPanel.cs`, `AdminPanelSections.cs`, `Resources/AdminPanel.prefab`); hooks for it in `PlayerController` (perspective camera + FOV), `PlayerStats` (`invincible`) and `GameInput` (P key) | Claude (Anthropic) | Written by Claude to Ashar's spec. The admin panel exists **only for testing**: it lets us change speed, collision, camera, position, coins, items and world settings while playing. It is not part of the game design | Ashar Adeel |
+| Version tracking: `UI/VersionLabel.cs`, `Editor/GitHooksSetup.cs`, `.githooks/pre-commit`, `Assets/Resources/Version.txt` | Claude (Anthropic) | Written with Claude to Ashar's spec: the version label in the bottom left corner and the hook that bumps the version on every commit, to help with testing | Ashar Adeel |
 | Achievements/AchievementData.cs, AchievementManager.cs, AchievementPanel.cs, AchievementPopup.cs, Loot/Pickup.cs, Loot/LootDropper.cs, Loot/FloatingText.cs; updates to Mobs/Mob.cs, Mobs/MobData.cs, Player/PlayerStats.cs | Claude (Anthropic) | Planning, efficiency and debugging. Claude suggested which Unity base classes to extend, which built-in methods to use and ways to make the code more efficient, and helped debug. | Davud Jabiyev |

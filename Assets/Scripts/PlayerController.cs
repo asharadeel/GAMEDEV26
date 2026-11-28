@@ -4,7 +4,7 @@
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
-//              Claude (v1.8: perspective camera option + FOV, used by the admin panel)
+//              Ashar (v1.8: perspective camera option + FOV, used by the admin panel)
 // Description: WASD movement, jump, sprint and the follow camera.
 //              Hold right click + drag to spin the camera 360,
 //              scroll to zoom. WASD moves relative to the camera.

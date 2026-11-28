@@ -56,6 +56,13 @@ All project content lives in `Assets/`:
   - The window backgrounds (each prefab's root) are RawImages
   - Editing a copy in a scene only changes that copy (an override). Opening and editing the prefab itself, or **Overrides > Apply**, changes every copy. Unpacked copies never get prefab updates
 
+# Version Tracking
+- The version is in `Assets/Resources/Version.txt` (e.g. `1.0.1`) and shows in the bottom left corner of every scene (`VersionLabel`)
+- Every commit adds 1 to the last number: `.githooks/pre-commit` bumps the file and adds it to the commit (it prints `version tracking: 1.0.1 -> 1.0.2`)
+- The hook only runs once `git config core.hooksPath .githooks` is set. Opening the project in Unity sets it (`GitHooksSetup`), or run that command in the repo folder
+- Bigger releases: change the first or second number by hand, the hook carries on from there
+- Two branches both bump it, so merging can conflict on `Version.txt`: keep the higher number and add 1
+
 # Build Settings
 - Unity version: 2023.1.22f1
 - Scenes:
@@ -272,6 +279,7 @@ All weapons are assets (see Weapons and Items below).
 ## Scripts/UI/
 Button scripts go on a Button and hook into its click automatically (no need to use the On Click list).
 - `OpenScene.cs` - loads a scene, picked from a dropdown of scenes in Build Settings
+- `VersionLabel.cs` - version tracking: small text in the bottom left corner of every scene, `v1.0.1 | P for admin panel` (the hint only shows while the admin panel is running). Reads `Assets/Resources/Version.txt`. Spawns by itself, nothing to place
 - `ExitGame.cs` - closes the game (stops Play mode in the editor)
 - `OpenElemOnClick.cs` - turns ON every object in its `Elements` list
 - `CloseElemOnClick.cs` - turns OFF every object in its `Elements` list
@@ -397,7 +405,7 @@ Loot (each rolled separately when the mob dies):
 - `InactiveOnStart.cs` - turns its object off when the scene starts. Leave the object switched on in the editor, otherwise this won't run until it's first enabled
 
 ## adminPanel/ (testing only)
-The admin panel is **only for testing**, it isn't part of the game. Written by Claude (Anthropic), owner Ashar.
+The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 - Press **P** in any scene to open/close it (`GameInput.AdminPanel`). It's a scrolling side panel on the right 20% of the screen (`Width Percent` on the prefab)
 - Nothing goes in a scene: `AdminPanel` spawns `Resources/AdminPanel.prefab` by itself when the game starts and keeps it across scene loads (`DontDestroyOnLoad`). It rebuilds its rows on every scene load so it only shows what that scene has
 - The prefab only holds settings (built-in font and UI sprites, `Width Percent`, `Start Open`, `Include In Builds`: untick to keep it out of WebGL/exe builds). The UI itself is built in code: `AdminPanel` container (always on) > `Frame` (P toggles it) > `Panel` > title bar + scroll view, following the UI POLICY layers
@@ -422,6 +430,7 @@ The admin panel is **only for testing**, it isn't part of the game. Written by C
 - **Adding something that can be tuned?** Add a control for it here too (see `CLAUDE.md` and `AUTOMATIONS.md` > Admin Panel)
 
 ## Scripts/Editor/
+- `GitHooksSetup.cs` - version tracking: when the project opens in Unity it runs `git config core.hooksPath .githooks` (this repo only), so `.githooks/pre-commit` bumps the version on every commit. Logs once when it switches it on. Editor only
 - `RingLine.cs` - draws a flat 1-unit circle with a LineRenderer, used for the radius rings (`RadiusUI`, `DoorInteract`, boss slam warning). Written with Claude (Anthropic), owner cthullu96
 - `ReloadChangedScenes.cs` - reloads the open scene when its file changes on disk (a `git pull`, or edited outside Unity), including after a recompile or leaving Play mode, when Unity would otherwise keep showing its own old copy. Asks first if the scene has unsaved changes. Nothing to set up. Editor only
 - `WeaponUpgradeBuilder.cs` - adds **Tools > Build Weapon Upgrades**. Opens the Hub, sets the shop title to "Shop" and builds `UpgradePopup` (removing the old one), then opens Scene 1 Plains and adds `AmmoCounter` (wired into `PlayerHUD`). Saves both. Running it again replaces them. Editor only

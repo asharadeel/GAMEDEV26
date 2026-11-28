@@ -1,8 +1,7 @@
 // ============================================================
 // Title:       AdminPanel
 // Version:     1.1
-// Written by:  Claude (Anthropic), for Ashar
-//              ai use: written by claude (anthropic) with claude code, owner Ashar
+// Written by:  Ashar
 // Description: TESTING ONLY. A side panel (right 20% of the screen)
 //              that P opens/closes in every scene. It's spawned by
 //              itself from Resources/AdminPanel, nothing needs to be
@@ -52,6 +51,12 @@ public partial class AdminPanel : MonoBehaviour
     static readonly Color AccentColour = new Color(0.3f, 0.6f, 1f, 1f);
 
     static AdminPanel instance;
+
+    //true once the panel has spawned (the version label shows "P for admin panel" then)
+    public static bool IsRunning
+    {
+        get { return instance != null; }
+    }
 
     //ui
     private GameObject frame;
