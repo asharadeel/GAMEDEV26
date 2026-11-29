@@ -44,7 +44,7 @@ All project content lives in `Assets/`:
 - `adminPanel/` - the **admin panel, for testing only** (see adminPanel below). `AdminPanel.cs`, `AdminPanelSections.cs`, `Resources/AdminPanel.prefab`
 - `UI/` - UI prefabs
   - `MobHealthBar` - health bar shown above mobs
-  - `GeneralPopUpWindow` - standard pop-up: centred box with a title, one action button and a Close button. Already has `InactiveOnStart` and `OverlayUI`. Use it as a menu's `Frame` for prompts (see UI POLICY in `AUTOMATIONS.md`)
+  - `GeneralPopUpWindow` - standard pop-up: centred box with a title, one action button and a Close button. The action button (`Play`) is a fixed 400x100, centred, so it can't shrink to nothing on wide or short screens (it used to stretch with the window). Already has `InactiveOnStart` and `OverlayUI`. Use it as a menu's `Frame` for prompts (see UI POLICY in `AUTOMATIONS.md`)
   - `GeneralTextWindow` - standard full-screen text window: Title bar, scrolling content (heading + body text), Close button. Use it as a menu's `Frame` (see UI POLICY in `AUTOMATIONS.md`)
   - `AbilityCard` - one ability in the Hub's Inventory (Name, "On Q"/"On E", Equip Q and Equip E buttons + `AbilityCard`)
   - `SkillNode` - one circle in the skill tree, made by `SkillTreeUI`
