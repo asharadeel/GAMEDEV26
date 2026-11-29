@@ -59,6 +59,14 @@ public partial class AdminPanel
     //the scene's own camera values, for Reset camera
     private PlayerController.CameraSettings cameraDefaults;
 
+    //the scene's own values, for Reset all
+    private PlayerController defaultsFor;
+    private float sprintDefault;
+    private float jumpDefault;
+    private float[] statDefaults;
+    private DayNight dayLengthFor;
+    private float dayLengthDefault;
+
     static PlayerProfile P
     {
         get { return ProfileManager.Profile; }
@@ -133,6 +141,9 @@ public partial class AdminPanel
     void InfoSection()
     {
         Header("Info", true);
+        Buttons(("Reset all", () => ResetAll()),
+                ("Reload scene", () => LoadScene(SceneManager.GetActiveScene().buildIndex)));
+        Note("Reset all = every setting here back to the scene's values (not coins, items, stats or speed)");
         Info(() => "Scene: " + SceneManager.GetActiveScene().name);
         Info(() => ProfileManager.HasProfile
             ? "Profile: " + P.PlayerName + " (slot " + (ProfileManager.CurrentSlot + 1) + ")"
@@ -499,6 +510,12 @@ public partial class AdminPanel
             foreach (Mob m in FindObjectsByType<Mob>(FindObjectsSortMode.None))
                 m.TakeDamage(1e9f);   // big enough to get through the boss's pillar shield
         }));
+        ToggleRow("Find a way round walls (off = straight at you)", () => MobPathfinder.usePathfinding, v => MobPathfinder.usePathfinding = v);
+        SliderRow("Path grid size", 0.25f, 2f, () => MobPathfinder.cellSize, v => MobPathfinder.cellSize = v, "0.00");
+        SliderRow("Path search limit", 1000f, 30000f, () => MobPathfinder.maxSearch, v => MobPathfinder.maxSearch = Mathf.RoundToInt(v), "0", true);
+        ToggleRow("Draw mob paths (Gizmos on)", () => MobPathfinder.drawPaths, v => MobPathfinder.drawPaths = v);
+        Buttons(("Forget walls (re-check)", () => MobPathfinder.ClearCache()));
+        Note("Smaller grid = tighter paths, more work. Forget walls after moving any");
     }
 
     void SceneSection()
@@ -602,6 +619,71 @@ public partial class AdminPanel
         {
             cameraDefaults = new PlayerController.CameraSettings();
             CopyCamera(player.cameraSettings, cameraDefaults);
+        }
+
+        //the scene's own values, for Reset all
+        if (defaultsFor != player)
+        {
+            defaultsFor = player;
+            sprintDefault = player.sprintMultiplier;
+            jumpDefault = player.jumpForce;
+            statDefaults = stats == null ? null : new float[]
+            {
+                stats.hungerDropEvery, stats.thirstDropEvery, stats.healthDropEvery, stats.regenEvery,
+                stats.lowLevel, stats.wellFedLevel, stats.sprintCost, stats.staminaRegen
+            };
+        }
+        if (dayNight != null && dayLengthFor != dayNight)
+        {
+            dayLengthFor = dayNight;
+            dayLengthDefault = dayNight.dayLength;
+        }
+    }
+
+    //RESET ALL (top of the panel): every panel setting back to the scene's own values
+    //doesn't touch the save (coins, items, stats, speed) - those have their own buttons
+    void ResetAll()
+    {
+        //cheats
+        noclip = false;
+        noclipSpeed = 10f;
+        invincible = false;
+        freezeSurvival = false;
+        snapSpeed = false;
+        clickTeleport = false;
+
+        //world
+        Time.timeScale = 1f;
+        if (bossLights != null && bossLights.Length > 0)
+            SetBossLights(1f);
+        if (dayNight != null && dayLengthFor == dayNight)
+            dayNight.dayLength = dayLengthDefault;
+
+        //mobs
+        MobPathfinder.usePathfinding = true;
+        MobPathfinder.cellSize = 0.5f;
+        MobPathfinder.maxSearch = 8000;
+        MobPathfinder.drawPaths = false;
+        MobPathfinder.ClearCache();
+
+        if (player == null)
+            return;
+
+        //player and camera
+        player.sprintMultiplier = sprintDefault;
+        player.jumpForce = jumpDefault;
+        ResetCamera();
+
+        if (stats != null && statDefaults != null)
+        {
+            stats.hungerDropEvery = statDefaults[0];
+            stats.thirstDropEvery = statDefaults[1];
+            stats.healthDropEvery = statDefaults[2];
+            stats.regenEvery = statDefaults[3];
+            stats.lowLevel = statDefaults[4];
+            stats.wellFedLevel = statDefaults[5];
+            stats.sprintCost = statDefaults[6];
+            stats.staminaRegen = statDefaults[7];
         }
     }
 

@@ -319,6 +319,9 @@ Button scripts go on a Button and hook into its click automatically (no need to 
   - `BossPillar.cs` - a breakable pillar (`Max Health` 50) with a beam to the boss, shows a health bar (`Health Bar Prefab`) once it's hit, tells the boss when it breaks, `Rebuild()` grows it back
   - `Shockwave.cs` - the flat ring that spreads out when the boss lands
   - `FollowMob.cs` - wanders until the player is within `chaseRange`, then chases and hits them every `attackCooldown` seconds. Has a Rigidbody so walls block it
+    - Tracking round walls: once the player has been within `chaseRange` it's after them for good. It walks straight at them when nothing is in the way (checked every 0.2s with a box as wide as the mob, at the player's middle height). If a wall is in the way it follows a path from `MobPathfinder` at its normal speed, re-planned every 0.5s or when the player moves 1.5. It goes straight to the furthest path point it can (up to 8 ahead), so it doesn't zig-zag. If it hasn't moved for 1s it re-plans and follows the path square by square for 1.5s
+    - Keeping off walls: its wall gap is its collider's furthest corner from its middle (so it fits however it's turned) + 0.15, capped at 1.5. If no path fits with that it tries a tighter gap (about half its width). While chasing it steers away from walls near its sides and front corners, and its colliders get a no-friction material (`MobSlide`, only if they had none) so it slides along a wall instead of catching on it
+  - `MobPathfinder.cs` - A* on a grid (`cellSize` 0.5) for `FollowMob`. Nothing is baked: each square is checked for walls (`Physics.OverlapBox`, ignoring the player, mobs and triggers) the first time a mob needs it, then remembered until the scene changes. A square only counts as open if the mob fits there (its clearance, about half its width), so paths keep off walls and corners. Gives up after `maxSearch` (8000) squares, then the mob walks straight at the player. `Blocked(from, to, clearance)` is the mob-width line-of-sight check. Settings are static (admin panel > World > Mobs)
   - `ShooterMob.cs` - stays still, faces the player within `shootRange` and shoots `projectileModel` at them
   - The spawner adds FollowMob or ShooterMob based on the profile's `type`
 - `MobHealthBar.cs` - on the `UI/MobHealthBar` prefab: slider + health number (e.g. `75 / 100`) above each mob, faces the camera
@@ -418,7 +421,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 - Every section is a **dropdown**: click its header bar to open/close it (▼ open, ► closed). **Expand all** / **Collapse all** sit at the top. Info, Player and Stats start open, and open/closed is remembered across scene loads. Closed sections don't update, so they cost nothing
 - `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`)
 - `AdminPanelSections.cs` - every control, one method per section, in this order:
-  - **Info**: scene, profile, FPS, time scale
+  - **Info**: Reset all (every panel setting back to the scene's own values: cheats off, fly speed, time scale 1, boss lights, day length, mob pathfinding, sprint, jump, camera, survival rates. Doesn't touch the save: coins, items, stats and speed stay), Reload scene, then scene, profile, FPS, time scale
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, current velocity
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
@@ -431,7 +434,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level
   - **Items**: unlock all weapons, unlock all skill nodes, ores (+1/+10/0), stored food and drink (+1/+5/0)
   - **Scene menus**: a tick box for every menu in the scene (any Frame under a Canvas with `InactiveOnStart` or `OverlayUI`, plus Esc menus), named after its container: tick to open it, untick to close it, and **Close all menus**. Lets you test a menu without walking to it. Closing a menu this way only hides it, it doesn't press the menu's own Close button (e.g. closing `IntroMenu` here won't remove the welcome stall)
-  - **World**: time scale (pause/1x/2x), time of day and day length (scenes with `DayNight`), mobs alive, kill all mobs
+  - **World**: time scale (pause/1x/2x), time of day and day length (scenes with `DayNight`), mobs alive, kill all mobs, mob pathfinding on/off, path grid size, path search limit, draw mob paths (Gizmos), forget walls (re-check)
   - **Scenes and save**: load any scene in Build Settings, reload, save profile now
 - Cheats (no collision, invincible, freeze) stay on across scene loads until switched off
 - **Adding something that can be tuned?** Add a control for it here too (see `CLAUDE.md` and `AUTOMATIONS.md` > Admin Panel)
