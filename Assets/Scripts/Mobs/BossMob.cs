@@ -33,7 +33,7 @@ public class BossMob : Mob
     public float slamRadius = 6f;
     public float jumpTime = 1.1f;
     public float jumpHeight = 8f;
-    public GameObject slamWarning;       // red ring on the floor where it will land
+    public GameObject slamWarning;       // red disc on the floor where it will land
 
     [Header("move 2 - boulders")]
     public GameObject boulderModel;
@@ -74,7 +74,12 @@ public class BossMob : Mob
         if (portalPiece != null)
             portalPiece.SetActive(false);
         if (slamWarning != null)
+        {
+            // fill the ring so the whole area looks dangerous, not just the edge
+            if (slamWarning.GetComponent<SlamWarningDisc>() == null)
+                slamWarning.AddComponent<SlamWarningDisc>();
             slamWarning.SetActive(false);
+        }
         if (heldBoulder != null)
         {
             heldSize = heldBoulder.transform.localScale;
@@ -164,7 +169,7 @@ public class BossMob : Mob
             target = arenaCentre.position + fromCentre.normalized * (arenaRadius - 3f);
         target.y = transform.position.y;
 
-        // show the warning ring
+        // show the warning disc
         if (slamWarning != null)
         {
             slamWarning.SetActive(true);

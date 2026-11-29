@@ -41,6 +41,10 @@ public partial class AdminPanel
     private Collider col;
     private PlayerStats stats;
     private DayNight dayNight;
+    private HubObjective hubObjective;
+    private Light[] bossLights;            //BossRoomLights in the plains
+    private float[] bossLightBase;
+    private float bossLightScale = 1f;
 
     //cheats (kept across scenes)
     private bool noclip;
@@ -80,7 +84,50 @@ public partial class AdminPanel
         ItemSection();
         MenusSection();
         WorldSection();
+        HubGuideSection();
         SceneSection();
+    }
+
+    //remembers the boss room lights' scene brightness so the slider scales from it
+    void FindBossLights()
+    {
+        GameObject group = GameObject.Find("BossRoomLights");
+        Light[] found = group != null ? group.GetComponentsInChildren<Light>(true) : null;
+        if (found != null && bossLights != null && found.Length == bossLights.Length && found.Length > 0 && found[0] == bossLights[0])
+            return;   //same lights as last time
+
+        bossLights = found;
+        bossLightScale = 1f;
+        bossLightBase = null;
+        if (found == null)
+            return;
+        bossLightBase = new float[found.Length];
+        for (int i = 0; i < found.Length; i++)
+            bossLightBase[i] = found[i].intensity;
+    }
+
+    void SetBossLights(float scale)
+    {
+        bossLightScale = scale;
+        for (int i = 0; i < bossLights.Length; i++)
+            if (bossLights[i] != null)
+                bossLights[i].intensity = bossLightBase[i] * scale;
+    }
+
+    //objective text + yellow marker in the hub
+    void HubGuideSection()
+    {
+        Header("Hub guide");
+        if (hubObjective == null)
+        {
+            Note("No HubObjective in this scene (Hub only)");
+            return;
+        }
+
+        ToggleRow("Objective text", () => hubObjective.showText, v => hubObjective.showText = v);
+        ToggleRow("Yellow marker", () => hubObjective.showMarker, v => hubObjective.showMarker = v);
+        SliderRow("Marker height", 0f, 10f, () => hubObjective.markerHeight, v => hubObjective.markerHeight = v, "0.0");
+        Note("The step follows the profile: welcome read, then shard collected");
     }
 
     void InfoSection()
@@ -253,7 +300,12 @@ public partial class AdminPanel
         SliderRow("Roll", -180f, 180f, () => C.roll, v => C.roll = v, "0");
         SliderRow("Rotate speed", 0.5f, 15f, () => C.rotateSpeed, v => C.rotateSpeed = v, "0.0");
         Note("Scroll zooms Ortho size, or FOV in perspective");
+        SubHeader("Follow");
+        SliderRow("Follow delay (s)", 0f, 1f, () => C.followDelay, v => C.followDelay = v, "0.00");
+        ToggleRow("Stay level when jumping", () => C.ignoreJumps, v => C.ignoreJumps = v);
+        Note("Follow delay 0 = camera snaps to the player");
         Buttons(("Top-down", () => C.pitch = 90f),
+                ("Isometric", () => { C.pitch = 35f; C.yaw = 45f; C.orthographic = true; }),
                 ("Reset camera", () => ResetCamera()));
     }
 
@@ -419,6 +471,12 @@ public partial class AdminPanel
         Buttons(("Pause", () => Time.timeScale = 0f), ("1x", () => Time.timeScale = 1f),
                 ("2x", () => Time.timeScale = 2f));
 
+        SubHeader("Boss room");
+        if (bossLights != null && bossLights.Length > 0)
+            SliderRow("Light brightness (x)", 0f, 3f, () => bossLightScale, v => SetBossLights(v), "0.00");
+        else
+            Note("No BossRoomLights in this scene (Plains only)");
+
         if (dayNight != null)
         {
             SubHeader("Day and night");
@@ -526,6 +584,8 @@ public partial class AdminPanel
     {
         player = FindFirstObjectByType<PlayerController>();
         dayNight = FindFirstObjectByType<DayNight>();
+        hubObjective = FindFirstObjectByType<HubObjective>();
+        FindBossLights();
         rb = null;
         col = null;
         stats = null;
@@ -560,6 +620,8 @@ public partial class AdminPanel
         to.orthographic = from.orthographic;
         to.fieldOfView = from.fieldOfView;
         to.rotateSpeed = from.rotateSpeed;
+        to.followDelay = from.followDelay;
+        to.ignoreJumps = from.ignoreJumps;
     }
 
     void TeleportTo(Vector3 position)

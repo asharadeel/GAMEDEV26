@@ -4325,7 +4325,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Press I to open your inventory.
+  m_Text: 'Your inventory is always on screen.
 
     1-3 are weapons, 4-9 are food and drink,
     0 shows your armour.'

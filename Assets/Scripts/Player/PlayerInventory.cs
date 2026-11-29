@@ -1,12 +1,13 @@
 // ============================================================
 // Title:       PlayerInventory
-// Version:     1.6
+// Version:     1.7
 // Written by:  Ashar
 // Updated by:  Ali (v1.4: 3rd label shows the Q / E abilities)
 //              cthullu96 (v1.5: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
 //              Ashar (v1.6: the 0 slot shows the worn armour and can't be used)
-// Description: 10-slot inventory, I to open, 4-9 to eat/drink,
+//              cthullu96 (v1.7: the inventory bar is always on screen, I no longer hides it)
+// Description: 10-slot inventory, always on screen, 4-9 to eat/drink,
 //              0 shows the worn armour (not usable).
 // ============================================================
 
@@ -29,14 +30,15 @@ public class PlayerInventory : MonoBehaviour
     void Start()
     {
         stats = GetComponent<PlayerStats>();
+
+        //playtesters wanted to always see what they're carrying
+        if (inventoryPanel != null)
+            inventoryPanel.SetActive(true);
     }
 
     //LISTENERS
     void Update()
     {
-        if (GameInput.Inventory.WasPressedThisFrame() && inventoryPanel != null)
-            inventoryPanel.SetActive(!inventoryPanel.activeSelf);
-
         for (int i = 0; i < GameInput.UseSlot.Length && !PlayerController.uiEnabled; i++)
         {
             if (GameInput.UseSlot[i].WasPressedThisFrame())

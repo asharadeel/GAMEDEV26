@@ -88,6 +88,8 @@ Hub:
 - Left portal: Level 1
 - Right portal: Level 2 locked
 - The 8 Hub lights are set to **Important** so they always render (the quality setting only draws 4 point lights at full quality, which made far ones switch off as you walked)
+- `HubSun`: a soft directional light (0.5, soft shadows, from the north west) so everything in the cave casts a shadow and has depth. Ambient is darker than before (0.3) so the stall lights and shadows stand out
+- Shadows: the camera sits 50 away, so the Quality levels' shadow distance has to be more than that or nothing gets a shadow. Medium 80, High 100 (the WebGL default), Very High 120, Ultra 150
 - Level 2 is locked: walking up shows "LOCKED" and it stays locked. cthullu96's place-the-piece code (`PortalSlot` on Level2Portal, `PlacePiecePrompt`) is switched off, not deleted
 - Welcome stall (`IntroWall`): closing its window removes the stall for good (saved per profile, `WelcomeSeen`). Done by `HubProgress` on the `IntroMenu` container
 - `ShardPortal`: after you kill the Level 1 boss and pick up its shard (the portal piece) a portal stall like Level 1/2's takes the welcome stall's spot, with a 3x3 `ShardGrid`: dark slots, a white cube per shard collected (1 for now). No interaction yet
@@ -130,7 +132,7 @@ Scene 1 Plains layout (200x200 grey floor):
   - Inside, the first 20x10 in front of the entrance is a wall-free landing (`LandingPad`), the maze starts behind it
   - The maze has extra openings (gaps in the long walls, fewer dead-end walls) so there are several routes, including a second way into the end room
   - The entrance is closed by a red `LockedDoor`: red doors are doors you can't go out of
-  - `InteriorRoof` covers the whole interior. Its renderer is set to **Shadows Only**, so the camera can't see it but it blocks the sun: day and night don't change the inside. Needs shadows on in the Quality level (Ultra is the default, shadow distance 150)
+  - `InteriorRoof` covers the whole interior. Its renderer is set to **Shadows Only**, so the camera can't see it but it blocks the sun: day and night don't change the inside. Needs shadows on in the Quality level (Ultra is the default, shadow distance 150, WebGL uses High, 100)
   - `Lamps`: 8 copies of the `Models/Scene1/Lamp` prefab, glowing yellow cubes (`GlowYellow`) just under the roof, each with a yellow point light (intensity 2.5, range 20, no shadows)
 - `ReturnToCavePrompt`: walk up to the cave by the spawn (`CaveDoor`, approach ring) to get "Return to Cave?", **Return** loads the Hub
 - `MobSpawners`: 3 across the middle of the maze, 3 in the end room
@@ -138,7 +140,8 @@ Scene 1 Plains layout (200x200 grey floor):
 - `HexRoom/BossArena`: the boss fight (added with **Tools > Build Boss Room**, running it again replaces it)
   - `Boss` (Plains Guardian, 50 health for now) in the middle, wakes up when the player walks into the room
   - 6 purple `Pillar`s on the corners, joined to the boss by a beam. While any pillar stands the boss only takes 20% damage. Break all 6 (shoot or hit them) and the boss turns orange and takes full damage for 12 seconds, then the pillars grow back
-  - Moves: jump slam (red ring shows where it lands, hurts everything inside), throws 3 boulders aimed ahead of the player (pillars block them), swings its club when the player is close
+  - `BossRoomLights` (under `BossArena`): 4 warm point lights (one high in the middle, three around it), set to **Important** with no shadows. The open hex room only had the sun, so it was really dark, at night most of all
+  - Moves: jump slam (a flashing filled red disc shows where it lands, hurts everything inside. it used to be just a red ring and playtesters thought the inside was safe), throws 3 boulders aimed ahead of the player (pillars block them), swings its club when the player is close
   - When it dies all its pillars break for good, you get the boss reward (`BossReward`: 500 coins, enough XP for a level, 4-6 random food/drinks and ores) and a `PortalPiece` appears in the middle. Walking onto it picks it up (saved on the profile as `HasPortalPiece`) and opens `PortalPieceMenu` (a `GeneralPopUpWindow`), both buttons load the Hub
 - `PrototypeSkip` (yellow circle beside the path, before the maze): testing shortcut, stand in it and press E to go straight to `HexRoom/DoorSpawn`. Uses `DoorInteract`. Made by **Tools > Build Boss Room**, delete it before the final build
 
@@ -147,7 +150,7 @@ Scene 1 Plains UI (`Canvas > PlayerUI`):
 - Top right: Controls button, opens a panel listing all controls
 - Left: Objectives list (edit it on `PlayerHUD`)
 - Bottom: Health, Stamina, Hunger, Thirst bars across the full width
-- Above the bars: Inventory panel (press I)
+- Above the bars: Inventory panel, always on screen (I no longer hides it, playtesters wanted to always see what they carry)
 - Esc menu (`Canvas > EscMenu`, a copy of the `Assets/UI/EscMenu` prefab, also in the Hub): `Frame` (dim overlay) > `Panel`, styled like the pop-up windows: dark box with a "PAUSED" title bar, RETURN TO HUB, RETURN TO MAIN MENU and QUIT GAME buttons and a dark CLOSE bar along the bottom. Change the prefab and both scenes get it
 - Death screen (`Canvas > DeathScreen`, on top of everything): full-screen dark red `Frame` with "YOU DIED!", the run's log (time survived, mobs killed, what you picked up) and RETURN TO HUB / RESTART LEVEL. Everything picked up is kept. The container has `DeathScreen` and `SessionTracker`
 - Achievements (`Canvas > AchievementUI`): `AchievementsPanel` in the centre (press J), `AchievementBanner` at the top centre when one unlocks
@@ -168,7 +171,6 @@ All controls use the Input System package and are set up in one place, `Scripts/
 | Q / E | Use the ability on that key (picked in the Hub's Inventory) |
 | R | Reload the shooter (it also reloads by itself when empty) |
 | 4-9 | Eat / drink from that inventory slot (0 shows your worn armour) |
-| I | Open / close inventory |
 | J | Open / close achievements |
 | E / Click prompt | Use a door when in range (E opens the door instead of the ability) |
 | H | Hide / show the player UI |
@@ -189,7 +191,9 @@ All scripts are in `Assets/Scripts/`.
   - Move speed comes from the player profile, `Sprint Multiplier` and `Jump Force` are set here
   - The ball takes the profile's colour (only when a profile was picked on the Main Menu)
   - `uiEnabled` (static) - true while a menu with `OverlayUI` is open, all movement and camera controls stop
-  - Right click + drag spins the camera (`Rotate Speed`), scroll zooms Orthographic Size between `Min Zoom` (8) and `Max Zoom` (20) in steps of `Zoom Step` (1), starting at `Start Zoom` (10)
+  - Right click + drag spins the camera (`Rotate Speed`), scroll zooms Orthographic Size between `Min Zoom` (8) and `Max Zoom` (24) in steps of `Zoom Step` (1), starting at `Start Zoom` (13)
+  - The camera is isometric (orthographic, Pitch 35, Yaw 45) in the Hub and Plains, and starts zoomed out a bit more than before (playtesters found it less disorientating)
+  - Follow: the camera catches up to the player over `Follow Delay` seconds (0.15, 0 = snaps) instead of being glued to them. With `Ignore Jumps` on it doesn't rise when you jump, only follows you down if you fall off something. Further than `Snap Distance` (15, e.g. a teleport) and it snaps straight there
   - `Camera Settings` controls the camera (Camera, Pitch, Yaw, Roll, Distance, Orthographic Size, `Orthographic`: off = perspective using `Field Of View`, and scroll then zooms the FOV between `Min Fov` and `Max Fov`). The camera follows the player and always uses these values, change them here not on the camera
 - `DayNight.cs` - goes on GameController
   - Rotates the Directional Light (sun) for a day/night cycle and fades it out at night
@@ -379,6 +383,7 @@ Loot (each rolled separately when the mob dies):
 ## Scripts/World/
 - `SessionTracker.cs` - the level's own log for this run: time survived, mobs killed (`Mob` reports) and items picked up (`Pickup` reports). `Report()` is what the death screen shows. One per level, on the `DeathScreen` container
 - `HubHUD.cs` (Scripts/Hub) - the Hub's player info: name, level, XP bar and coins. Only changes the text when the profile changes
+- `HubObjective.cs` (Scripts/Hub) - on `PlayerInfo`. Playtesters felt lost in the Hub, so it shows what to do next as a line at the top centre and a spinning yellow marker over the place: the Welcome stall (until it's read), then the Level 1 portal (until the boss shard is picked up), then "spend your coins" (no marker). Builds its own `ObjectiveText` (next to `PlayerInfo`, so menus draw over it, hidden while a menu is open) and `ObjectiveMarker`. Finds `IntroWall` and `Level1Portal` by name if its fields are empty
 - `BossReward.cs` (Scripts/Mobs) - `BossReward.Give(position)`, called by `BossMob` when it dies: 500 coins, XP (at least 500, always enough for one level), 4-6 random items (60% a food/drink into the backpack or stored food, 40% 1-3 ores: stone 60%, iron 30%, steel 10%). Saves and shows each reward as floating text
 - `PortalPiece.cs` - spins and bobs the portal piece the boss drops (its `ShowUIonApproach` opens the pop-up). Walking onto it sets `HasPortalPiece` on the profile and saves
 - `PortalSlot.cs` - on the Hub's `Level2Portal`. If the profile has the portal piece, walking up opens `PlacePiecePrompt` instead of the locked pop-up. Place turns the slot and the portal purple and saves `Portal2Open`. There's no Level 2 yet, so the open portal does nothing. Right-click the component for **Give Portal Piece (testing)**
@@ -418,7 +423,9 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
   - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
-  - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, top-down, reset to the scene's values
+  - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, follow delay, stay level when jumping, top-down, isometric, reset to the scene's values
+  - **World > Boss room** (Plains only): boss room light brightness (x the scene value)
+  - **Hub guide** (Hub only): objective text on/off, yellow marker on/off, marker height
   - **Survival rates**: every `PlayerStats` rate (food/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen)
   - **Armour**: worn armour's shield (slider, Repair, Break, Take off), owned pieces (+1, Wear)
   - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level
@@ -431,6 +438,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 
 ## Scripts/Editor/
 - `GitHooksSetup.cs` - version tracking: when the project opens in Unity it runs `git config core.hooksPath .githooks` (this repo only), so `.githooks/pre-commit` bumps the version on every commit. Logs once when it switches it on. Editor only
+- `SlamWarningDisc.cs` (Scripts/Mobs) - on the boss's `SlamWarning`: adds a see-through red disc inside the ring that flashes (`Colour`, `Pulse Speed`, `Pulse Amount`), same 1-unit size as the ring. `BossMob` adds it by itself if it's missing
 - `RingLine.cs` - draws a flat 1-unit circle with a LineRenderer, used for the radius rings (`RadiusUI`, `DoorInteract`, boss slam warning). Written with Claude (Anthropic), owner cthullu96
 - `ReloadChangedScenes.cs` - reloads the open scene when its file changes on disk (a `git pull`, or edited outside Unity), including after a recompile or leaving Play mode, when Unity would otherwise keep showing its own old copy. Asks first if the scene has unsaved changes. Nothing to set up. Editor only
 - `WeaponUpgradeBuilder.cs` - adds **Tools > Build Weapon Upgrades**. Opens the Hub, sets the shop title to "Shop" and builds `UpgradePopup` (removing the old one), then opens Scene 1 Plains and adds `AmmoCounter` (wired into `PlayerHUD`). Saves both. Running it again replaces them. Editor only

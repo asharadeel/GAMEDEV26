@@ -254,7 +254,7 @@ public static class BossRoomBuilder
         text.raycastTarget = false;
     }
 
-    // red ring on the floor showing where the boss will land
+    // red filled ring on the floor showing where the boss will land
 
     static GameObject MakeWarningRing(Transform parent)
     {
@@ -262,6 +262,7 @@ public static class BossRoomBuilder
         ring.transform.SetParent(parent, false);
         ring.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         RingLine.Add(ring, new Color(1f, 0.2f, 0.2f), 0.4f);
+        ring.AddComponent<SlamWarningDisc>();
         ring.SetActive(false);
         return ring;
     }

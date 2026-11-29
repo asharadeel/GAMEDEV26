@@ -1,10 +1,11 @@
 // ============================================================
 // Title:       PlayerController
-// Version:     1.8
+// Version:     1.9
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
 //              Ashar (v1.8: perspective camera option + FOV, used by the admin panel)
+//              cthullu96 (v1.9: camera follows with a small delay and stays level when you jump)
 // Description: WASD movement, jump, sprint and the follow camera.
 //              Hold right click + drag to spin the camera 360,
 //              scroll to zoom. WASD moves relative to the camera.
@@ -25,20 +26,25 @@ public class PlayerController : MonoBehaviour
         public Camera camera;
 
         //angle
-        public float pitch = 50f;    //90 = straight top-down
-        public float yaw = 25f;
+        public float pitch = 35f;    //90 = straight top-down, 35 + yaw 45 = isometric
+        public float yaw = 45f;
         public float roll = 0f;
         public float distance = 50f;
         public float orthographicSize = 10f; //bigger = see more
         public bool orthographic = true;     //false = perspective (admin panel testing)
         public float fieldOfView = 60f;      //perspective only
 
+        [Header("Follow")]
+        public float followDelay = 0.15f;    //seconds to catch up, 0 = snaps to the player
+        public bool ignoreJumps = true;      //camera doesn't rise when you jump
+        public float snapDistance = 15f;     //further than this (teleport, respawn) and it snaps
+
         [Header("Controls")]
         public float rotateSpeed = 4f;
         public float zoomStep = 1f;
         public float minZoom = 8f;
-        public float maxZoom = 20f;
-        public float startZoom = 10f;
+        public float maxZoom = 24f;
+        public float startZoom = 13f;
         public float minFov = 20f;   //perspective zoom limits
         public float maxFov = 100f;
     }
@@ -58,6 +64,11 @@ public class PlayerController : MonoBehaviour
     private PlayerStats stats;
     private Vector3 input;
     private bool sprintHeld;
+
+    //camera follow
+    private Vector3 focus;          //the point the camera looks at
+    private Vector3 focusVelocity;
+    private bool hasFocus;
 
     //STARTING PROCEDURES
     void Start()
@@ -141,7 +152,29 @@ public class PlayerController : MonoBehaviour
     //CAMERA FOLLOW
     void LateUpdate()
     {
+        UpdateFocus();
         ApplyCamera();
+    }
+
+    //moves the look point towards the player
+    void UpdateFocus()
+    {
+        CameraSettings c = cameraSettings;
+        Vector3 target = transform.position;
+
+        //in the air: only follow the player down (falling off a ledge), not up
+        if (c.ignoreJumps && hasFocus && col != null && !IsGrounded())
+            target.y = Mathf.Min(focus.y, target.y);
+
+        if (!hasFocus || c.followDelay <= 0f || Vector3.Distance(focus, target) > c.snapDistance)
+        {
+            focus = target;
+            focusVelocity = Vector3.zero;
+            hasFocus = true;
+            return;
+        }
+
+        focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, c.followDelay);
     }
 
     //updates the camera in the editor without pressing Play
@@ -156,9 +189,12 @@ public class PlayerController : MonoBehaviour
         if (cam == null)
             return;
 
+        //outside play mode there's no look point yet, so use the player
+        Vector3 lookAt = Application.isPlaying && hasFocus ? focus : transform.position;
+
         Quaternion rotation = Quaternion.Euler(cameraSettings.pitch, cameraSettings.yaw, cameraSettings.roll);
         cam.transform.rotation = rotation;
-        cam.transform.position = transform.position - rotation * Vector3.forward * cameraSettings.distance;
+        cam.transform.position = lookAt - rotation * Vector3.forward * cameraSettings.distance;
 
         cam.orthographic = cameraSettings.orthographic;
         cam.orthographicSize = cameraSettings.orthographicSize;
