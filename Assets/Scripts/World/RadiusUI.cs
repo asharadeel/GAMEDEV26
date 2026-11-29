@@ -1,13 +1,16 @@
 // ============================================================
 // Title:       RadiusUI
-// Version:     2.1
+// Version:     2.2
 // Written by:  cthullu96 (as MenuZone)
 // Updated by:  Ashar (v2.0: renamed to RadiusUI, made reusable as the
 //              Models/ShowUIonApproach prefab, ring always flat and sized.
 //              v2.1: flat marker disc showing where to go)
+//              Ali (v2.2: the player can walk off while the UI is open)
 // Description: Shows a UI when the player walks close and hides it
 //              when they walk away. A ring on the floor shows the
-//              radius once the player is near.
+//              radius once the player is near. WASD still works while
+//              the UI is open (OverlayUI walkAway), so walking off the
+//              circle closes it.
 //              Easiest use: drop the Models/ShowUIonApproach prefab
 //              next to a sign and drag the UI's Frame into "UI".
 // ============================================================
@@ -39,7 +42,12 @@ public class RadiusUI : MonoBehaviour
         SetUpMarker();
 
         if (ui != null)
+        {
+            // walk away menu: WASD still works while it's open, so the player can walk off and close it
+            foreach (OverlayUI overlay in ui.GetComponentsInChildren<OverlayUI>(true))
+                overlay.walkAway = true;
             ui.SetActive(false);
+        }
     }
 
     void Update()

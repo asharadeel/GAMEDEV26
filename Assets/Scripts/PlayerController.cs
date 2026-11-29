@@ -6,7 +6,8 @@
 //              ai use: input system change written with claude (anthropic), owner cthullu96
 //              Ashar (v1.8: perspective camera option + FOV, used by the admin panel)
 //              cthullu96 (v1.9: camera follows with a small delay and stays level when you jump)
-//              Ali (v2.0: left/right arrows spin the camera, up/down arrows zoom, like roblox)
+//              Ali (v2.0: left/right arrows spin the camera, up/down arrows zoom, like roblox.
+//              v2.1: can walk while a circle's menu is open, to walk off and close it)
 // Description: WASD movement, jump, sprint and the follow camera.
 //              Hold right click + drag (or hold the left/right arrows)
 //              to spin the camera 360, scroll (or up/down arrows) to zoom.
@@ -94,7 +95,7 @@ public class PlayerController : MonoBehaviour
     //LISTENERS
     void Update()
     {
-        if (uiEnabled)
+        if (uiEnabled && OverlayUI.BlocksMovement)
         {
             input = Vector3.zero;
             sprintHeld = false;
@@ -108,6 +109,11 @@ public class PlayerController : MonoBehaviour
         //match the camera so W always moves up the screen
         input = Quaternion.Euler(0f, cameraSettings.yaw, 0f) * new Vector3(x, 0f, z).normalized;
         sprintHeld = GameInput.Sprint.IsPressed();
+
+        //a circle's menu is open (walk away menu): walking only, so the player can walk off and close it.
+        //no jumping (space presses the menu's buttons) or camera (scrolling the menu would zoom)
+        if (uiEnabled)
+            return;
 
         if (GameInput.Jump.WasPressedThisFrame() && IsGrounded())
             rb.AddForce(Vector3.up * jumpForce, ForceMode.VelocityChange);
