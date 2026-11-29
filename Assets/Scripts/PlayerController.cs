@@ -1,14 +1,16 @@
 // ============================================================
 // Title:       PlayerController
-// Version:     1.9
+// Version:     2.0
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
 //              Ashar (v1.8: perspective camera option + FOV, used by the admin panel)
 //              cthullu96 (v1.9: camera follows with a small delay and stays level when you jump)
+//              Ali (v2.0: left/right arrows spin the camera, up/down arrows zoom, like roblox)
 // Description: WASD movement, jump, sprint and the follow camera.
-//              Hold right click + drag to spin the camera 360,
-//              scroll to zoom. WASD moves relative to the camera.
+//              Hold right click + drag (or hold the left/right arrows)
+//              to spin the camera 360, scroll (or up/down arrows) to zoom.
+//              WASD moves relative to the camera.
 //              The ball takes the profile's colour.
 // ============================================================
 
@@ -41,7 +43,9 @@ public class PlayerController : MonoBehaviour
 
         [Header("Controls")]
         public float rotateSpeed = 4f;
+        public float keyRotateSpeed = 120f;  //degrees per second while holding left/right arrow
         public float zoomStep = 1f;
+        public float keyZoomSpeed = 8f;      //scroll notches per second while holding up/down arrow
         public float minZoom = 8f;
         public float maxZoom = 24f;
         public float startZoom = 13f;
@@ -120,14 +124,31 @@ public class PlayerController : MonoBehaviour
         if (GameInput.RotateCamera.IsPressed())
             c.yaw = Mathf.Repeat(c.yaw + GameInput.Look.ReadValue<Vector2>().x * 0.1f * c.rotateSpeed, 360f);
 
+        //left/right arrows spin the same way, right arrow = same as dragging right
+        float keys = GameInput.RotateCameraKeys.ReadValue<float>();
+        if (keys != 0f)
+            c.yaw = Mathf.Repeat(c.yaw + keys * c.keyRotateSpeed * Time.unscaledDeltaTime, 360f);
+
         //one step per notch, raw scroll is much bigger than 1 on some mice
         float scroll = GameInput.Zoom.ReadValue<Vector2>().y;
         if (scroll != 0f)
-            scroll = Mathf.Sign(scroll);
-        if (scroll != 0f && c.orthographic)
-            c.orthographicSize = Mathf.Clamp(c.orthographicSize - scroll * c.zoomStep, c.minZoom, c.maxZoom);
-        else if (scroll != 0f)
-            c.fieldOfView = Mathf.Clamp(c.fieldOfView - scroll * c.zoomStep * 5f, c.minFov, c.maxFov);
+            ZoomBy(Mathf.Sign(scroll));
+
+        //holding up/down arrow zooms smoothly, keyZoomSpeed scroll notches a second
+        float zoomKeys = GameInput.ZoomKeys.ReadValue<float>();
+        if (zoomKeys != 0f)
+            ZoomBy(zoomKeys * c.keyZoomSpeed * Time.unscaledDeltaTime);
+    }
+
+    //zooms in (positive) or out (negative) by a number of scroll notches,
+    //kept between the min/max zoom (or min/max FOV in perspective)
+    void ZoomBy(float steps)
+    {
+        CameraSettings c = cameraSettings;
+        if (c.orthographic)
+            c.orthographicSize = Mathf.Clamp(c.orthographicSize - steps * c.zoomStep, c.minZoom, c.maxZoom);
+        else
+            c.fieldOfView = Mathf.Clamp(c.fieldOfView - steps * c.zoomStep * 5f, c.minFov, c.maxFov);
     }
 
     //MOVEMENT

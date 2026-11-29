@@ -299,7 +299,9 @@ public partial class AdminPanel
         SliderRow("Yaw", 0f, 360f, () => C.yaw, v => C.yaw = v, "0");
         SliderRow("Roll", -180f, 180f, () => C.roll, v => C.roll = v, "0");
         SliderRow("Rotate speed", 0.5f, 15f, () => C.rotateSpeed, v => C.rotateSpeed = v, "0.0");
-        Note("Scroll zooms Ortho size, or FOV in perspective");
+        SliderRow("Arrow key spin (deg/s)", 10f, 360f, () => C.keyRotateSpeed, v => C.keyRotateSpeed = v, "0");
+        SliderRow("Arrow key zoom (steps/s)", 1f, 30f, () => C.keyZoomSpeed, v => C.keyZoomSpeed = v, "0");
+        Note("Scroll / up+down arrows zoom Ortho size, or FOV in perspective");
         SubHeader("Follow");
         SliderRow("Follow delay (s)", 0f, 1f, () => C.followDelay, v => C.followDelay = v, "0.00");
         ToggleRow("Stay level when jumping", () => C.ignoreJumps, v => C.ignoreJumps = v);
@@ -620,6 +622,8 @@ public partial class AdminPanel
         to.orthographic = from.orthographic;
         to.fieldOfView = from.fieldOfView;
         to.rotateSpeed = from.rotateSpeed;
+        to.keyRotateSpeed = from.keyRotateSpeed;
+        to.keyZoomSpeed = from.keyZoomSpeed;
         to.followDelay = from.followDelay;
         to.ignoreJumps = from.ignoreJumps;
     }

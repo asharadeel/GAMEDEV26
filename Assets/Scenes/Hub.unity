@@ -14906,9 +14906,9 @@ MonoBehaviour:
     Space - Jump
 
     Right
-    Click + drag - Rotate camera
+    Click + drag / Left + Right arrows - Rotate camera
 
-    Scroll - Zoom
+    Scroll / Up + Down arrows - Zoom
 
     F - Flashlight
 
@@ -27813,9 +27813,9 @@ MonoBehaviour:
     - E / Click the prompt - Use a door
 
     -
-    Right Click + drag - Rotate the camera
+    Right Click + drag / Left + Right arrows - Rotate the camera
 
-    - Scroll - Zoom in / out
+    - Scroll / Up + Down arrows - Zoom in / out
 
     - H
     - Hide / show the UI

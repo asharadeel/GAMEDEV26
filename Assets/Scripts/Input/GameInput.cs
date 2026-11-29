@@ -18,6 +18,8 @@ public static class GameInput
     public static readonly InputAction RotateCamera;   // hold to spin the camera
     public static readonly InputAction Look;           // mouse movement while spinning
     public static readonly InputAction Zoom;           // scroll wheel
+    public static readonly InputAction RotateCameraKeys; // added by Ali: left/right arrows spin the camera
+    public static readonly InputAction ZoomKeys;         // added by Ali: up/down arrows zoom in/out
 
     // weapons
     public static readonly InputAction Weapon1;
@@ -42,14 +44,12 @@ public static class GameInput
 
     static GameInput()
     {
-        // wasd, arrow keys or the left stick
+        // wasd or the left stick
+        // the arrow keys work the camera instead: left/right spin (RotateCameraKeys), up/down zoom (ZoomKeys)
         Move = new InputAction("Move", InputActionType.Value);
         Move.AddCompositeBinding("2DVector")
             .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
             .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
-        Move.AddCompositeBinding("2DVector")
-            .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
-            .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
         Move.AddBinding("<Gamepad>/leftStick");
 
         Sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
@@ -59,6 +59,16 @@ public static class GameInput
         RotateCamera = Button("RotateCamera", "<Mouse>/rightButton");
         Look = new InputAction("Look", InputActionType.Value, "<Mouse>/delta");
         Zoom = new InputAction("Zoom", InputActionType.Value, "<Mouse>/scroll");
+
+        // added by Ali: left/right arrows spin the camera, -1 left, 1 right
+        RotateCameraKeys = new InputAction("RotateCameraKeys", InputActionType.Value);
+        RotateCameraKeys.AddCompositeBinding("1DAxis")
+            .With("Negative", "<Keyboard>/leftArrow").With("Positive", "<Keyboard>/rightArrow");
+
+        // added by Ali: up arrow zooms in, down arrow zooms out, 1 in, -1 out (same sign as scrolling up)
+        ZoomKeys = new InputAction("ZoomKeys", InputActionType.Value);
+        ZoomKeys.AddCompositeBinding("1DAxis")
+            .With("Negative", "<Keyboard>/downArrow").With("Positive", "<Keyboard>/upArrow");
 
         Weapon1 = Button("Weapon1", "<Keyboard>/1");
         Weapon2 = Button("Weapon2", "<Keyboard>/2");
@@ -84,6 +94,8 @@ public static class GameInput
         Move.Enable();
         Look.Enable();
         Zoom.Enable();
+        RotateCameraKeys.Enable();
+        ZoomKeys.Enable();
         foreach (InputAction a in new[] { Sprint, Jump, Attack, RotateCamera, Weapon1, Weapon2, Reload, AbilityQ, AbilityE,
                                           Interact, Inventory, Achievements, HideUI, Menu, Flashlight, AdminPanel })
             a.Enable();

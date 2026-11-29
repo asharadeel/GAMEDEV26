@@ -164,8 +164,8 @@ All controls use the Input System package and are set up in one place, `Scripts/
 | Shift | Sprint (uses stamina) |
 | Space | Jump |
 | Mouse | Aim (360 degrees) |
-| Right Click + drag | Rotate camera (360 degrees) |
-| Scroll | Zoom in / out |
+| Right Click + drag / Left + Right arrows | Rotate camera (360 degrees) |
+| Scroll / Up + Down arrows | Zoom in / out |
 | Left Click / X | Attack with selected weapon |
 | 1 / 2 | Select shooter / melee |
 | Q / E | Use the ability on that key (picked in the Hub's Inventory) |
@@ -182,7 +182,7 @@ All controls use the Input System package and are set up in one place, `Scripts/
 All scripts are in `Assets/Scripts/`.
 
 ## Scripts/Input/
-- `GameInput.cs` - every control in the game as an Input System action (Move, Sprint, Jump, Attack, RotateCamera, Look, Zoom, Weapon1-2, Reload, AbilityQ, AbilityE, UseSlot 4-0, Interact, Inventory, Achievements, HideUI, Menu). Scripts read them directly, e.g. `GameInput.Jump.WasPressedThisFrame()`. Written with Claude (Anthropic), owner cthullu96
+- `GameInput.cs` - every control in the game as an Input System action (Move, Sprint, Jump, Attack, RotateCamera, Look, Zoom, RotateCameraKeys (left/right arrows), ZoomKeys (up/down arrows; the arrows no longer move the player), Weapon1-2, Reload, AbilityQ, AbilityE, UseSlot 4-0, Interact, Inventory, Achievements, HideUI, Menu). Scripts read them directly, e.g. `GameInput.Jump.WasPressedThisFrame()`. Written with Claude (Anthropic), owner cthullu96
 
 ## Scripts/
 - `PlayerController.cs` - goes on the Player
@@ -191,7 +191,7 @@ All scripts are in `Assets/Scripts/`.
   - Move speed comes from the player profile, `Sprint Multiplier` and `Jump Force` are set here
   - The ball takes the profile's colour (only when a profile was picked on the Main Menu)
   - `uiEnabled` (static) - true while a menu with `OverlayUI` is open, all movement and camera controls stop
-  - Right click + drag spins the camera (`Rotate Speed`), scroll zooms Orthographic Size between `Min Zoom` (8) and `Max Zoom` (24) in steps of `Zoom Step` (1), starting at `Start Zoom` (13)
+  - Right click + drag spins the camera (`Rotate Speed`), holding the left/right arrow keys spins it too, Roblox style (`Key Rotate Speed`, 120 degrees a second, right arrow turns the same way as dragging right), holding up/down arrow zooms in/out smoothly through the same `ZoomBy` and limits as the scroll wheel (`Key Zoom Speed`, 8 scroll notches a second), scroll zooms Orthographic Size between `Min Zoom` (8) and `Max Zoom` (24) in steps of `Zoom Step` (1), starting at `Start Zoom` (13)
   - The camera is isometric (orthographic, Pitch 35, Yaw 45) in the Hub and Plains, and starts zoomed out a bit more than before (playtesters found it less disorientating)
   - Follow: the camera catches up to the player over `Follow Delay` seconds (0.15, 0 = snaps) instead of being glued to them. With `Ignore Jumps` on it doesn't rise when you jump, only follows you down if you fall off something. Further than `Snap Distance` (15, e.g. a teleport) and it snaps straight there
   - `Camera Settings` controls the camera (Camera, Pitch, Yaw, Roll, Distance, Orthographic Size, `Orthographic`: off = perspective using `Field Of View`, and scroll then zooms the FOV between `Min Fov` and `Max Fov`). The camera follows the player and always uses these values, change them here not on the camera
@@ -423,7 +423,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
   - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
-  - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, follow delay, stay level when jumping, top-down, isometric, reset to the scene's values
+  - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, arrow key spin speed, arrow key zoom speed, follow delay, stay level when jumping, top-down, isometric, reset to the scene's values
   - **World > Boss room** (Plains only): boss room light brightness (x the scene value)
   - **Hub guide** (Hub only): objective text on/off, yellow marker on/off, marker height
   - **Survival rates**: every `PlayerStats` rate (food/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen)

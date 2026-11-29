@@ -30352,9 +30352,9 @@ MonoBehaviour:
     E / Click prompt - Use door
 
     Right Click
-    + drag - Rotate camera
+    + drag / Left + Right arrows - Rotate camera
 
-    Scroll - Zoom
+    Scroll / Up + Down arrows - Zoom
 
     F - Flashlight
 

@@ -10435,10 +10435,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3763081439549542816, guid: 4566428e584eb504e9d15287d101fcd8, type: 3}
       propertyPath: m_Text
-      value: 'Scroll to zoom in and out.
+      value: 'Scroll or use the up / down arrow keys to zoom in and out.
 
-        Hold right click and drag to look
-        around.'
+        Hold right click and drag, or hold the left / right arrow keys,
+        to look around.'
       objectReference: {fileID: 0}
     - target: {fileID: 4070255930749182266, guid: 4566428e584eb504e9d15287d101fcd8, type: 3}
       propertyPath: m_Text

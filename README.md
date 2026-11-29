@@ -49,8 +49,8 @@ To build the game, use **File > Build Settings**. The scenes are already in orde
 - **Space** - Jump
 - **Mouse** - Aim
 - **Left Click / X** - Attack
-- **Right Click + drag** - Rotate camera
-- **Scroll** - Zoom
+- **Right Click + drag / Left and Right arrows** - Rotate camera
+- **Scroll / Up and Down arrows** - Zoom
 - **1 / 2** - Shooter / melee
 - **R** - Reload
 - **Q / E** - Abilities (picked in the Hub inventory)
