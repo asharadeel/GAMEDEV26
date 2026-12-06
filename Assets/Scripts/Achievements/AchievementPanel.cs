@@ -63,8 +63,16 @@ public class AchievementPanel : MonoBehaviour
             if (done) {
                 box = "[x]";
             }
-            rows[i].text = box + " " + a.title + " - " + a.description + " (" + count + "/" + a.goal + ")";
+            rows[i].text = box + " " + a.title + " - " + a.description + " " + Bar(count, a.goal) + " " + count + "/" + a.goal;
             rows[i].color = done ? Color.yellow : Color.white;
         }
+    }
+
+    // Progress bar, e.g. Bar(7, 10) = "[#######---]"
+    string Bar(int count, int goal)
+    {
+        int length = 10;    // number of characters in a full bar
+        int filled = Mathf.RoundToInt((float)count / goal * length);
+        return "[" + new string('#', filled) + new string('-', length - filled) + "]";
     }
 }
