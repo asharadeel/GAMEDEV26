@@ -274,6 +274,9 @@ All weapons are assets (see Weapons and Items below).
   - Player shots hit everything except the player. Enemy shots hit only the player and pass through mobs
   - Flies straight, disappears on hit or after travelling its `distance`
   - Calls `TakeDamage(float)` on whatever it hits (mobs lose health)
+  - `AttachBolt(colour, size)` (raygun shots only, called by `PlayerCombat`): hides the lazer's model (its collider still does the hitting) and shows a `LazerBolt` instead, with `LazerImpact` effects when it hits a mob, a wall, or runs out of range. Abilities and mob shots keep their own models and no hit effects
+- `LazerBolt.cs` - what a raygun shot looks like, the same for every lazer but in its colour: a pointed low-poly hex bolt with a white-hot core inside a see-through glow that spins and flickers, and a light trail (0.12s) that thins and fades. Follows its `Projectile`; when the shot ends the bolt goes and the trail fades out on its own
+- `LazerImpact.cs` - raygun hit effects in the lazer's colour, clean themselves up: **Mob** (sparks spraying back towards the shooter + light flash), **Wall** (sparks, flash, expanding hex ring, and a dark scorch mark on the wall that fades after 6s, at most 25 at once), **Fizzle** (out of range: small puff), **Blast** (shots with an explosion radius: big sparks, flash and ring)
 
 ## Scripts/Items/
 - `ItemData.cs` - base for every item: `id` (used in the save), `displayName`, `coinCost` (100, assets with the old `tokenCost` still load), `levelRequired` (1)
@@ -430,6 +433,7 @@ Loot (each rolled separately when the mob dies):
 
 ## Scripts/Generic/
 - `OnClickMoveToPos.cs` - on a Button: moves the player (tagged `Player`) to `Target`'s position when clicked. Used by the Enter Building pop-up's Enter button
+- `LowPoly.cs` - shared helpers for models and effects made in code (the raygun, lazer bolts and hits): `LowPolyMesh` builds flat-shaded meshes from boxes, n-sided prisms, rings and icospheres (one submesh per colour), `LowPolyFx` makes lit materials, unlit glow materials, parts and square particle systems. Glow, trails and particles use `Sprites/Default`, which is always in the build
 - `FaceCamera.cs` - keeps a label turned towards the camera (used for the names above the portals and stalls). With `Face Player Within` above 0, while the player is that close it smoothly turns to point straight at the camera (which follows the player), so it turns as they walk around it and always reads square-on; it turns back when they leave (`Turn Speed`). The SHOP, INVENTORY and SKILL TREE signs use 10
 - `InactiveOnStart.cs` - turns its object off when the scene starts. Leave the object switched on in the editor, otherwise this won't run until it's first enabled
 

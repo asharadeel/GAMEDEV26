@@ -1,13 +1,14 @@
 // ============================================================
 // Title:       PlayerCombat
-// Version:     2.2
+// Version:     2.3
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: capsule fist shows while punch is selected)
 //              Ali (v1.9: shooter magazine + reload, shooter upgrade bars,
 //              v2.0: special slot removed (abilities on Q/E), aim shared with PlayerAbilities)
 //              cthullu96 (v2.1: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
-//              Ali (v2.2: the player holds an animated raygun (RaygunView), shots come out of its muzzle)
+//              Ali (v2.2: the player holds an animated raygun (RaygunView), shots come out of its muzzle,
+//              v2.3: shots show as glowing LazerBolts)
 // Description: Aiming, weapon slots and attacking. Each weapon
 //              uses the stats of its current upgrade level.
 // ============================================================
@@ -117,7 +118,7 @@ public class PlayerCombat : MonoBehaviour
             shotsLeft--;
             nextAttackTime = Time.time + 1f / ProfileManager.GetStat(gun, ShooterStat.FireRate);
             Fire(lazer.model, lazer.size, lazer.rotationOffset, ProfileManager.GetStat(gun, ShooterStat.BulletSpeed),
-                 ProfileManager.GetStat(gun, ShooterStat.Damage), lazer.distance, 0f, lazer.pierce);
+                 ProfileManager.GetStat(gun, ShooterStat.Damage), lazer.distance, 0f, lazer.pierce, LazerColour(lazer));
             if (raygun != null)
                 raygun.OnFire(LazerColour(lazer), 1f / ProfileManager.GetStat(gun, ShooterStat.FireRate));
 
@@ -194,9 +195,11 @@ public class PlayerCombat : MonoBehaviour
     }
 
     //FIRE / SWING
-    void Fire(GameObject model, float size, Vector3 rotationOffset, float speed, float damage, float distance, float radius, int pierce)
+    void Fire(GameObject model, float size, Vector3 rotationOffset, float speed, float damage, float distance, float radius, int pierce, Color colour)
     {
-        Projectile.Spawn(model, MuzzleOrigin(), aimDirection, size, rotationOffset, speed, damage, distance, radius, false, pierce);
+        Projectile shot = Projectile.Spawn(model, MuzzleOrigin(), aimDirection, size, rotationOffset, speed, damage, distance, radius, false, pierce);
+        if (shot != null)
+            shot.AttachBolt(colour, size);   //glowing bolt, trail and hit effects
     }
 
     //shots come out of the raygun's muzzle (at the player's height so they fly flat),
