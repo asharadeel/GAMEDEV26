@@ -58,6 +58,9 @@ public static class AchievementManager
         All.Add(new AchievementData("kill10", "Slayer", "Kill 10 mobs", AchievementStat.MobsKilled, 10));
         All.Add(new AchievementData("kill50", "Exterminator", "Kill 50 mobs", AchievementStat.MobsKilled, 50));
 
+        // Bosses
+        All.Add(new AchievementData("boss1", "Giant Slayer", "Defeat a boss", AchievementStat.BossesKilled, 1));
+
         // Loot
         All.Add(new AchievementData("pick1", "Finders Keepers", "Pick up 1 item", AchievementStat.ItemsPickedUp, 1));
         All.Add(new AchievementData("pick10", "Scavenger", "Pick up 10 items", AchievementStat.ItemsPickedUp, 10));

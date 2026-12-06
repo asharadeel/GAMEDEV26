@@ -133,8 +133,11 @@ public class PlayerProfile
 
     //portal progress
     [SerializeField] private bool hasPortalPiece = false;  
-    [SerializeField] private bool portal2Open = false;     
-    [SerializeField] private bool welcomeSeen = false;    
+    [SerializeField] private bool portal2Open = false;
+    [SerializeField] private bool hasGoldKey = false;      // opens level 2's portal
+    [SerializeField] private bool hasPurpleKey = false;    // opens level 3's portal
+    [SerializeField] private bool portal3Open = false;
+    [SerializeField] private bool welcomeSeen = false;
 
     //IDENTITY
     public static readonly string[] StarterFood = { "beans", "water_bottle", "soda" };
@@ -226,6 +229,25 @@ public class PlayerProfile
     {
         get { return portal2Open; }
         set { portal2Open = value; }
+    }
+
+    // level keys, placed in the pedestals by the hub portals (nothing gives them out yet, the admin panel can)
+    public bool HasGoldKey
+    {
+        get { return hasGoldKey; }
+        set { hasGoldKey = value; }
+    }
+
+    public bool HasPurpleKey
+    {
+        get { return hasPurpleKey; }
+        set { hasPurpleKey = value; }
+    }
+
+    public bool Portal3Open
+    {
+        get { return portal3Open; }
+        set { portal3Open = value; }
     }
 
     //STATS
