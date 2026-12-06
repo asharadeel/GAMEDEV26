@@ -5,18 +5,22 @@
 // Description: The raygun the player holds while the shooter (slot 1)
 //              is selected. PlayerCombat makes it when the scene starts.
 //              The model is built here from low-poly flat-shaded parts
-//              (hex barrel, gold coil rings, red muzzle, glowing energy
-//              cell) in the MODELS.md style, so there's no model file.
+//              in the MODELS.md style, so there's no model file: a dark
+//              gunmetal body with rust armour plates and gold trim, two
+//              glass energy tubes on top, a pressure dial on the back,
+//              a hex barrel with gold coil rings, three emitter prongs
+//              with glowing tips, glowing vent slits and capacitor beads.
 //              A small hand holds it at the player's side and it turns
 //              to follow the aim.
 //              Animations (all in code): equip / put away, idle bob and
 //              walking sway, recoil kick on every shot with the coil
-//              rings spinning up, and a reload where the cell ejects,
-//              the gun spins round venting steam and a new cell slides in.
-//              The energy cell shows the ammo left.
+//              rings spinning up, and a reload where the tubes drain,
+//              the gun rolls round venting steam with the dial whirring,
+//              then the tubes refill. The tubes and the dial's needle
+//              show the ammo left.
 //              Particles: muzzle sparks + light flash on each shot,
-//              energy motes from the cell, steam and sparks on reload.
-//              Glow and particles take the equipped lazer's colour.
+//              energy motes off the tubes, steam and sparks on reload.
+//              Everything that glows takes the equipped lazer's colour.
 // ============================================================
 
 using System.Collections;
@@ -27,13 +31,15 @@ public class RaygunView : MonoBehaviour
 {
     //COLOURS (MODELS.md: saturated but earthy, bright accents on small parts)
     static readonly Color MetalLight = new Color32(0xA8, 0xA8, 0xA0, 0xFF);
-    static readonly Color MetalDark = new Color32(0x4A, 0x4A, 0x48, 0xFF);
+    static readonly Color MetalDark = new Color32(0x3A, 0x3B, 0x3D, 0xFF);
     static readonly Color AccentRed = new Color32(0xB8, 0x40, 0x2F, 0xFF);
     static readonly Color Gold = new Color32(0xD4, 0xA5, 0x37, 0xFF);
-    static readonly Color Grip = new Color32(0x6B, 0x4A, 0x2F, 0xFF);
+    static readonly Color Grip = new Color32(0x3A, 0x2C, 0x22, 0xFF);
+    static readonly Color Rust = new Color32(0x7A, 0x33, 0x28, 0xFF);
 
     //HOLD POSE (relative to the player, in metres, ball = 1 m)
-    const float SideOffset = 0.62f;     //out to the player's right
+    const float Size = 1.12f;           //whole model scale
+    const float SideOffset = 0.66f;     //out to the player's right
     const float ForwardOffset = 0.1f;
     const float HeightOffset = -0.05f;
     const float TurnSharpness = 18f;    //how fast it follows the aim
@@ -53,13 +59,12 @@ public class RaygunView : MonoBehaviour
     //parts
     private Transform pose;             //root of everything that animates
     private Transform rings;            //coil rings, spin when firing
-    private Transform cell;             //energy cell, slides out on reload
+    private Transform[] tubes;          //glow inside the energy tubes, length = ammo left
+    private Transform needle;           //pressure dial needle, drops with ammo, whirs on reload
     private Transform muzzleTip;        //glow at the end of the barrel
     private Transform muzzle;           //where shots come from
-    private Renderer[] glowRenderers;
     private Material glowMat;
     private Light flash;
-    private Vector3 cellHome;
 
     //particles
     private ParticleSystem sparks;
@@ -74,13 +79,14 @@ public class RaygunView : MonoBehaviour
     private float recoil;               //1 just fired, settles to 0
     private float ringSpin;             //degrees per second
     private float ringAngle;
+    private float dialWhirl;
     private float flashAmount;
     private float tipPop;
     private bool reloading;
     private float reloadStart;
     private float reloadLength = 1f;
     private bool reloadSparked;
-    private float ammo = 1f;            //0-1, shown by the cell
+    private float ammo = 1f;            //0-1, shown by the tubes and dial
     private Color glow = Color.red;
 
     static Material particleMat;
@@ -104,69 +110,139 @@ public class RaygunView : MonoBehaviour
         pose = new GameObject("Pose").transform;
         pose.SetParent(transform, false);
 
-        //BODY: one mesh, one submesh per colour, flat shaded
-        LowPolyMesh body = new LowPolyMesh(5);
-        //main body block and its darker top plate
-        body.Box(new Vector3(0f, 0.06f, 0.02f), new Vector3(0.2f, 0.18f, 0.36f), Quaternion.identity, 0);
-        body.Box(new Vector3(0f, 0.165f, -0.02f), new Vector3(0.16f, 0.04f, 0.26f), Quaternion.identity, 1);
-        //rear cap and red tail fin
-        body.Prism(6, 0.1f, 0.08f, -0.2f, -0.16f, new Vector3(0f, 0.06f, 0f), 1);
-        body.Box(new Vector3(0f, 0.2f, -0.17f), new Vector3(0.03f, 0.12f, 0.1f), Quaternion.Euler(-20f, 0f, 0f), 2);
-        //grip, tilted back like a pistol, and the trigger guard
-        body.Box(new Vector3(0f, -0.11f, -0.1f), new Vector3(0.11f, 0.24f, 0.12f), Quaternion.Euler(-15f, 0f, 0f), 4);
-        body.Box(new Vector3(0f, -0.06f, 0.04f), new Vector3(0.04f, 0.03f, 0.14f), Quaternion.identity, 1);
-        body.Box(new Vector3(0f, -0.1f, 0.1f), new Vector3(0.04f, 0.09f, 0.03f), Quaternion.identity, 1);
-        //barrel: hex tube, a wider collar, then the red muzzle bell
-        body.Prism(6, 0.075f, 0.065f, 0.2f, 0.56f, new Vector3(0f, 0.06f, 0f), 0);
-        body.Prism(6, 0.1f, 0.1f, 0.19f, 0.25f, new Vector3(0f, 0.06f, 0f), 1);
-        body.Prism(6, 0.075f, 0.115f, 0.56f, 0.66f, new Vector3(0f, 0.06f, 0f), 2);
-        //cell cradle on top (the cell itself is a separate glowing part)
-        body.Box(new Vector3(0f, 0.2f, -0.13f), new Vector3(0.1f, 0.06f, 0.03f), Quaternion.identity, 1);
-        body.Box(new Vector3(0f, 0.2f, 0.11f), new Vector3(0.1f, 0.06f, 0.03f), Quaternion.identity, 1);
+        const float Y = 0.07f;   //height of the barrel line
+        Vector3 bore = new Vector3(0f, Y, 0f);
 
-        Material[] bodyMats = { Lit(MetalLight), Lit(MetalDark), Lit(AccentRed), Lit(Gold), Lit(Grip) };
+        //BODY: one mesh, one submesh per colour, flat shaded
+        //colours: 0 light metal, 1 dark gunmetal, 2 rust armour, 3 gold, 4 grip
+        LowPolyMesh body = new LowPolyMesh(5);
+
+        //receiver core and top rail
+        body.Box(new Vector3(0f, 0.07f, 0f), new Vector3(0.17f, 0.16f, 0.46f), Quaternion.identity, 1);
+        body.Box(new Vector3(0f, 0.165f, 0f), new Vector3(0.13f, 0.03f, 0.42f), Quaternion.identity, 1);
+
+        //rust armour plates down both sides, an angled nose plate and gold trim
+        foreach (float side in new[] { -1f, 1f })
+        {
+            body.Box(new Vector3(side * 0.095f, 0.08f, -0.03f), new Vector3(0.025f, 0.13f, 0.3f), Quaternion.identity, 2);
+            body.Box(new Vector3(side * 0.092f, 0.06f, 0.16f), new Vector3(0.022f, 0.09f, 0.11f), Quaternion.Euler(25f, 0f, 0f), 2);
+            body.Box(new Vector3(side * 0.109f, 0.02f, -0.03f), new Vector3(0.01f, 0.022f, 0.3f), Quaternion.identity, 3);
+        }
+
+        //rear housing for the pressure dial, gold rim, light dial face
+        Vector3 dialCentre = new Vector3(0f, 0.08f, 0f);
+        body.Prism(8, 0.1f, 0.1f, -0.27f, -0.22f, dialCentre, 2, 22.5f);
+        body.Ring(8, 0.085f, 0.112f, -0.285f, -0.265f, dialCentre, 3, 22.5f);
+        body.Prism(8, 0.085f, 0.085f, -0.277f, -0.27f, dialCentre, 0, 22.5f);
+
+        //energy tubes: dark end caps and three clamps across them (the glow is a separate part)
+        foreach (float x in new[] { -0.042f, 0.042f })
+        {
+            body.Prism(6, 0.037f, 0.037f, -0.19f, -0.17f, new Vector3(x, 0.205f, 0f), 1);
+            body.Prism(6, 0.037f, 0.037f, 0.17f, 0.19f, new Vector3(x, 0.205f, 0f), 1);
+        }
+        foreach (float z in new[] { -0.11f, 0f, 0.11f })
+            body.Box(new Vector3(0f, 0.2f, z), new Vector3(0.155f, 0.065f, 0.022f), Quaternion.identity, 1);
+
+        //ring sight on a post at the front of the rail
+        body.Box(new Vector3(0f, 0.215f, 0.2f), new Vector3(0.018f, 0.06f, 0.018f), Quaternion.identity, 1);
+        body.Ring(8, 0.026f, 0.04f, 0.195f, 0.205f, new Vector3(0f, 0.27f, 0f), 3, 22.5f);
+
+        //grip (tilted like a pistol) with finger grooves, trigger and guard
+        Quaternion gripTilt = Quaternion.Euler(18f, 0f, 0f);
+        Vector3 gripCentre = new Vector3(0f, -0.13f, -0.12f);
+        body.Box(gripCentre, new Vector3(0.1f, 0.27f, 0.13f), gripTilt, 4);
+        foreach (float y in new[] { 0.06f, -0.01f, -0.08f })
+            body.Box(gripCentre + gripTilt * new Vector3(0f, y, 0.066f), new Vector3(0.104f, 0.028f, 0.02f), gripTilt, 1);
+        body.Box(gripCentre + gripTilt * new Vector3(0f, -0.14f, 0f), new Vector3(0.11f, 0.025f, 0.15f), gripTilt, 1);
+        body.Box(new Vector3(0f, -0.085f, 0.06f), new Vector3(0.035f, 0.022f, 0.15f), Quaternion.identity, 1);
+        body.Box(new Vector3(0f, -0.05f, 0.125f), new Vector3(0.035f, 0.07f, 0.022f), Quaternion.identity, 1);
+        body.Box(new Vector3(0f, -0.04f, 0.04f), new Vector3(0.018f, 0.055f, 0.018f), Quaternion.Euler(20f, 0f, 0f), 3);
+
+        //barrel: hex tube, collars either end, capacitor housing underneath
+        body.Prism(6, 0.062f, 0.058f, 0.23f, 0.54f, bore, 0);
+        body.Prism(8, 0.095f, 0.095f, 0.21f, 0.26f, bore, 1, 22.5f);
+        body.Prism(8, 0.08f, 0.1f, 0.52f, 0.58f, bore, 1, 22.5f);
+        body.Box(new Vector3(0f, -0.005f, 0.36f), new Vector3(0.07f, 0.05f, 0.2f), Quaternion.identity, 1);
+
+        //emitter prongs: three around the muzzle, splayed outwards
+        List<Vector3> prongTips = new List<Vector3>();
+        for (int k = 0; k < 3; k++)
+        {
+            float ang = (90f + k * 120f) * Mathf.Deg2Rad;
+            Vector3 dir = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f);
+            Vector3 splay = (Vector3.forward + dir * 0.28f).normalized;
+            Vector3 root = bore + new Vector3(0f, 0f, 0.56f) + dir * 0.07f;
+            Quaternion rot = Quaternion.FromToRotation(Vector3.forward, splay) * Quaternion.Euler(0f, 0f, 90f + k * 120f);
+            body.Box(root + splay * 0.085f, new Vector3(0.022f, 0.036f, 0.17f), rot, 2);
+            prongTips.Add(root + splay * 0.175f);
+        }
+
+        Material[] bodyMats = { Lit(MetalLight), Lit(MetalDark), Lit(Rust), Lit(Gold), Lit(Grip) };
         MakePart("Body", pose, body, bodyMats);
 
         //COIL RINGS around the barrel (spin when firing)
         rings = new GameObject("CoilRings").transform;
         rings.SetParent(pose, false);
-        rings.localPosition = new Vector3(0f, 0.06f, 0f);
+        rings.localPosition = bore;
         LowPolyMesh ringMesh = new LowPolyMesh(1);
         foreach (float z in new[] { 0.31f, 0.39f, 0.47f })
-            ringMesh.Ring(6, 0.085f, 0.125f, z - 0.018f, z + 0.018f, Vector3.zero, 0, 30f);
+            ringMesh.Ring(6, 0.066f, 0.09f, z - 0.012f, z + 0.012f, Vector3.zero, 0, 30f);
         MakePart("Rings", rings, ringMesh, new[] { Lit(Gold) });
 
         //HAND holding the grip
         LowPolyMesh hand = new LowPolyMesh(1);
-        hand.Ico(new Vector3(0.0f, -0.1f, -0.1f), 0.1f, 0);
+        hand.Ico(new Vector3(0f, -0.11f, -0.11f), 0.1f, 0);
         MakePart("Hand", pose, hand, new[] { Lit(combat.fistColour) });
 
-        //GLOWING PARTS: energy cell and muzzle tip, unlit so they read as light
+        //GLOWING PARTS: unlit so they read as light, all share one material that takes the lazer colour
         glowMat = new Material(ParticleShader());
         glowMat.color = glow;
 
-        cell = new GameObject("EnergyCell").transform;
-        cell.SetParent(pose, false);
-        cellHome = new Vector3(0f, 0.2f, -0.01f);
-        cell.localPosition = cellHome;
-        LowPolyMesh cellMesh = new LowPolyMesh(2);
-        cellMesh.Prism(6, 0.045f, 0.045f, -0.1f, 0.1f, Vector3.zero, 0);
-        cellMesh.Prism(6, 0.052f, 0.052f, -0.12f, -0.1f, Vector3.zero, 1);
-        cellMesh.Prism(6, 0.052f, 0.052f, 0.1f, 0.12f, Vector3.zero, 1);
-        MakePart("Cell", cell, cellMesh, new[] { glowMat, Lit(MetalDark) });
+        //glow inside each tube, pivot at the back so it shrinks forwards to back as ammo runs out
+        tubes = new Transform[2];
+        float[] tubeX = { -0.042f, 0.042f };
+        for (int i = 0; i < 2; i++)
+        {
+            tubes[i] = new GameObject("TubeGlow").transform;
+            tubes[i].SetParent(pose, false);
+            tubes[i].localPosition = new Vector3(tubeX[i], 0.205f, -0.17f);
+            LowPolyMesh tube = new LowPolyMesh(1);
+            tube.Prism(6, 0.03f, 0.03f, 0f, 0.34f, Vector3.zero, 0);
+            MakePart("Glow", tubes[i], tube, new[] { glowMat });
+        }
 
+        //prong tips, vent slits and capacitor beads
+        LowPolyMesh lights = new LowPolyMesh(1);
+        foreach (Vector3 tip in prongTips)
+            lights.Ico(tip, 0.024f, 0);
+        foreach (float side in new[] { -1f, 1f })
+            for (int i = 0; i < 3; i++)
+                lights.Box(new Vector3(side * 0.109f, 0.1f, -0.11f + i * 0.045f), new Vector3(0.006f, 0.05f, 0.022f), Quaternion.identity, 0);
+        foreach (float z in new[] { 0.3f, 0.36f, 0.42f })
+            lights.Ico(new Vector3(0f, -0.035f, z), 0.022f, 0);
+        MakePart("Lights", pose, lights, new[] { glowMat });
+
+        //pressure dial needle, pivot in the middle of the dial
+        needle = new GameObject("DialNeedle").transform;
+        needle.SetParent(pose, false);
+        needle.localPosition = new Vector3(0f, 0.08f, -0.28f);
+        LowPolyMesh needleMesh = new LowPolyMesh(1);
+        needleMesh.Box(new Vector3(0f, 0.032f, -0.004f), new Vector3(0.012f, 0.064f, 0.006f), Quaternion.identity, 0);
+        needleMesh.Ico(new Vector3(0f, 0f, -0.006f), 0.014f, 0);
+        MakePart("Needle", needle, needleMesh, new[] { Lit(AccentRed) });
+
+        //muzzle glow in the middle of the prongs
         muzzleTip = new GameObject("MuzzleTip").transform;
         muzzleTip.SetParent(pose, false);
-        muzzleTip.localPosition = new Vector3(0f, 0.06f, 0.655f);
+        muzzleTip.localPosition = bore + new Vector3(0f, 0f, 0.575f);
         LowPolyMesh tipMesh = new LowPolyMesh(1);
-        tipMesh.Prism(6, 0.075f, 0.045f, 0f, 0.025f, Vector3.zero, 0);
+        tipMesh.Prism(6, 0.06f, 0.035f, 0f, 0.03f, Vector3.zero, 0);
         MakePart("Tip", muzzleTip, tipMesh, new[] { glowMat });
-
-        glowRenderers = new[] { cell.GetComponentInChildren<Renderer>(), muzzleTip.GetComponentInChildren<Renderer>() };
 
         muzzle = new GameObject("Muzzle").transform;
         muzzle.SetParent(pose, false);
-        muzzle.localPosition = new Vector3(0f, 0.06f, 0.72f);
+        muzzle.localPosition = bore + new Vector3(0f, 0f, 0.76f);
 
         //light flash on each shot
         flash = muzzle.gameObject.AddComponent<Light>();
@@ -192,7 +268,7 @@ public class RaygunView : MonoBehaviour
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
         }
 
-        motes = MakeParticles("CellMotes", cell, Vector3.zero);
+        motes = MakeParticles("TubeMotes", pose, new Vector3(0f, 0.23f, 0f));
         {
             var m = motes.main;
             m.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.1f);
@@ -201,12 +277,12 @@ public class RaygunView : MonoBehaviour
             m.gravityModifier = -0.05f;   //drift up
             var shape = motes.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(0.08f, 0.06f, 0.2f);
+            shape.scale = new Vector3(0.12f, 0.04f, 0.34f);
             var e = motes.emission;
             e.rateOverTime = 4f;
         }
 
-        steam = MakeParticles("ReloadSteam", pose, new Vector3(0f, 0.2f, -0.12f));
+        steam = MakeParticles("ReloadSteam", pose, new Vector3(0f, 0.12f, -0.07f));
         {
             var m = steam.main;
             m.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
@@ -217,14 +293,14 @@ public class RaygunView : MonoBehaviour
             var shape = steam.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 35f;
-            shape.radius = 0.04f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);   //vents upwards
+            shape.radius = 0.1f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);   //vents upwards out of the side slits
             var size = steam.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2f));
         }
 
-        reloadSparks = MakeParticles("ReloadSparks", pose, cellHome);
+        reloadSparks = MakeParticles("ReloadSparks", pose, new Vector3(0f, 0.22f, 0f));
         {
             var m = reloadSparks.main;
             m.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
@@ -365,11 +441,18 @@ public class RaygunView : MonoBehaviour
 
         pose.localPosition = equipOffset + reloadOffset + new Vector3(0f, kick * 0.03f, -kick * RecoilKick);
         pose.localRotation = equipTurn * reloadTurn * Quaternion.Euler(-kick * RecoilPitch, sway, sway * 0.5f);
-        pose.localScale = Vector3.one * Mathf.Max(0.01f, Mathf.Lerp(0.3f, 1f, eq));
+        pose.localScale = Vector3.one * Size * Mathf.Max(0.01f, Mathf.Lerp(0.3f, 1f, eq));
 
-        //energy cell: length and brightness show the ammo left, slides back out on reload
-        cell.localPosition = cellHome + new Vector3(0f, cellOut * 0.05f, -cellOut * 0.3f);
-        cell.localScale = new Vector3(1f, 1f, Mathf.Lerp(0.35f, 1f, cellFill)) * (1f - cellOut * 0.6f);
+        //energy tubes: glow length shows the ammo left, flickers while venting
+        float flicker = cellOut > 0f ? 0.6f + 0.4f * Mathf.PerlinNoise(t * 20f, 0f) : 1f;
+        foreach (Transform tube in tubes)
+            tube.localScale = new Vector3(1f, 1f, Mathf.Max(0.04f, cellFill * flicker));
+
+        //dial needle: right = full, left = empty, whirs round while venting
+        dialWhirl = cellOut > 0f
+            ? Mathf.Repeat(dialWhirl + cellOut * 900f * dt, 360f)
+            : Mathf.MoveTowardsAngle(dialWhirl, 0f, 720f * dt);
+        needle.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(110f, -110f, cellFill) - dialWhirl);
         float pulse = 0.85f + 0.15f * Mathf.Sin(t * 5f);
         Color cellColour = Color.Lerp(glow * 0.35f, Color.Lerp(glow, Color.white, 0.25f), cellFill) * pulse;
         cellColour.a = 1f;
@@ -390,7 +473,7 @@ public class RaygunView : MonoBehaviour
         e.rateOverTime = reloading ? 0f : 2f + 6f * ammo;
     }
 
-    //reload: tilt and eject the cell, spin round venting steam, new cell slides in, click
+    //reload: tilt and drain the tubes, roll round venting steam (dial whirs), tubes refill, click
     void UpdateReload(ref Vector3 offset, ref Quaternion turn, ref float cellOut, ref float cellFill)
     {
         float p = (Time.time - reloadStart) / reloadLength;
@@ -406,7 +489,7 @@ public class RaygunView : MonoBehaviour
         float spin = 0f;
         if (p < 0.2f)
         {
-            //tilt down, cell pops out the back
+            //tilt down, tubes drain
             float k = EaseOut(p / 0.2f);
             tilt = k;
             cellOut = k;
@@ -423,7 +506,7 @@ public class RaygunView : MonoBehaviour
         }
         else if (p < 0.9f)
         {
-            //new cell slides in and fills up
+            //tubes refill
             float k = EaseOut((p - 0.7f) / 0.2f);
             tilt = 1f - k * 0.5f;
             cellOut = 1f - k;
