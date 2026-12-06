@@ -5,6 +5,7 @@ Instructions for Claude Code (and other AI assistants) working in this Unity pro
 ## Read first
 - `PROJECT_NOTES.md`: how everything works (folders, scenes, every script). Keep it up to date when you change something.
 - `AUTOMATIONS.md`: team rules (UI POLICY etc.) and step-by-step guides for adding items, mobs, menus and admin panel controls. Its rules apply to every change.
+- `MODELS.md`: the style every 3D model follows (chunky low-poly, flat-shaded, one palette texture, metres, pivot at the bottom centre, front = +Z in Unity). Follow it for any model you make or change.
 - `README.md` > AI Declaration: when you write or substantially change a feature, add or update its row there (files, how AI was used, owner). That table is where AI use is declared.
 
 ## Attribution in code and commits
