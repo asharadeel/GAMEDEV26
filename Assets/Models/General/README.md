@@ -13,8 +13,8 @@ Reusable models any scene can use. They follow the style in `MODELS.md`. Each mo
 | `Key_Pedestal` | Stone stand, 1 m tall, with a slot on top for a key |
 | `Rune_Circle` | Flat ring of runes, 1 unit across, for the selector circle. `SelectorGlow.mat` is its glowing gold material |
 | `Door_Exit` | Wooden door in a stone frame (1.7 x 2.7 m) |
+| `Portal_Small` | Half-size portal arch for travelling between islands. Opening fits `Portal_Spiral` at scale 0.5 (centre 1.45 m up), 3.6 m wide step |
+| `Signpost` | Wooden sign on two posts for a place name (e.g. "Island 1-2"). Blank board 2.0 x 0.75 m, centre 1.75 m up: put the text on its front in Unity |
 | `Map_Table` | Table with the map of the levels on it (1.8 x 1.1 m), level markers and a candle. The Hub's Levels entry |
 
 The `Models/LevelPortal` and `Models/ShowUIonApproach` prefabs put these together, with their animations in `Assets/Animations/`.
-
-They're built by `Models/Cave/_Source/build_cave.py`; see `Models/Cave/README.md` for how to run it.

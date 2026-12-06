@@ -6,6 +6,10 @@
 # If you want to avoid this, remove the "**" and replace it with the real folder name.
 
 **/[Ll]ibrary/
+
+# personal notes and the AI log, kept local
+/ignore/
+
 **/[Tt]emp/
 **/[Oo]bj/
 **/[Bb]uild/

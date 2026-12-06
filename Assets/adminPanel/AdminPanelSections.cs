@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       AdminPanelSections
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ashar
+// Updated by:  Ashar (v1.2: Go to buttons, fall settings and portal shards for the Scene 1 sky islands)
 // Description: TESTING ONLY. Every control on the admin panel, one
 //              method per dropdown section. The panel is rebuilt on
 //              every scene load, so sections can check what the
@@ -368,7 +369,7 @@ public partial class AdminPanel
 
         //shortcuts to known spots, only the ones in this scene show
         List<Transform> spots = new List<Transform>();
-        foreach (string spot in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn" })
+        foreach (string spot in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn", "Island2Spot", "Island3Spot", "Island4Spot" })
         {
             GameObject go = GameObject.Find(spot);
             if (go != null)
@@ -392,6 +393,22 @@ public partial class AdminPanel
         }
 
         ToggleRow("Middle click teleports to the mouse", () => clickTeleport, v => clickTeleport = v);
+
+        //sky islands: falling off sends you back (Scene 1)
+        if (FindFirstObjectByType<FallCatcher>() != null)
+        {
+            SubHeader("Falling (sky islands)");
+            ToggleRow("Catch falls", () => FallCatcher.catchFalls, v => FallCatcher.catchFalls = v);
+            SliderRow("Fall damage", 0f, 100f, () => FallCatcher.fallDamage, v => FallCatcher.fallDamage = v, "0", true);
+        }
+
+        //sky islands: portal shards unlock the island portals (Scene 1)
+        if (PortalShard.Count > 0)
+        {
+            SubHeader("Portal shards");
+            Info(() => "Shards collected: " + PortalShard.CollectedCount() + " / " + PortalShard.Count);
+            Buttons(("Collect all (open portals)", () => PortalShard.CollectAll()));
+        }
     }
 
     void CameraSection()

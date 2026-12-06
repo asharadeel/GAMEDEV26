@@ -24,20 +24,22 @@ All project content lives in `Assets/`:
 - `Models/` - 3D models and prefabs
   - `ShowUIonApproach` - drop next to anything (e.g. a sign) and set its `UI`: opens that UI when the player walks close or clicks it. A glowing gold rune circle on the floor (`General/Rune_Circle` with `SelectorGlow.mat`, plus a `Glow` light) brightens when the player is near or the mouse is over it (`Animations/Selector`; the mesh is the `RuneCircle/Runes` child so the animator can spin it while `RadiusUI` sizes `RuneCircle`), and `NameLabel` (world canvas, `FaceCamera`, no border) shows its `Hover Text` in capitals, glowing while hovered. Move `NameLabel` on a copy to put the name above the stall. Every stall and portal uses it, so change the prefab to change them all
   - `LevelPortal` - a Hub level portal: stone arch (`General/Portal`), spinning purple spiral (`General/Portal_Spiral`), purple `Glow` light (both animated by `Animations/Portal/LevelPortal.controller` on the root), `Label`, a `ShowUIonApproach` 3.5 in front, `HubPortal` + trigger collider on the root. Locked portals turn on `KeyPedestal` (`General/Key_Pedestal` + `PortalSlot`, with `PlacedKey_Gold` / `PlacedKey_Purple` shown once the key is placed, each with `KeyInsert.controller`). Level1/2/3Portal in the Hub are copies of it
-  - `Nature/` - 26 low-poly props as FBX, one folder each: trees (Oak, Pine, Birch, Dead, Stump, Log), bushes (Round, Berry, Flowering), Bench_Wood, fences (Rail, Picket, Post), rocks (Boulder, Small, Mossy, Pebbles, Stepping_Stone), 2x2 ground tiles (`RockTile_Cobble`, `_Flagstone`, `_Path`, tile seamlessly every 2), mushrooms, Grass_Tuft, Flower_Patch, Campfire. Real size in metres, pivot at the bottom centre. All share one palette texture, `Nature/Textures/NaturePalette.png` (set Filter Mode to Point). Fence segments are 2 long with a post at one end, finish a run with `Fence_Post`. Made by `Nature/_Source/generate_models.py` (Blender, run `blender -b --python generate_models.py` to rebuild), preview of all of them in `Nature/_Source/preview.png`, details in `Nature/README.md`
-  - `Cave/` - only what the Hub cave needs, shared `Textures/CavePalette.png`: `Cave_Shell` (floor + `Walls/Wall_00...` pieces) and cave decor (`Stalagmites`, `Crystals`, `Cave_Rocks`). Made by `Cave/_Source/build_cave.py` (Blender), which also builds the `General/` models. Details in `Cave/README.md`
-  - `General/` - reusable models, one folder each, shared `Textures/GeneralPalette.png`: stalls (`Stall_Market`, `Stall_Backpack`, `Stall_Blacksmith`, `Stall_Wizard`, `Notice_Board`), furniture (`Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates`), `Wall_Torch`, the level portal parts (`Portal`, `Portal_Spiral`, `Key_Pedestal`), `Map_Table` (the Levels entry), `Rune_Circle` (the selector circle, with `SelectorGlow.mat`) and `Door_Exit`. Details in `General/README.md`
-  - `Keys/` - the level keys, shared `Textures/KeysPalette.png`: `Key_Gold` (Level 2), `Key_Purple` (Level 3). Made by `Cave/_Source/build_cave.py`
+  - `Nature/` - 26 low-poly props as FBX, one folder each: trees (Oak, Pine, Birch, Dead, Stump, Log), bushes (Round, Berry, Flowering), Bench_Wood, fences (Rail, Picket, Post), rocks (Boulder, Small, Mossy, Pebbles, Stepping_Stone), 2x2 ground tiles (`RockTile_Cobble`, `_Flagstone`, `_Path`, tile seamlessly every 2), mushrooms, Grass_Tuft, Flower_Patch, Campfire. Real size in metres, pivot at the bottom centre. All share one palette texture, `Nature/Textures/NaturePalette.png` (set Filter Mode to Point). Fence segments are 2 long with a post at one end, finish a run with `Fence_Post`. Preview of all of them in `Nature/_Source/preview.png`, details in `Nature/README.md`
+  - `Cave/` - only what the Hub cave needs, shared `Textures/CavePalette.png`: `Cave_Shell` (floor + `Walls/Wall_00...` pieces) and cave decor (`Stalagmites`, `Crystals`, `Cave_Rocks`). Details in `Cave/README.md`
+  - `General/` - reusable models, one folder each, shared `Textures/GeneralPalette.png`: stalls (`Stall_Market`, `Stall_Backpack`, `Stall_Blacksmith`, `Stall_Wizard`, `Notice_Board`), furniture (`Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates`), `Wall_Torch`, the level portal parts (`Portal`, `Portal_Spiral`, `Key_Pedestal`), `Map_Table` (the Levels entry), `Portal_Small` (half-size arch for island-to-island portals, use `Portal_Spiral` at scale 0.5 centred 1.45 m up), `Signpost` (blank wooden name sign, e.g. "Island 2"), `Rune_Circle` (the selector circle, with `SelectorGlow.mat`) and `Door_Exit`. Details in `General/README.md`
+  - `Islands/` - floating sky islands and their props, shared `Textures/IslandsPalette.png` (plus `Water.mat` and the glowing `Lava.mat`): `Island_1`...`Island_4`, `Island_Volcano`, `Islet_1`...`Islet_8`, clouds, tightrope, trees, bushes, flowers, grass, rocks, `Pond`, `Lake`, fences, 3 houses, `Treasure_Chest`. Made on the Mac and brought in as FBX. Details in `Islands/README.md`
+  - `Keys/` - the level keys, shared `Textures/KeysPalette.png`: `Key_Gold` (Level 2), `Key_Purple` (Level 3)
   - `RayGun/` - `Lazer`, `UV Lazer`, `Gamme Lazer`
   - `Mobs/` - mob models (`MobLvl1`, `MovLvl2`, `MobLvl3`)
   - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder). Set as `model` on each consumable asset
   - `Ores/` - dropped ores as spheres: `StoneOre` (stone), `IronOre` (rusty metal), `SteelOre` (steel). Set as `model` on each ore asset
     - `Spawners/` - `MobSpawner` prefab
   - `Abilities/` - `Fireball`, `FrostNova`, `LightningBolt` (what the abilities look like)
+  - `Tutorial/` - copies of the `Scene1/` prefabs used by the `Tutorial` scene, so the two scenes can change separately
   - `Scene1/` - Scene 1 scenery: `Tree`, `Bush`, `StreetLight` (iron base 1.4 high, pole, glowing sphere bulb with a point light, always on, light set to Important so it's always drawn), `Lamp` (small glowing yellow cube with a yellow point light, intensity 2.5, range 20, always on), `WallBlocks` (a pair of 25x25 wall blocks side by side: `TallBlock` 50 high in `MapWalls` brown, `ShortBlock` 37.5 high in the darker `MapWallsDark`)
 - `Resources/` - `ItemDatabase.asset`, the list of every item in the game
 - `Textures/Level3/` - Level 3's tiling textures (sand, sandstone bricks, flagstones, wood planks, rug, sand swirl), `Materials/Level3/` - the materials using them (all `L3_...`)
-- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 3 Desert`)
+- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 3 Desert`, `Tutorial`)
 - `Scripts/` - all C# code
   - `Achievements/` - achievement list, progress tracking, panel and popup
   - `Editor/` - editor-only tools (not part of the game)
@@ -84,6 +86,7 @@ All project content lives in `Assets/`:
   - 1: `Hub` (Main Menu's Play loads it after a profile is picked)
   - 2: `Scene 1 Plains`
   - 3: `Scene 3 Desert` (Level 3. Level 2 is being made separately, it can go in as index 3 and push this one down, everything loads scenes by name)
+  - 4: `Tutorial` (a copy of Scene 1 Plains as it was before the islands, using the `Models/Tutorial/` prefabs)
 - Any new scene must be added here or it can't be loaded by name
 - Pick the platform (Windows), click **Build** choose an output folder
 - Run the `.exe` from that folder
@@ -92,8 +95,9 @@ All project content lives in `Assets/`:
 # Scenes 
 - Hub (home base)
 - Main Menu (title screen, profiles, tutorial)
-- Scene 1: Plains
+- Scene 1: Sky islands (Level 1)
 - Scene 3: Desert (Level 3)
+- Tutorial (copy of Scene 1 Plains before the islands)
 
 Scene Descriptions:
 
@@ -141,29 +145,29 @@ Main Menu:
   - All run by `ProfileSelectUI` on the `ProfileSelect` container
 
 Scene 1 Plains
-- A basic plains scene has been made with a player (sphere object), a basic structure of walls to give it a building look, and walls around the map. Baseplate is 200x200. super basic map with colliders and movment script
+- Level 1, a world of floating sky islands (from the Mac Model folder, `world/all-islands`). The old plains, building and maze were removed (they're still in the `Tutorial` scene)
 
-Scene 1 Plains layout (200x200 grey floor):
-- `Map-Walls`: 18 `WallBlocks` pairs around the edge (tall/short alternating, inner face on the map edge, 25 deep). `WallHider` hides the ones on the camera's side so they don't block the view (they still collide and cast shadows)
-- `Garden` (front/south): grass, `SpawnPad` with `PlayerSpawn`, path to the building with 4 `StreetLights` along it. `Trees` and `Bushes` are all copies of the `Models/Scene1` prefabs, in the garden and scattered all around the building
-- `HelperArea` (west of the spawn pad): 16x16 square with 4 low wooden walls and a doorway facing the spawn, `HelperSpot` in the middle. Empty for now, for helper stuff later
-- `Building`: 75x75 maze entered from the front, `EndRoom` at the back with the next-floor door. Walk up to it (`BossDoorApproach`, a `ShowUIonApproach` on `NextFloorDoorSpot`) to get the `BossDoorPopUp` pop-up "Enter Boss Room?", **Enter** moves you to `HexRoom/DoorSpawn` (`OnClickMoveToPos`), same as entering the building. The old `DoorInteract` on `DoorPlaceholder` is switched off (its prompt and ring too)
-- Entering: walk up to the building's `Door` (approach ring) and press **Enter** on the pop-up, which moves the player to `BuildingInterior/Building/LandingSpot` (`OnClickMoveToPos`)
-  - Inside, the first 20x10 in front of the entrance is a wall-free landing (`LandingPad`), the maze starts behind it
-  - The maze has extra openings (gaps in the long walls, fewer dead-end walls) so there are several routes, including a second way into the end room
-  - The entrance is closed by a red `LockedDoor`: red doors are doors you can't go out of
-  - `InteriorRoof` covers the whole interior. Its renderer is set to **Shadows Only**, so the camera can't see it but it blocks the sun: day and night don't change the inside. Needs shadows on in the Quality level (Ultra is the default, shadow distance 150, WebGL uses High, 100)
-  - `Lamps`: 8 copies of the `Models/Scene1/Lamp` prefab, glowing yellow cubes (`GlowYellow`) just under the roof, each with a yellow point light (intensity 2.5, range 20, no shadows)
-- `ReturnToCavePrompt`: walk up to the cave by the spawn (`CaveDoor`, approach ring) to get "Return to Cave?", **Return** loads the Hub
-- `MobSpawners`: 3 across the middle of the maze, 3 in the end room
-- `HexRoom` (`BossArea`, east of the map past the walls, not walkable to): dark hexagonal room 75 across, `DoorSpawn` just inside its door, where the next-floor door will send the player
+Scene 1 layout (`SkyIslands`):
+- `Islands`: the `Volcano` in the middle (scaled up 2.5x so the lava ring is about 115 m across), the four grass islands around it, `Island 1` ... `Island 4` (the `Island_1` ... `Island_4` models), and `Islet 1` ... `Islet 8`, laid out as in the Mac world (pushed out to make room for the bigger volcano). The grass islands are scaled up so there's more ground to search: 1-1 x1.3, 1-2 x2, 1-3 x1.4, 1-4 x1.6. Mesh colliders on terrain, houses, trees and rocks (the fence has none, the edge walls stop you) (not the volcano's cone, `Volcano_Cone`). The fence built into each island model has holes, so in the scene it is removed and replaced by a `Fence` child on each island: an even ring of `Fence_Post` / `Fence_Rail` pieces (the dark ones on the volcano) on the same line, following the ground, with no gaps
+- `PlayerSpawn`: on Island 1, next to the "Island 1" sign
+- `EdgeWalls`: a tall (14 m) invisible wall along every island's fence line (along the edge on islets), so you can't jump off. No gaps
+- No tightropes in the scene any more (the `Tightropes_World` model is still in `Models/Islands`, unused). The islands are only linked by the portals
+- `Portals`: one yellow portal per island, in order: Island 1 -> 1-2 -> 1-3 -> 1-4 -> Boss Level (the boss room, `HexRoom/DoorSpawn`). Each is `General/Portal_Small` with the level portal's spiral (yellow `Materials/PortalSpiralYellow.mat`) and glow at half size under `PortalFX` (`Animations/Portal/LevelPortal.controller`), a `Sand Circle` under it (`Materials/PortalSand.mat`) and a "To ..." `Signpost`
+  - Locked until you pick up the island's `Portal Shard` (`PortalShard.cs`, `Models/Islands/Portal_Shard`, spun and bobbed by `Animations/PortalShard/PortalShard.controller`), which is put on the far side of the island from its portal (40 to 70 m away), so it has to be found. Picking it up turns off the portal's `Locked` bool and turns on its `Approach` circle
+  - `Approach ...`: a `Models/ShowUIonApproach` in front of the portal. Walk up to it or click it to open its `UsePortal ...` pop-up (a `GeneralPopUpWindow` copy in the Canvas, "Use portal?"). Its button (`OnClickMoveToPos` + `CloseElemOnClick`) moves you to the next island's `Island2Spot` / `Island3Spot` / `Island4Spot` (or the boss room)
+- Name signs on every island
+- `MobSpawners`: the 3 spawners, one each on Island 2, 1-3 and 1-4
+- `Clouds` (where the Mac layout has them) and `Filler Islets` (16 extra islets around the outside, no colliders)
+- `BossRoomReveal` (`HideWhileInside.cs`): hides `Volcano_Cone` while the player is inside the cone's footprint, so the camera can see into the boss room
+- `FallCatcher` (`FallCatcher.cs`): fall below `Kill Below` (35 m under the islands) and you're put back where you last stood on solid ground, minus `Fall Damage` (15). Admin panel can change both
+- Sky: `Materials/SkyIslandsSky.mat` (procedural skybox, light blue below the horizon too, so the islands float in sky). The Main Camera clears to the skybox
+- `HexRoom` (`BossArea`): moved inside the volcano, in the middle of the lava ring where the cone stands. Its old 200x200 `Baseplate` is shrunk under the room and hidden, `Boss Room Ground` (a dark disc) fills the gap between the room and the lava. Its walls and door were removed so the arena is open to the lava ring. `Lava Border`: a low stone curb (`HexWall` material) just inside the lava with a tall invisible wall on it, so you can never step on the lava (and nobody can walk in from outside). Dark hexagonal room 75 across, `DoorSpawn` just inside its door, where the next-floor door will send the player
 - `HexRoom/BossArena`: the boss fight (added with **Tools > Build Boss Room**, running it again replaces it)
   - `Boss` (Plains Guardian, 50 health for now) in the middle, wakes up when the player walks into the room
   - 6 purple `Pillar`s on the corners, joined to the boss by a beam. While any pillar stands the boss only takes 20% damage. Break all 6 (shoot or hit them) and the boss turns orange and takes full damage for 12 seconds, then the pillars grow back
   - `BossRoomLights` (under `BossArena`): 4 warm point lights (one high in the middle, three around it), set to **Important** with no shadows. The open hex room only had the sun, so it was really dark, at night most of all
   - Moves: jump slam (a flashing filled red disc shows where it lands, hurts everything inside. it used to be just a red ring and playtesters thought the inside was safe), throws 3 boulders aimed ahead of the player (pillars block them), swings its club when the player is close
   - When it dies all its pillars break for good, you get the boss reward (`BossReward`: 500 coins, enough XP for a level, 4-6 random food/drinks and ores) and a `PortalPiece` appears in the middle. Walking onto it picks it up (saved on the profile as `HasPortalPiece`) and opens `PortalPieceMenu` (a `GeneralPopUpWindow`), both buttons load the Hub
-- `PrototypeSkip` (yellow circle beside the path, before the maze): testing shortcut, stand in it and press E to go straight to `HexRoom/DoorSpawn`. Uses `DoorInteract`. Made by **Tools > Build Boss Room**, delete it before the final build
 
 Scene 3 Desert (Level 3)
 - Made from a copy of Scene 1 Plains (same `Player`, `Canvas`, camera, Esc menu, death screen, achievements) with the maze and boss room taken out. The Mobs Left tracker is switched off (no mobs yet)
@@ -485,6 +489,9 @@ Loot (each rolled separately when the mob dies):
 - `HubPortal.cs` - goes on a portal with a trigger collider
   - Walking in loads `Scene Name` (must be in Build Settings)
   - If `Locked`, shows `Locked Message` for `Show Message For` seconds instead
+- `PortalShard.cs` - a Portal Shard in Scene 1. Keeps its portal locked (LevelPortal animator `Locked` on, `approach` circle off) until the player walks within `pickupRadius`, then opens it and hides itself. Static `CollectAll()` for the admin panel. Not saved
+- `HideWhileInside.cs` - hides its `hide` renderers while the player is within `radius` (flat) of `centre` and below `maxHeight`. In Scene 1 it hides the volcano's cone while you're in the boss room
+- `FallCatcher.cs` - on `SkyIslands/FallCatcher` in Scene 1. Remembers the last spot the player stood on solid ground (rope planks don't count) and puts them back there with `fallDamage` when they drop below `killBelow`. `catchFalls` and `fallDamage` are static so the admin panel can change them
 - `WallHider.cs` - goes on `Structure/HubCave/Cave_Shell/Walls` in the hub (each `Wall_nn` piece has a MeshCollider). Hides the walls between the camera and the player so they don't block the view (they still have colliders and shadows)
 - `DoorInteract.cs` - goes on a door. `DoorInteract.PlayerNearDoor` is true while the player can use one (then E opens the door, not the E ability)
   - When the player is within `Radius` of `Interact Point`: shows the on-screen `Prompt` (circle with "E" / "Click") above the door
@@ -513,7 +520,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
-  - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
+  - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn`, `Island2Spot`, `Island3Spot`, `Island4Spot` when the scene has them. Falling (sky islands): catch falls on/off and fall damage when the scene has a `FallCatcher`. Portal shards: how many are collected, Collect all (opens every portal), the scene has them, middle click teleports to the mouse
   - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, arrow key spin speed, arrow key zoom speed, follow delay, stay level when jumping, top-down, isometric, reset to the scene's values
   - **World > Boss room** (Plains only): boss room light brightness (x the scene value)
   - **Hub guide** (Hub only): objective text on/off, yellow marker on/off, marker height

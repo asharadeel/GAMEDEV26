@@ -13,15 +13,3 @@ Only what the Hub's cave needs. Reusable models it uses (stalls, furniture, wall
 | `Cave_Shell` | `Floor` plus `Walls` (an empty holding `Wall_00`, `Wall_01` and so on, so `WallHider` can hide each piece). Walls about 11 m high that lean in at the top (less in the narrow pathways), coloured rock layers, outer rock slope |
 | `Stalagmites`, `Crystals`, `Cave_Rocks` | Cave decor |
 
-## Changing them
-Edit `_Source/build_cave.py`, then run this from the project root (Blender 4.2):
-
-`blender -b --python Assets/Models/Cave/_Source/build_cave.py`
-
-It rebuilds these models, the `Models/General` ones (including the portal, key pedestal, rune circle and exit door), the `Models/Keys` keys and all three palettes, and the Hub picks up the changes. Where to make each change:
-- **Main cave's shape:** `CIRCLES`.
-- **Pathways and portal spot:** `PATHS` (straight part), `BENDS` (where each one turns and carries on), `PORTAL_IN`, `DARK_FROM`/`DARK_TO`.
-- **Corridor and bedroom:** `CORRIDOR`, `BEDROOM`.
-- **Wall height and lean:** `WALL_H` and `Wall`.
-
-If you change the shape, move the portals, exit and bedroom furniture in the Hub to match.
