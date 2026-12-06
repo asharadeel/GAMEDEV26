@@ -19,6 +19,8 @@ All project content lives in `Assets/`:
 - `Models/` - 3D models and prefabs
   - `ShowUIonApproach` - drop next to anything (e.g. a sign) and set its `UI`: opens that UI when the player walks close, with a white ring (when near) and a blue marker disc on the floor
   - `Nature/` - 26 low-poly props as FBX, one folder each: trees (Oak, Pine, Birch, Dead, Stump, Log), bushes (Round, Berry, Flowering), Bench_Wood, fences (Rail, Picket, Post), rocks (Boulder, Small, Mossy, Pebbles, Stepping_Stone), 2x2 ground tiles (`RockTile_Cobble`, `_Flagstone`, `_Path`, tile seamlessly every 2), mushrooms, Grass_Tuft, Flower_Patch, Campfire. Real size in metres, pivot at the bottom centre. All share one palette texture, `Nature/Textures/NaturePalette.png` (set Filter Mode to Point). Fence segments are 2 long with a post at one end, finish a run with `Fence_Post`. Made by `Nature/_Source/generate_models.py` (Blender, run `blender -b --python generate_models.py` to rebuild), preview of all of them in `Nature/_Source/preview.png`, details in `Nature/README.md`
+  - `Cave/` - only what the Hub cave needs, shared `Textures/CavePalette.png`: `Cave_Shell` (floor + `Walls/Wall_00...` pieces) and cave decor (`Stalagmites`, `Crystals`, `Cave_Rocks`). Made by `Cave/_Source/build_cave.py` (Blender), which also builds the `General/` models. Details in `Cave/README.md`
+  - `General/` - reusable models, one folder each, shared `Textures/GeneralPalette.png`: stalls (`Stall_Market`, `Stall_Backpack`, `Stall_Blacksmith`, `Stall_Wizard`, `Notice_Board`), furniture (`Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates`) and `Wall_Torch`. Details in `General/README.md`
   - `RayGun/` - `Lazer`, `UV Lazer`, `Gamme Lazer`
   - `Mobs/` - mob models (`MobLvl1`, `MovLvl2`, `MobLvl3`)
   - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder). Set as `model` on each consumable asset
@@ -83,7 +85,8 @@ All project content lives in `Assets/`:
 Scene Descriptions:
 
 Hub:
-- Home base, a round cave you walk around in (wall radius about 25, floor 53 across)
+- Home base, a cave you walk around in, built from the hub diagram (`Structure/HubCave`, models in `Models/Cave` and `Models/General`): a head chamber at the top with three narrow pathways, one per level portal (Level 1, 2, 3), that fade to black so they look endless, a middle chamber with Shop, Inventory and the Welcome stall on the left and Blacksmith and Skill Tree on the right (the stalls keep their own signs and rings), and a narrow corridor down to the bedroom, a round room of its own with the bed, furniture and the exit door. Wall torches, room lights and cave decor are under `HubCave`. The old round cave (`CaveWalls`, `Floor`, `Decoration`) is switched off, not deleted. `Level3Portal` is a copy of `Level2Portal` (locked), lit by `Scene3Light`
+- Before that tool is run: a round cave (wall radius about 25, floor 53 across)
 - Player starts in the middle
 - Back wall: intro text written on the wall
 - Left portal: Level 1
