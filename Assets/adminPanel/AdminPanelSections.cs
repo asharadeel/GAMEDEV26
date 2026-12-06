@@ -93,6 +93,7 @@ public partial class AdminPanel
         MenusSection();
         WorldSection();
         HubGuideSection();
+        Level3Section();
         SceneSection();
     }
 
@@ -120,6 +121,83 @@ public partial class AdminPanel
         for (int i = 0; i < bossLights.Length; i++)
             if (bossLights[i] != null)
                 bossLights[i].intensity = bossLightBase[i] * scale;
+    }
+
+    //level 3: jump between the desert and the dungeon, set the trap off, torch brightness
+    void Level3Section()
+    {
+        Header("Level 3");
+        Level3Manager level = Level3Manager.Instance;
+        if (level == null)
+        {
+            Note("No Level3Manager in this scene (Scene 3 Desert only)");
+            return;
+        }
+
+        Buttons(("Go to dungeon", () => level.EnterDungeon(true)),
+                ("Back to desert", () => level.EnterDesert(true)));
+        SandTrap trap = FindFirstObjectByType<SandTrap>(FindObjectsInactive.Include);
+        if (trap != null)
+        {
+            Buttons(("Set off the sand trap", () => { if (!level.InDungeon) trap.Spring(); }));
+            SliderRow("Sinking time (s)", 0.5f, 6f, () => trap.sinkTime, v => trap.sinkTime = v, "0.0");
+            Note("Back to desert puts the treasure back so the trap works again");
+        }
+        SliderRow("Torch brightness (x)", 0f, 3f, () => TorchFlicker.brightness, v => TorchFlicker.brightness = v, "0.00");
+
+        SubHeader("Dungeon");
+        Info(() => "Keys held " + DungeonKeys.Held + ", found " + DungeonKeys.Found + "/" + level.keysNeeded);
+        Buttons(("Block room", () => TeleportTo("BlockRoom", level)),
+                ("Sun room", () => TeleportTo("BeamRoom", level)));
+        Buttons(("Great door", () => TeleportTo("GreatDoor", level, -4f)),
+                ("Boss room", () => TeleportTo("BossRoom", level)));
+        Buttons(("Give a key", () => DungeonKeys.Add()),
+                ("Kill room guardians", () => KillRoomGuardians()));
+        Note("Kill room guardians: use it inside a room once its guardian has appeared, the puzzle then wakes up");
+
+        SubHeader("Boss (Sekhara)");
+        BossCutscene cutscene = level.bossCutscene;
+        if (cutscene == null || cutscene.boss == null)
+        {
+            Note("No boss in this scene");
+            return;
+        }
+        SandWraithBoss boss = cutscene.boss;
+        Info(() => boss.IsDead ? "Boss: dead" : boss.Fighting ? "Boss health " + Mathf.CeilToInt(boss.health) + "/" + Mathf.CeilToInt(boss.MaxHealth) + (boss.Enraged ? " (enraged)" : "") : "Boss: not started");
+        Buttons(("Skip to the fight", () =>
+        {
+            if (!level.InDungeon)
+                level.EnterDungeon(false);
+            level.MovePlayer(level.bossCheckpoint);
+            if (level.bossDoor != null)
+                level.bossDoor.OpenInstant();
+            cutscene.SkipToFight();
+        }),
+                ("Kill boss", () => { if (boss.Fighting) boss.TakeDamage(1e9f); }));
+        Buttons(("Boss health 10", () => { if (boss.Fighting) boss.health = 10f; }),
+                ("Boss full health", () => { if (boss.Fighting) boss.health = boss.MaxHealth; }));
+        Note("The cutscene starts when you walk into the boss room. Skip to the fight jumps past it");
+    }
+
+    //puts the player just inside a dungeon room (or a bit back from a door with a negative z offset)
+    void TeleportTo(string objectName, Level3Manager level, float zOffset = 0f)
+    {
+        GameObject target = GameObject.Find(objectName);
+        if (target == null)
+            return;
+        if (!level.InDungeon)
+            level.EnterDungeon(false);
+        GameObject temp = new GameObject("TeleportSpot");
+        temp.transform.position = target.transform.position + new Vector3(0f, 1f, zOffset);
+        level.MovePlayer(temp.transform);
+        Destroy(temp);
+    }
+
+    //kills every mob in the scene, the puzzle rooms then count their guardian as beaten
+    void KillRoomGuardians()
+    {
+        foreach (Mob mob in FindObjectsByType<Mob>(FindObjectsSortMode.None))
+            mob.TakeDamage(1e9f);
     }
 
     //objective text + yellow marker in the hub
@@ -174,6 +252,12 @@ public partial class AdminPanel
                 ("Reset (" + DefaultSpeed + ")", () => P.Speed = DefaultSpeed));
         SliderRow("Sprint x", 1f, 5f, () => player.sprintMultiplier, v => player.sprintMultiplier = v, "0.0");
         SliderRow("Jump force", 0f, 30f, () => player.jumpForce, v => player.jumpForce = v, "0.0");
+        SubHeader("Dash (double tap Shift)");
+        SliderRow("Dash speed", 5f, 60f, () => player.dashSpeed, v => player.dashSpeed = v, "0");
+        SliderRow("Dash time (s)", 0.05f, 0.5f, () => player.dashTime, v => player.dashTime = v, "0.00");
+        SliderRow("Dash stamina cost", 0f, 100f, () => player.dashCost, v => player.dashCost = v, "0");
+        SliderRow("Dodge time (s)", 0f, 1f, () => player.dodgeTime, v => player.dodgeTime = v, "0.00");
+        Note("Dodge time = how long you can't be hurt from the start of a dash");
         Info(() =>
         {
             Vector3 v = rb != null ? rb.velocity : Vector3.zero;
@@ -514,6 +598,9 @@ public partial class AdminPanel
         SliderRow("Path grid size", 0.25f, 2f, () => MobPathfinder.cellSize, v => MobPathfinder.cellSize = v, "0.00");
         SliderRow("Path search limit", 1000f, 30000f, () => MobPathfinder.maxSearch, v => MobPathfinder.maxSearch = Mathf.RoundToInt(v), "0", true);
         ToggleRow("Draw mob paths (Gizmos on)", () => MobPathfinder.drawPaths, v => MobPathfinder.drawPaths = v);
+        SliderRow("Give up chasing past", 10f, 150f, () => MobPathfinder.giveUpDistance, v => MobPathfinder.giveUpDistance = v, "0");
+        SliderRow("Max path distance", 10f, 150f, () => MobPathfinder.maxPathDistance, v => MobPathfinder.maxPathDistance = v, "0");
+        Note("Far searches are slow: big values can freeze the game with lots of mobs");
         Buttons(("Forget walls (re-check)", () => MobPathfinder.ClearCache()));
         Note("Smaller grid = tighter paths, more work. Forget walls after moving any");
     }
@@ -664,6 +751,16 @@ public partial class AdminPanel
         MobPathfinder.cellSize = 0.5f;
         MobPathfinder.maxSearch = 8000;
         MobPathfinder.drawPaths = false;
+        MobPathfinder.giveUpDistance = 45f;
+        TorchFlicker.brightness = 1f;
+        if (player != null)
+        {
+            player.dashSpeed = 26f;
+            player.dashTime = 0.16f;
+            player.dashCost = 25f;
+            player.dodgeTime = 0.3f;
+        }
+        MobPathfinder.maxPathDistance = 60f;
         MobPathfinder.ClearCache();
 
         if (player == null)

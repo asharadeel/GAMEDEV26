@@ -10407,7 +10407,7 @@ PrefabInstance:
       propertyPath: m_Text
       value: 'WASD to move.
 
-        Space to jump, hold Shift to sprint.'
+        Space to jump, hold Shift to sprint, double tap Shift to dash.'
       objectReference: {fileID: 0}
     - target: {fileID: 3281701905801297824, guid: 4566428e584eb504e9d15287d101fcd8, type: 3}
       propertyPath: m_Color.b

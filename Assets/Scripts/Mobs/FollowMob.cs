@@ -1,9 +1,11 @@
 // ============================================================
 // Title:       FollowMob
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ashar
 // Updated by:  Ali (v1.1: finds its way round walls to the player instead of walking into them,
 //              keeps off walls and slides along them instead of catching on edges)
+//              cthullu96 (v1.2: gives up when the player is far away or on another level,
+//              waits before trying again after a failed search, fixes the boss room freeze)
 // Description: Mob that wanders around until the player comes within
 //              chase range, then walks at them and hits them when
 //              close. Uses a Rigidbody so walls block it.
@@ -26,6 +28,7 @@ public class FollowMob : Mob
     const float SightCheckEvery = 0.2f;
     const float RepathEvery = 0.5f;
     const float RepathIfPlayerMoved = 1.5f;
+    const float RetryAfterFail = 2f;   //seconds before searching again when no path was found
     const int LookAhead = 8;           //path points ahead it tries to go straight to
     const float StuckAfter = 1f;       //seconds without moving before it re-plans
     const float WallMargin = 0.15f;    //extra gap kept from walls on top of its size
@@ -128,6 +131,14 @@ public class FollowMob : Mob
         if (!hunting && distance <= data.chaseRange)
             hunting = true;
 
+        //player left (boss room, another level, too far): stop chasing and go back to wandering
+        if (hunting && player != null && distance > Mathf.Max(MobPathfinder.giveUpDistance, data.chaseRange)
+            || hunting && player != null && Mathf.Abs(player.position.y - transform.position.y) > MobPathfinder.maxHeightDifference)
+        {
+            hunting = false;
+            hasPath = false;
+        }
+
         if (hunting && player != null)
         {
             move = AvoidWalls(ChaseDirection());
@@ -205,8 +216,9 @@ public class FollowMob : Mob
     //plans a new path every so often, or sooner if the player has moved a lot
     void UpdatePath()
     {
+        //waits for the timer, even with no path, otherwise a failed search runs again every physics step
         bool playerMoved = hasPath && (player.position - pathGoal).sqrMagnitude > RepathIfPlayerMoved * RepathIfPlayerMoved;
-        if (hasPath && Time.time < nextRepath && !playerMoved)
+        if (Time.time < nextRepath && !playerMoved)
             return;
 
         nextRepath = Time.time + RepathEvery;
@@ -219,6 +231,8 @@ public class FollowMob : Mob
             pathClearance = TightClearance;
             hasPath = MobPathfinder.FindPath(transform.position, player.position, pathClearance, player.position.y, path);
         }
+        if (!hasPath)
+            nextRepath = Time.time + RetryAfterFail;
         pathIndex = 0;
         nextLookAhead = 0f;
     }
@@ -256,6 +270,7 @@ public class FollowMob : Mob
         if (moved.magnitude < 0.3f)
         {
             hasPath = false;
+            nextRepath = 0f;
             UpdatePath();
             noShortcutsUntil = Time.time + 1.5f;
         }

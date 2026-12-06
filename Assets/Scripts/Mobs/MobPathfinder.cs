@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       MobPathfinder
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ali
+// Updated by:  cthullu96 (v1.1: won't search for far away or different level players, remembered squares capped, fixes the boss room freeze)
 // Description: Finds a way round walls for FollowMob (A* on a grid).
 //              The grid isn't baked: each square is checked for walls
 //              the first time a mob needs it, then remembered.
@@ -23,6 +24,11 @@ public static class MobPathfinder
     public static float cellSize = 0.5f;        //grid square size, smaller = tighter paths but slower
     public static int maxSearch = 8000;         //most squares one search looks at before giving up
     public static bool drawPaths;               //shows each mob's path (Scene view / Game view with Gizmos on)
+    public static float maxPathDistance = 60f;  //won't search for a player further than this (flat), the search can't get there anyway
+    public static float maxHeightDifference = 6f; //or one on a different level (the boss room is 35 up)
+    public static float giveUpDistance = 45f;   //a chasing mob stops chasing past this and goes back to wandering
+
+    const int maxRemembered = 200000;           //remembered squares before they're forgotten, stops memory growing forever
 
     //remembered squares: (x, z, height, mob size) -> open or not
     static readonly Dictionary<(int, int, int, int), bool> openCache = new Dictionary<(int, int, int, int), bool>();
@@ -53,6 +59,10 @@ public static class MobPathfinder
     {
         path.Clear();
         CheckCache();
+
+        //too far or on another level: no search, it would look at thousands of squares for nothing
+        if (!InReach(start, goal))
+            return false;
 
         int size = Mathf.RoundToInt(clearance * 10f);
         int h = Mathf.RoundToInt(height * 4f);
@@ -119,6 +129,16 @@ public static class MobPathfinder
         for (int i = scratch.Count - 1; i >= 0; i--)
             path.Add(scratch[i]);
         return true;
+    }
+
+    //close enough, and on the same level, to be worth a search
+    public static bool InReach(Vector3 from, Vector3 to)
+    {
+        if (Mathf.Abs(from.y - to.y) > maxHeightDifference)
+            return false;
+        from.y = 0f;
+        to.y = 0f;
+        return (from - to).sqrMagnitude <= maxPathDistance * maxPathDistance;
     }
 
     //true if a wall is between the points, using a box as wide as the mob
@@ -206,7 +226,7 @@ public static class MobPathfinder
     static void CheckCache()
     {
         int scene = SceneManager.GetActiveScene().handle;
-        if (scene != cacheScene || cacheCellSize != cellSize)
+        if (scene != cacheScene || cacheCellSize != cellSize || openCache.Count > maxRemembered)
         {
             openCache.Clear();
             cacheScene = scene;

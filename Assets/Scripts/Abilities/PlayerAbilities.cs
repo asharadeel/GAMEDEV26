@@ -1,9 +1,10 @@
 // ============================================================
 // Title:       PlayerAbilities
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ali
 // Updated by:  cthullu96 (v1.1: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
+//              cthullu96 (v1.2: E turns a level 3 mirror instead when you're next to one)
 // Description: Uses the abilities equipped on Q and E (picked in
 //              the Hub's Inventory), each with its own cooldown.
 //              Stats come from the ability plus its unlocked skill
@@ -41,7 +42,7 @@ public class PlayerAbilities : MonoBehaviour
 
         if (GameInput.AbilityQ.WasPressedThisFrame())
             Use(0);
-        if (GameInput.AbilityE.WasPressedThisFrame() && !DoorInteract.PlayerNearDoor)
+        if (GameInput.AbilityE.WasPressedThisFrame() && !DoorInteract.PlayerNearDoor && !MirrorPillar.PlayerNear)
             Use(1);
     }
 

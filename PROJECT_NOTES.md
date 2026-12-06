@@ -26,12 +26,14 @@ All project content lives in `Assets/`:
   - `Abilities/` - `Fireball`, `FrostNova`, `LightningBolt` (what the abilities look like)
   - `Scene1/` - Scene 1 scenery: `Tree`, `Bush`, `StreetLight` (iron base 1.4 high, pole, glowing sphere bulb with a point light, always on, light set to Important so it's always drawn), `Lamp` (small glowing yellow cube with a yellow point light, intensity 2.5, range 20, always on), `WallBlocks` (a pair of 25x25 wall blocks side by side: `TallBlock` 50 high in `MapWalls` brown, `ShortBlock` 37.5 high in the darker `MapWallsDark`)
 - `Resources/` - `ItemDatabase.asset`, the list of every item in the game
-- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`)
+- `Textures/Level3/` - Level 3's tiling textures (sand, sandstone bricks, flagstones, wood planks, rug, sand swirl), `Materials/Level3/` - the materials using them (all `L3_...`)
+- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 3 Desert`)
 - `Scripts/` - all C# code
   - `Achievements/` - achievement list, progress tracking, panel and popup
   - `Editor/` - editor-only tools (not part of the game)
   - `Generic/` - small reusable scripts that can go on any object
   - `Hub/` - scripts only used in the Hub
+  - `Level3/` - scripts only used in Level 3 (the desert)
   - `Items/` - item base class, consumables, item database
   - `Loot/` - mob drops, pickups and floating text
   - `Abilities/` - abilities, using them, and the skill tree
@@ -69,6 +71,7 @@ All project content lives in `Assets/`:
   - 0: `Main Menu` game starts here: title screen, profile select and tutorial
   - 1: `Hub` (Main Menu's Play loads it after a profile is picked)
   - 2: `Scene 1 Plains`
+  - 3: `Scene 3 Desert` (Level 3. Level 2 is being made separately, it can go in as index 3 and push this one down, everything loads scenes by name)
 - Any new scene must be added here or it can't be loaded by name
 - Pick the platform (Windows), click **Build** choose an output folder
 - Run the `.exe` from that folder
@@ -78,6 +81,7 @@ All project content lives in `Assets/`:
 - Hub (home base)
 - Main Menu (title screen, profiles, tutorial)
 - Scene 1: Plains
+- Scene 3: Desert (Level 3)
 
 Scene Descriptions:
 
@@ -87,6 +91,7 @@ Hub:
 - Back wall: intro text written on the wall
 - Left portal: Level 1
 - Right portal: Level 2 locked
+- `Level3Portal` (between Level 2 and the Skill Tree, with `Scene3Light`): a copy of the Level 1 portal with a sand swirl, **unlocked for now** so Level 3 can be tested. Loads `Scene 3 Desert`
 - The 8 Hub lights are set to **Important** so they always render (the quality setting only draws 4 point lights at full quality, which made far ones switch off as you walked)
 - `HubSun`: a soft directional light (0.5, soft shadows, from the north west) so everything in the cave casts a shadow and has depth. Ambient is darker than before (0.3) so the stall lights and shadows stand out
 - Shadows: the camera sits 50 away, so the Quality levels' shadow distance has to be more than that or nothing gets a shadow. Medium 80, High 100 (the WebGL default), Very High 120, Ultra 150
@@ -145,6 +150,41 @@ Scene 1 Plains layout (200x200 grey floor):
   - When it dies all its pillars break for good, you get the boss reward (`BossReward`: 500 coins, enough XP for a level, 4-6 random food/drinks and ores) and a `PortalPiece` appears in the middle. Walking onto it picks it up (saved on the profile as `HasPortalPiece`) and opens `PortalPieceMenu` (a `GeneralPopUpWindow`), both buttons load the Hub
 - `PrototypeSkip` (yellow circle beside the path, before the maze): testing shortcut, stand in it and press E to go straight to `HexRoom/DoorSpawn`. Uses `DoorInteract`. Made by **Tools > Build Boss Room**, delete it before the final build
 
+Scene 3 Desert (Level 3)
+- Made from a copy of Scene 1 Plains (same `Player`, `Canvas`, camera, Esc menu, death screen, achievements) with the maze and boss room taken out. The Mobs Left tracker is switched off (no mobs yet)
+- Everything for the level is under `Level3`:
+  - `Level3Manager`: runs the level (see `Level3Manager.cs`). `Start In Dungeon` skips the desert for testing
+  - `Desert` (around the middle of the map): sand `Ground` (300x300), a ring of big `Dunes` as the edge (plus an invisible `Boundary` ring of colliders at radius 44), smaller dunes, `Ruins` (columns, two fallen ones, the `Arch` the path runs through, an `Obelisk` with a gold tip, a half buried `StatueHead`), `Rocks`, `Plants` (cacti, dry bushes), `Bones`, `Pots` and `DriftingSand` (sand grains blowing across)
+  - The player starts at `DesertSpawn` and sees the treasure glinting at the top of the screen, through the arch. Walking up to it (`SandTrap`) opens a spinning sand pit, shakes the screen and pulls the player and the treasure under, the screen fills with sand ("The sand swallows you...") and they drop into the dungeon
+  - `Dungeon/Room1` (400 north of the desert, in the dark): the first room of the dungeon, a sandstone hall with dark timber in the cut-away style (the walls on the camera's side are hidden by `WallHider` on `Walls`, their low `WallBases` always show)
+    - `SandFall`: where the player lands, a sand pile under a beam of light (`Sunbeam` spot light with soft shadows, `FallingSand`, `Dust`), rubble and a skull
+    - North wall: the `NorthDoor` (blue arch, a double door that swings open when you walk up, `DungeonDoor`) out to the corridor, a torch each side, and the `Fireplace` (fire, embers, flickering light)
+    - `Platform` in the north east corner, up the stairs (`StairRamp` is the invisible slope you walk on, the steps are just for looks, the `RailBlock`s stop you falling off): bookshelves, a desk and the `Chest` (walk up to it: it opens, +50 coins, once per visit). A red banner hangs off the rail
+    - `DiningArea` in the middle (rug, long table with plates, goblets and candles, benches), `Storage` (barrels, crates, sacks in the south east and under the platform), `WeaponRack` and a tapestry on the east wall, a `Sarcophagus`, pots, sand drifts in the corners
+    - Lights: 4 wall torches, the fireplace, 2 `Brazier`s on the camera side (where the walls are cut away), the sunbeam, table candles. All flicker (`TorchFlicker`). Torches, fire, braziers and the sunbeam are **Important** so they always draw
+    - `ReturnPortal` against the west wall: blue swirl, walk into it to go back to the Hub (`HubPortal`)
+- In the desert the sun (with `DayNight`, a 15 minute day starting mid morning) and a warm flat ambient light it. In the dungeon `Level3Manager` switches the sun and `DayNight` off, makes the ambient dark and the background near black, so only the torches light it
+  - `Dungeon/Halls` (everything past room 1, walls use `CutawayWall` so the walls facing the camera are cut away in corridors too):
+    - `Corridor`: north from room 1, torches and banners on the east wall. Half way it crosses another corridor (`CrossingMessage`: "The corridor splits three ways"): left to the Block Room, right to the Sun Room, straight on to the Great Door
+    - Each key room (`BlockRoom`, `BeamRoom`, run by `PuzzleRoom`): walk in and iron bars (`Gate`) rise out of the floor behind you and one guardian spawns (`GuardianSpawner`, a `MobSpawner` with 1 mob: a Level 2 mob in the Block Room, a Level 3 shooter in the Sun Room). Kill it, the bars drop and the puzzle wakes up. Solve it and a key rises out of the floor (`Key`, `DungeonKey`), walk into it to pick it up. Jackal statues, hieroglyph panels, braziers and pots for decoration
+    - `BlockRoom` (west): push the `StoneBlock` (rigidbody, can't move until the guardian is dead) onto the `SunPlate`. It slides into place, the plate lights up, the key appears in the middle of the room. Rubble is in the way on purpose. Stuck? Stand on the blue `ResetPlate` by the entrance and the block goes back to its start (`PushBlockPuzzle`)
+    - `BeamRoom` (east): the `SunEmitter` on the east wall shines a beam that's always on (`LightBeamPuzzle` on `Beam`). It bounces off the 3 mirrors (`MirrorA/B/C`, `MirrorPillar`, press E next to one to turn it a quarter, only after the guardian is dead). Keep the beam on the `Crystal` in the middle for a moment: the beam turns gold and the key appears. Answer: A sends it south, B east, C north into the crystal. The player and mobs block the beam
+    - `GreatDoor`: the door to the boss room, with two `Keyhole` pedestals in front. Walk up to them with keys and they go in (one at a time or both at once, any order, `KeySlot`). Both in and the door swings open (`DungeonDoor`). Its hint says how many keys are in
+    - `BossRoom`: a big sun mosaic arena, columns, braziers, a dais at the back with a giant jackal statue and the `Throne`. The boss fight (see below)
+  - **The boss** (`BossRoom`, run by `BossCutscene`): walk in past the great door and the cutscene starts: bars rise behind you (`EntranceGateMount/Gate`), you can't move, the camera pulls back. `FakeKing` (Sobekhet, the "boss" on the throne) brags about owning the ruins, stands up and waddles towards you. Mid sentence the torches gutter, a sand pit (`SandPit`) opens behind him and the real boss, `SandWraith` (Sekhara, Wraith of the Dunes), rises out of it, dashes through him in slow motion (red streak, white flash, shake), he's cut in half and crumbles into sand. Sekhara turns to you: "...And you are?", its name comes up and the fight starts
+    - Sekhara's model is the low poly Blender one, `Assets/Resources/Models/Sekhara.fbx`, made by `Tools/Blender/sekhara_boss.py` and swapped in by `SandWraithModel` (the block model under it stays as a fallback)
+    - Sekhara (`SandWraithBoss`): the fallback block model is built from shapes after the concept art: hooded skull with red eyes, a spiked crown with silver rings, sand robe and shawl, dark red wraps, four arms with gold bracers and curved blades, swirling sand round it (`SandAura`). It floats and glides round you. Every attack shows a red shape on the floor first (`AttackTelegraph`), a brighter fill grows across it and the hit lands when it's full:
+      - Dash slash: red strip through you, then it dashes along it (20 damage)
+      - Triple dash: three quick dashes, aiming again each time
+      - Sweep: red cone in front, then all four blades swing round (25)
+      - Sand ambush: sinks into the sand, a red circle follows you, stops, then it bursts up out of it (30)
+      - Under half health it's enraged: warnings and rests about 30% shorter, the sweep becomes a full circle
+    - Health is low for testing: 60, in `Assets/Data/Mobs/SandWraith.asset`. It has its own health bar at the top of the screen. When it dies: slow motion, it comes apart into sand, the usual boss reward (`BossReward`), then the bars drop, an `ExitPortal` back to the Hub rises out of the floor and "LEVEL 3 COMPLETE"
+    - Checkpoint: once the fight has started, dying and restarting puts you straight back in the fight (no cutscene, the door's already open)
+  - The objective line follows what you're doing: the room you're in (defeat the guardian / the puzzle's instructions / take the key), otherwise how many keys you've found
+  - Checkpoint: once you've reached the dungeon, dying and pressing restart puts you back at the dungeon instead of the desert (until you leave the level). Rooms and keys reset though
+- Adding more rooms: build them under `Dungeon/Halls` with `CutawayWall` walls (the generator's `wall_line` does this), a `PuzzleRoom` on the room and a `DungeonDoor` for any door
+
 Scene 1 Plains UI (`Canvas > PlayerUI`):
 - Top centre: Mobs Left tracker (Lvl 1 x n, Lvl 2 x m, Lvl 3 x p)
 - Top right: Controls button, opens a panel listing all controls
@@ -162,6 +202,7 @@ All controls use the Input System package and are set up in one place, `Scripts/
 |---|---|
 | WASD | Move |
 | Shift | Sprint (uses stamina) |
+| Shift twice (quickly) | Dash: a quick burst in the way you're moving, costs 25 stamina, can't be hurt for 0.3s |
 | Space | Jump |
 | Mouse | Aim (360 degrees) |
 | Right Click + drag / Left + Right arrows | Rotate camera (360 degrees) |
@@ -186,6 +227,8 @@ All scripts are in `Assets/Scripts/`.
 
 ## Scripts/
 - `PlayerController.cs` - goes on the Player
+  - Dash: double tap Shift (within `Double Tap Window`, 0.28s) dashes `Dash Speed` x `Dash Time` in the way you're moving (or the last way you moved), costs `Dash Cost` stamina, `Dash Cooldown` between dashes. For `Dodge Time` from the start nothing can hurt you (`PlayerStats.dodgeUntil`, a hit shows "Dodged!"). Leaves `DashGhost` copies behind
+  - Cutscenes: `PlayerController.cutsceneLock` stops the player moving, `cutsceneFocus` / `cutsceneZoom` move and zoom the camera. `PlayerController.Shake(amount, seconds)` shakes the screen
   - WASD moves the player using its Rigidbody, so walls block it. Movement follows the camera's rotation (W is always up the screen)
   - Space jumps (only when on the ground), Shift sprints while there's stamina
   - Move speed comes from the player profile, `Sprint Multiplier` and `Jump Force` are set here
@@ -309,7 +352,8 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 
 ## Scripts/Abilities/
 - `AbilityData.cs` - an ability (Create > Game > Ability): `type` (Fire / Ice / Lightning), `colour`, `model`, base `damage`, `radius`, `cooldown`, `extra` (Ice: slow seconds, Lightning: chains) and the skill tree `nodes`
-- `PlayerAbilities.cs` - on Scene 1's Player. Q / E use the equipped abilities, each with its own cooldown. Stats are the ability's plus its unlocked nodes. `SlotLabel(slot)` gives "Q  Fire  Ready" for the HUD
+- `DashGhost.cs` - the see-through copies of the ball left behind while dashing, made in code
+- `PlayerAbilities.cs` - on Scene 1's Player. Q / E use the equipped abilities, each with its own cooldown. E doesn't fire next to a door or a level 3 mirror (E uses those instead). Stats are the ability's plus its unlocked nodes. `SlotLabel(slot)` gives "Q  Fire  Ready" for the HUD
 - `SkillTreeUI.cs` - on the Hub's `SkillTreeMenu` container. Each time the window opens it shows every branch: unlocked nodes in the ability's colour, buyable ones white with a +, locked ones dark grey. Lines light up when the node above is unlocked. Clicking a buyable node opens `BuyPopup`
 - `SkillNodeUI.cs` - on the `SkillNode` prefab (`Assets/UI/SkillNode`): the circle, its icon and the title under it
 
@@ -320,9 +364,9 @@ Button scripts go on a Button and hook into its click automatically (no need to 
   - `BossPillar.cs` - a breakable pillar (`Max Health` 50) with a beam to the boss, shows a health bar (`Health Bar Prefab`) once it's hit, tells the boss when it breaks, `Rebuild()` grows it back
   - `Shockwave.cs` - the flat ring that spreads out when the boss lands
   - `FollowMob.cs` - wanders until the player is within `chaseRange`, then chases and hits them every `attackCooldown` seconds. Has a Rigidbody so walls block it
-    - Tracking round walls: once the player has been within `chaseRange` it's after them for good. It walks straight at them when nothing is in the way (checked every 0.2s with a box as wide as the mob, at the player's middle height). If a wall is in the way it follows a path from `MobPathfinder` at its normal speed, re-planned every 0.5s or when the player moves 1.5. It goes straight to the furthest path point it can (up to 8 ahead), so it doesn't zig-zag. If it hasn't moved for 1s it re-plans and follows the path square by square for 1.5s
+    - Tracking round walls: once the player has been within `chaseRange` it chases them until they're more than `MobPathfinder.giveUpDistance` (45) away or on a different level (more than 6 up or down, e.g. the boss room), then it goes back to wandering. Without this every mob in the maze searched for a path to the boss room twice a second, which froze or crashed the game. It walks straight at them when nothing is in the way (checked every 0.2s with a box as wide as the mob, at the player's middle height). If a wall is in the way it follows a path from `MobPathfinder` at its normal speed, re-planned every 0.5s or when the player moves 1.5. It goes straight to the furthest path point it can (up to 8 ahead), so it doesn't zig-zag. If it hasn't moved for 1s it re-plans and follows the path square by square for 1.5s
     - Keeping off walls: its wall gap is its collider's furthest corner from its middle (so it fits however it's turned) + 0.15, capped at 1.5. If no path fits with that it tries a tighter gap (about half its width). While chasing it steers away from walls near its sides and front corners, and its colliders get a no-friction material (`MobSlide`, only if they had none) so it slides along a wall instead of catching on it
-  - `MobPathfinder.cs` - A* on a grid (`cellSize` 0.5) for `FollowMob`. Nothing is baked: each square is checked for walls (`Physics.OverlapBox`, ignoring the player, mobs and triggers) the first time a mob needs it, then remembered until the scene changes. A square only counts as open if the mob fits there (its clearance, about half its width), so paths keep off walls and corners. Gives up after `maxSearch` (8000) squares, then the mob walks straight at the player. `Blocked(from, to, clearance)` is the mob-width line-of-sight check. Settings are static (admin panel > World > Mobs)
+  - `MobPathfinder.cs` - A* on a grid (`cellSize` 0.5) for `FollowMob`. Nothing is baked: each square is checked for walls (`Physics.OverlapBox`, ignoring the player, mobs and triggers) the first time a mob needs it, then remembered until the scene changes. A square only counts as open if the mob fits there (its clearance, about half its width), so paths keep off walls and corners. Gives up after `maxSearch` (8000) squares, then the mob walks straight at the player. `Blocked(from, to, clearance)` is the mob-width line-of-sight check. Won't search at all if the player is more than `maxPathDistance` (60) away or `maxHeightDifference` (6) up or down. A failed search waits 2s before trying again, and the remembered squares are forgotten past 200,000 so memory can't keep growing. Settings are static (admin panel > World > Mobs)
   - `ShooterMob.cs` - stays still, faces the player within `shootRange` and shoots `projectileModel` at them
   - The spawner adds FollowMob or ShooterMob based on the profile's `type`
 - `MobHealthBar.cs` - on the `UI/MobHealthBar` prefab: slider + health number (e.g. `75 / 100`) above each mob, faces the camera
@@ -384,9 +428,35 @@ Loot (each rolled separately when the mob dies):
   - Refreshes every time the window opens
   - Title = player name, body = stats. If no profile was picked on the Main Menu (e.g. testing the Hub directly) it shows "Profile not loaded" / "Profile has not generated... something gone wrong :/"
 
+## Scripts/Level3/
+- `Level3Manager.cs` - one per Level 3 scene (`Level3Manager.Instance`). Knows the `Desert` and `Dungeon` roots and both spawns. `EnterDungeon(move)` / `EnterDesert(move)` move the player and swap the look: desert = sun + `DayNight` on, warm flat ambient, sand background. Dungeon = sun and `DayNight` off, dark ambient, near black background, and the desert is switched off. Makes its own `ObjectiveText` (top centre, hidden while a menu is open or you're sinking) and the `LevelTitle` ("Level 3 / The Sunken Halls") that fades in when you reach the dungeon
+- `SandTrap.cs` - on the treasure in the desert. Within `Trigger Radius` (2.6): the `SandPit` swirl grows and spins, a sand burst, the screen shakes, the player (controls off, physics off) and the `Treasure` sink, then sand fills the screen with "The sand swallows you..." and the manager moves them to the dungeon. The sequence runs on the manager because the desert gets switched off half way. `ResetTrap()` puts the treasure back (the manager does it on `EnterDesert`). Timings and look are all on the component
+- `TorchFlicker.cs` - flickers a light (two speeds of noise) and scales its flame. `TorchFlicker.brightness` scales every torch at once
+- `DungeonChest.cs` - opens when the player walks up (lid swings back, coins burst, floating "+50 coins"), adds `Coins` to the profile and saves. Once per scene load
+- `ProximityHint.cs` - shows a line of text near the bottom of the screen while the player is within `Radius` (sealed door, return portal). All hints share one text
+- `BobAndSpin.cs` - spins (any axis) and bobs an object (the coin over the treasure, the portal swirl)
+- `Level3Effects.cs` - particle effects built in code: put it on an object and pick `Drifting Sand`, `Embers`, `Falling Sand`, `Dust` or `Sparkles`, `Area` is the box they start in. `Level3Effects.Burst(Sand/Coins, position)` for one-off puffs. Uses `Sprites/Default` with a soft circle texture made in code, so no particle assets
+- `ScreenMessage.cs` - static helper that makes text and a full screen fade on the scene's Canvas from code (same font as the HUD)
+- `PuzzleRoom.cs` - one per key room: waiting, then fighting (player walks in, `Gate` rises, the room's `MobSpawner`s spawn), then puzzle (all their mobs dead, gate drops), then solved (`Solve()` switches the `Key` on). `PuzzleRoom.Current` is the room the player is in, `Objective()` is what the objective line shows. `Size` is the inside of the room
+- `PushBlockPuzzle.cs` - the block puzzle: block kinematic until the room's in puzzle state, low friction so the ball can shove it, snaps onto `Target` within `Snap Radius`, `Reset Plate` puts it back
+- `MirrorPillar.cs` - a turning mirror: E within `Radius` turns `Turn Part` by `Turn Step` (90), only in puzzle state. `Mirror Surface` is the collider the beam bounces off. `MirrorPillar.PlayerNear` stops E using the ability
+- `LightBeamPuzzle.cs` - the beam: raycasts forward from itself, reflects off mirror surfaces, stops at anything else, draws a `LineRenderer`. On the `Receiver` for `Hold To Solve` seconds in puzzle state = solved
+- `DungeonKeys.cs` - static count of keys held and found (cleared when the level loads). `DungeonKey.cs` - the key pickup (rises out of the floor when switched on). `KeySlot.cs` - a keyhole pedestal that takes a held key
+- `DungeonDoor.cs` - a double door, both halves swing on their hinges. No slots: opens when the player is close. With slots: opens when they're all filled, and keeps its `ProximityHint` up to date
+- `CutawayWall.cs` - on a wall piece with an `Outward` direction: hidden (shadows only) while that side faces the camera. Works for corridors, unlike `WallHider`
+- `AreaMessage.cs` - banner message the first time the player walks into a box
+- `Level3Manager.Banner(text)` shows a message in the middle of the screen for a few seconds
+- `BossCutscene.cs` - on `BossRoom/BossCutscene`. Walk into `Trigger Size` and it plays the opening scene (see the boss room above), then `SandWraithBoss.StartFight()`, then after the boss dies opens the bars and raises the exit portal. The king's lines are in `SandWraithKingLines` at the top of the file. `SkipToFight()` jumps straight to the fight (checkpoint and admin panel)
+- `SandWraithBoss.cs` - the boss, a `Mob` (so weapons, abilities, kill counts and achievements all work on it). Picks an attack after each rest (dash slash, triple dash, sweep, sand ambush, it won't do the same one twice in a row), every attack's damage, warning time, size and speed is on the component. Animates its own arms, cape, lean and float. Can't be hurt until `StartFight()` or while sunk in the sand
+- `SandWraithModel.cs` - on the boss. Loads `Resources/Models/Sekhara` (the Blender model), hides the block model, moves the Blender arms and cape onto the boss's own pivots so `SandWraithBoss` still animates them, and adds the effects: a glowing trail off every blade tip (`BladeTip_*`, so slashes and dashes draw arcs), the `SandRibbons` spinning round it (see-through sand), glowing eyes, runes and blade edges. `Yaw Offset` turns the model if it ever faces the wrong way. No fbx = keeps the block model
+- `AttackTelegraph.cs` - red warning shapes on the floor from code: `Line`, `Cone`, `Circle`. Faint outline of the whole area, then a fill grows across it over the warning time. `Follow()` / `Lock()` for a circle that chases the player then stops
+- `DialogueBox.cs` - speech box along the bottom of the screen for cutscenes, typed out letter by letter. `yield return DialogueBox.Say(name, line)`, a cut off number makes someone get interrupted mid word
+
+
 ## Scripts/World/
 - `SessionTracker.cs` - the level's own log for this run: time survived, mobs killed (`Mob` reports) and items picked up (`Pickup` reports). `Report()` is what the death screen shows. One per level, on the `DeathScreen` container
 - `HubHUD.cs` (Scripts/Hub) - the Hub's player info: name, level, XP bar and coins. Only changes the text when the profile changes
+- Hub floor decoration (`Structure/Decoration`): the four `FloorBlock` bars have colliders the same height as the bars (they were twice as tall, so the player floated over them), and `FloorCircle` uses a mesh collider so its edge matches the round shape (its square box collider stuck out at the corners)
 - `HubObjective.cs` (Scripts/Hub) - on `PlayerInfo`. Playtesters felt lost in the Hub, so it shows what to do next as a line at the top centre and a spinning yellow marker over the place: the Welcome stall (until it's read), then the Level 1 portal (until the boss shard is picked up), then "spend your coins" (no marker). Builds its own `ObjectiveText` (next to `PlayerInfo`, so menus draw over it, hidden while a menu is open) and `ObjectiveMarker`. Finds `IntroWall` and `Level1Portal` by name if its fields are empty
 - `BossReward.cs` (Scripts/Mobs) - `BossReward.Give(position)`, called by `BossMob` when it dies: 500 coins, XP (at least 500, always enough for one level), 4-6 random items (60% a food/drink into the backpack or stored food, 40% 1-3 ores: stone 60%, iron 30%, steel 10%). Saves and shows each reward as floating text
 - `PortalPiece.cs` - spins and bobs the portal piece the boss drops (its `ShowUIonApproach` opens the pop-up). Walking onto it sets `HasPortalPiece` on the profile and saves
@@ -422,14 +492,15 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 - Every section is a **dropdown**: click its header bar to open/close it (▼ open, ► closed). **Expand all** / **Collapse all** sit at the top. Info, Player and Stats start open, and open/closed is remembered across scene loads. Closed sections don't update, so they cost nothing
 - `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`)
 - `AdminPanelSections.cs` - every control, one method per section, in this order:
-  - **Info**: Reset all (every panel setting back to the scene's own values: cheats off, fly speed, time scale 1, boss lights, day length, mob pathfinding, sprint, jump, camera, survival rates. Doesn't touch the save: coins, items, stats and speed stay), Reload scene, then scene, profile, FPS, time scale
-  - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, current velocity
+  - **Info**: Reset all (every panel setting back to the scene's own values: cheats off, fly speed, time scale 1, boss lights, torch brightness, day length, mob pathfinding, sprint, jump, camera, survival rates. Doesn't touch the save: coins, items, stats and speed stay), Reload scene, then scene, profile, FPS, time scale
+  - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
   - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
   - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, arrow key spin speed, arrow key zoom speed, follow delay, stay level when jumping, top-down, isometric, reset to the scene's values
   - **World > Boss room** (Plains only): boss room light brightness (x the scene value)
   - **Hub guide** (Hub only): objective text on/off, yellow marker on/off, marker height
+  - **Level 3** (Scene 3 Desert only): Go to dungeon, Back to desert (puts the treasure back), Set off the sand trap, sinking time, torch brightness. Dungeon: keys held/found, teleport to the Block Room / Sun Room / Great Door / Boss Room, Give a key, Kill room guardians (to test the puzzles). Boss: health and enraged, Skip to the fight (past the cutscene), Kill boss, Boss health 10, Boss full health
   - **Survival rates**: every `PlayerStats` rate (food/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen)
   - **Armour**: worn armour's shield (slider, Repair, Break, Take off), owned pieces (+1, Wear)
   - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level
@@ -538,3 +609,10 @@ The armour bar sits above Health in the HUD (`ArmorBar`), hidden when no armour 
 | Soda | Thirst +25, Stamina +30 | 15 |
 
 Every item has a `coinCost` and `levelRequired`. Weapons and lazers default to 100 coins and level 1. All lazers travel 50 units.
+
+# Blender Models
+- `Tools/Blender/` (outside Assets, Unity ignores it) holds Blender scripts that build models
+- `sekhara_boss.py` - the level 3 boss. Open Blender, go to the **Scripting** tab, **Open** this file, **Run Script**. It clears the scene, builds Sekhara (low poly, flat shaded, about 4.6 tall, facing -Y) and exports it straight to `Assets/Resources/Models/Sekhara.fbx` (it looks for `Documents/GAMEDEV26`). Switch back to Unity and it reimports
+  - Parts the game looks for by name, keep them if you edit it: `Arm_UL`, `Arm_UR`, `Arm_LL`, `Arm_LR` (origin at the shoulder), `BladeTip_UL/UR/LL/LR` (empties at the blade tips), `Cape` (origin at the shoulders), `SandRibbons`, `EyeGlow`
+  - Materials with `Glow` in the name glow in the game, `Sekhara_Sand` on the ribbons turns see-through
+  - Editing by hand in Blender is fine too: change it, select everything in the `Sekhara` collection and export as FBX with Forward -Z, Up Y, Apply Scalings "FBX All" and **Apply Transform unticked** (ticked, it turns the arms, cape and ribbons on their side), to the same path

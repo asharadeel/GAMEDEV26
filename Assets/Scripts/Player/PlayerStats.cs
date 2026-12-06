@@ -1,11 +1,12 @@
 // ============================================================
 // Title:       PlayerStats
-// Version:     1.8
+// Version:     1.9
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: counts eating and drinking for achievements)
 //              Ashar (v1.5: armour takes damage before health, v1.6: +1 health a second while hunger is above 90,
 //              v1.7: dying shows the death screen and keeps what was picked up)
 //              Ashar (v1.8: invincible flag for the admin panel)
+//              cthullu96 (v1.9: can't be hurt while dodging, set by the dash in PlayerController)
 // Description: Survival: hunger, thirst, stamina, health and death.
 // ============================================================
 
@@ -43,6 +44,7 @@ public class PlayerStats : MonoBehaviour
 
     //no damage taken while true (set by the admin panel, testing only)
     [HideInInspector] public bool invincible;
+    [HideInInspector] public float dodgeUntil;  //dashing: hits before this time miss
 
     //timers
     private float hungerTimer;
@@ -113,6 +115,11 @@ public class PlayerStats : MonoBehaviour
     {
         if (invincible)
             return;
+        if (Time.time < dodgeUntil)
+        {
+            FloatingText.Show(transform.position + Vector3.up * 0.5f, "Dodged!");
+            return;
+        }
         amount = armor.Absorb(amount);   //shield first, the rest hits health
         profile.Health -= amount;
     }
