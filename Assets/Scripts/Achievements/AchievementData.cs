@@ -16,6 +16,7 @@ public enum AchievementStat
     DrinksConsumed,     // only drinks consumed
     FoodEaten,          // only food consumed
     DropsMissed         // tries to pick up with a full inventory
+    BossesKilled        // bosses the player defeated
 }
 
 // An achievement entry
