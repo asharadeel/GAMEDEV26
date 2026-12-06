@@ -13,7 +13,7 @@ Every model in the game should look like it belongs to the same world. Follow th
    - Cylinders use 5–8 sides and spheres are icospheres (subdivision 1–2).
 2. **Flat shading.** Keep shading flat in Blender (no Shade Smooth or Auto Smooth). Each face is one solid colour.
 3. **Colour from one palette texture, no painted textures.**
-   - Every face's UVs sit in the middle of one colour square of the set's palette image. Each set has one palette: `Nature/Textures/NaturePalette.png`, `Cave/Textures/CavePalette.png`, `General/Textures/GeneralPalette.png`. Reusable models (furniture, stalls, torches) go in `Models/General`; a set's own folder keeps only what is specific to it.
+   - Every face's UVs sit in the middle of one colour square of the set's palette image. Each set has one palette: `Nature/Textures/NaturePalette.png`, `Cave/Textures/CavePalette.png`, `General/Textures/GeneralPalette.png`, `Keys/Textures/KeysPalette.png`. Reusable models (furniture, stalls, torches) go in `Models/General`; a set's own folder keeps only what is specific to it.
    - One model uses one material (`Palette`), which is cheap to draw.
    - Need a new colour? Add it to the palette list in the set's build script; don't add a second material.
    - Palette texture import settings: Filter Mode **Point**, no mipmaps, no compression.

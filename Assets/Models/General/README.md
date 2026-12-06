@@ -8,5 +8,13 @@ Reusable models any scene can use. They follow the style in `MODELS.md`. Each mo
 | `Notice_Board` | Board with pinned notes |
 | `Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates` | Furniture (used in the Hub's bedroom) |
 | `Wall_Torch` | Torch for walls, pivot where it touches the wall |
+| `Portal` | Stone arch for a level portal, 6.4 m wide at the step, opening centred 2.75 m up |
+| `Portal_Spiral` | Purple spiral disc (radius 1.95) that fills the arch, pivot in its middle so it can spin |
+| `Key_Pedestal` | Stone stand, 1 m tall, with a slot on top for a key |
+| `Rune_Circle` | Flat ring of runes, 1 unit across, for the selector circle. `SelectorGlow.mat` is its glowing gold material |
+| `Door_Exit` | Wooden door in a stone frame (1.7 x 2.7 m) |
+| `Map_Table` | Table with the map of the levels on it (1.8 x 1.1 m), level markers and a candle. The Hub's Levels entry |
+
+The `Models/LevelPortal` and `Models/ShowUIonApproach` prefabs put these together, with their animations in `Assets/Animations/`.
 
 They're built by `Models/Cave/_Source/build_cave.py`; see `Models/Cave/README.md` for how to run it.

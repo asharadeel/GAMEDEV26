@@ -2,8 +2,9 @@
 build_cave.py
 Written by:  Ashar
 
-Builds the Hub cave models (Assets/Models/Cave, one folder per model, FBX for Unity), and the reusable
-models it uses (furniture, stalls, wall torch) into Assets/Models/General.
+Builds the Hub cave models (Assets/Models/Cave, one folder per model, FBX for Unity), the reusable
+models it uses (furniture, stalls, wall torch, level portal) into Assets/Models/General, and the level keys into
+Assets/Models/Keys.
 Style rules: MODELS.md. Every model uses one palette texture: Cave/Textures/CavePalette.png.
 
 Run (Blender 4.2, no window needed):
@@ -19,7 +20,8 @@ from mathutils import Matrix, Vector, Euler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)                      # the Cave folder
-GENERAL_OUT = os.path.join(os.path.dirname(OUT), "General")   # reusable models (furniture, stalls, torch)
+GENERAL_OUT = os.path.join(os.path.dirname(OUT), "General")   # reusable models (furniture, stalls, torch, portal)
+KEYS_OUT = os.path.join(os.path.dirname(OUT), "Keys")         # the level keys
 
 # ---------------------------------------------------------------- palette (first 31 match Nature's)
 PALETTE = [
@@ -32,7 +34,7 @@ PALETTE = [
     ("grass", "6DAA45"), ("grass_dark", "4E8A34"), ("dirt", "7A5A3A"), ("sand", "C9B48A"),
     ("ember", "E67E22"), ("ember_yellow", "F7C948"), ("dead_wood", "8B7D6B"),
     # cave
-    ("cave_floor", "7D5C43"), ("cave_floor_dark", "5E4433"), ("cave_floor_light", "967052"),
+    ("cave_floor", "5C4433"), ("cave_floor_dark", "463427"), ("cave_floor_light", "6E523F"),
     ("cave_wall", "84573A"), ("cave_wall_dark", "5B3B29"), ("cave_wall_light", "A8744C"), ("cave_rim", "3A2A21"),
     # cloth, metal, glow
     ("cloth_red", "B83A3A"), ("cloth_cream", "EDE0C4"), ("cloth_blue", "3A6EA5"), ("cloth_green", "4F8A4B"),
@@ -149,18 +151,26 @@ CIRCLES = [            # (x, z, radius): the main cave, melted together
 BLEND = 3.0            # how much the main cave's shapes melt into each other
 
 
-def _path(angle_deg, start=11.0, length=24.0, radius=2.4):
-    """A level pathway leaving the head chamber at angle_deg (0 = +z, 90 = +x)."""
+def _path(angle_deg, start=11.0, length=16.0, radius=3.3):
+    """The straight first part of a level pathway, leaving the head chamber at angle_deg (0 = +z, 90 = +x)."""
     a = math.radians(angle_deg)
     d = (math.sin(a), math.cos(a))
     ax, az = 2.5 + d[0] * start, 27.0 + d[1] * start
     return (ax, az, ax + d[0] * length, az + d[1] * length, radius)
 
 
+def _bend(path, angle_deg, length=30.0, radius=2.9):
+    """Where the pathway carries on after its straight part: turns to angle_deg and goes on into the dark."""
+    a = math.radians(angle_deg)
+    ax, az = path[2], path[3]
+    return (ax, az, ax + math.sin(a) * length, az + math.cos(a) * length, radius)
+
+
 # Separate rooms, joined to the main cave with a crisp doorway instead of melting into it
 PATHS = [_path(-23.6), _path(23.6), _path(85.4)]          # Level 1 (top left), 2 (top right), 3 (right)
+BENDS = [_bend(PATHS[0], -58.6), _bend(PATHS[1], 58.6), _bend(PATHS[2], 120.4)]   # each one turns away out of sight
 PORTAL_IN = 7.0        # how far into its pathway each portal stands
-DARK_FROM, DARK_TO = 10.0, 20.0                           # the pathway fades to black between these distances
+DARK_FROM, DARK_TO = 9.0, 21.0                            # the pathway fades to black between these distances (black before the bend ends)
 CORRIDOR = (-0.5, -19.0, -1.0, -33.5, 3.0)                # down to the bedroom
 BEDROOM = (-1.0, -43.0, 10.0)                             # round room: centre x, z, radius
 ROOM_BLEND = 1.0
@@ -183,7 +193,7 @@ def sdf(x, z):
     ds = [math.hypot(x - cx, z - cz) - r for cx, cz, r in CIRCLES]
     m = min(ds)
     d = m - BLEND * math.log(sum(math.exp(-(v - m) / BLEND) for v in ds))
-    for p in PATHS + [CORRIDOR]:
+    for p in PATHS + BENDS + [CORRIDOR]:
         d = _smin(d, _capsule(x, z, *p), ROOM_BLEND)
     return _smin(d, math.hypot(x - BEDROOM[0], z - BEDROOM[1]) - BEDROOM[2], ROOM_BLEND)
 
@@ -191,13 +201,16 @@ def sdf(x, z):
 def darkness(x, z):
     """0 in the lit cave, rising to 1 towards the far end of each level pathway."""
     out = 0.0
-    for ax, az, bx, bz, r in PATHS:
-        dx, dz = bx - ax, bz - az
-        L = math.hypot(dx, dz)
-        t = ((x - ax) * dx + (z - az) * dz) / L
-        side = abs((x - ax) * dz - (z - az) * dx) / L
-        if side < r + 3.0:
-            out = max(out, min(1.0, max(0.0, (t - DARK_FROM) / (DARK_TO - DARK_FROM))))
+    for path, bend in zip(PATHS, BENDS):
+        before = 0.0
+        for ax, az, bx, bz, r in (path, bend):
+            dx, dz = bx - ax, bz - az
+            L = math.hypot(dx, dz)
+            t = ((x - ax) * dx + (z - az) * dz) / L
+            side = abs((x - ax) * dz - (z - az) * dx) / L
+            if side < r + 3.0 and (before == 0.0 or t > -r):
+                out = max(out, min(1.0, max(0.0, (before + t - DARK_FROM) / (DARK_TO - DARK_FROM))))
+            before += L
     return out
 
 
@@ -238,8 +251,8 @@ def build_floor(rng, cell=1.0, skirt=0.3):
     """Grid of floor cells inside the outline, edge snapped to just under the walls. Returns (bmesh, boundary loop)."""
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
-    xs = np.arange(-40, 46 + cell, cell)
-    zs = np.arange(-60, 66 + cell, cell)
+    xs = np.arange(-45, 64 + cell, cell)
+    zs = np.arange(-60, 76 + cell, cell)
     verts = {}
 
     def vert(i, j):
@@ -750,10 +763,124 @@ def crystals(m):
               dir=(math.cos(a) * tilt, math.sin(a) * tilt, 1), seg=5)
 
 
+# ---------------------------------------------------------------- level portal, keys, selector, door
+PORTAL_R = 1.95        # inner opening radius, centre 2.5 m up
+
+
+def portal(m):
+    """Stone arch, opening 3.9 m wide, centre 2.5 m up. The spiral is its own model (Portal_Spiral)."""
+    m.box((6.4, 1.6, 0.25), 'stone', (0, 0, 0.125), jitter=0.03)                      # step
+    for x in (-2.5, 2.5):
+        for k in range(4):                                                             # stacked pillar blocks
+            m.box((1.05, 1.05, 0.62), m.pick(['stone', 'rock', 'rock_dark']), (x, 0, 0.25 + 0.31 + k * 0.63),
+                  rot=(0, 0, m.r(-0.06, 0.06)), jitter=0.04)
+        m.box((0.18, 0.05, 1.3), 'crystal_purple', (x * 0.86, -0.53, 1.6))            # glowing runes on the front
+    n = 9
+    for k in range(n):                                                                 # arch blocks round the top
+        a = math.pi * k / (n - 1)
+        r = PORTAL_R + 0.55
+        m.box((1.0, 1.05, 0.62), m.pick(['stone', 'rock', 'rock_light']),
+              (math.cos(a) * r * 1.13, 0, 2.75 + math.sin(a) * r), rot=(0, -(a - math.pi / 2), 0), jitter=0.04)
+    m.box((0.7, 0.4, 0.55), 'crystal_purple', (0, -0.4, 2.75 + PORTAL_R + 0.75))      # keystone gem
+    m.box((0.95, 0.3, 0.8), 'rock_dark', (0, -0.2, 2.75 + PORTAL_R + 0.75))
+
+
+def portal_spiral(m):
+    """Purple disc with spiral arms on both faces. Pivot in the middle (it spins), faces -Y."""
+    m.cyl(PORTAL_R, PORTAL_R, 0.08, 'cloth_purple_dark', (0, 0.04, 0), dir=(0, -1, 0), seg=24)
+    for face in (-1, 1):
+        for arm in range(3):
+            for k in range(26):
+                t = k / 25
+                a = arm * 2 * math.pi / 3 + t * 3.4 * face
+                r = 0.12 + t * (PORTAL_R - 0.2)
+                colour = 'crystal_purple' if k % 3 else 'cloth_purple'
+                m.box((0.11 + 0.18 * t, 0.03, 0.09 + 0.1 * t), colour,
+                      (math.cos(a) * r, face * 0.055, math.sin(a) * r), rot=(0, -a, 0))
+        m.cyl(0.22, 0.22, 0.03, 'crystal_cyan', (0, face * 0.04, 0), dir=(0, face, 0), seg=8)
+
+
+def key_pedestal(m):
+    """Stone pedestal with a key-shaped slot on top (top at 1.0 m). Front at -Y."""
+    m.box((0.8, 0.8, 0.16), 'rock_dark', (0, 0, 0.08), jitter=0.02)
+    m.box((0.52, 0.52, 0.72), 'stone', (0, 0, 0.52), jitter=0.025)
+    m.box((0.9, 0.7, 0.14), 'rock', (0, 0, 0.95), jitter=0.02)
+    m.box((0.62, 0.16, 0.02), 'coal', (0, 0, 1.025))                                  # the slot the key lies in
+    m.cyl(0.11, 0.11, 0.02, 'coal', (-0.27, 0, 1.015), seg=8)
+    m.box((0.08, 0.04, 0.3), 'crystal_purple', (0, -0.27, 0.52))                      # rune on the front
+
+
+def key(m, metal, gem):
+    """Big key lying flat along X, 0.72 long, bow at -X. Pivot under its middle."""
+    for k in range(8):                                                                 # ring of the bow
+        a = k * math.pi / 4
+        m.box((0.07, 0.07, 0.05), metal, (-0.24 + math.cos(a) * 0.1, math.sin(a) * 0.1, 0.025), rot=(0, 0, a))
+    m.cyl(0.04, 0.04, 0.055, gem, (-0.24, 0, 0.0), seg=6)
+    m.box((0.42, 0.05, 0.05), metal, (0.1, 0, 0.025))                                  # shaft
+    for x, h in ((0.24, 0.1), (0.3, 0.07), (0.24 + 0.1, 0.12)):                        # teeth
+        m.box((0.04, h, 0.05), metal, (x, h / 2 + 0.02, 0.025))
+
+
+def key_gold(m):
+    key(m, 'gold', 'ember_yellow')
+
+
+def key_purple(m):
+    key(m, 'crystal_purple', 'cloth_purple')
+
+
+def rune_circle(m):
+    """Flat selector circle, 1 unit across, 1.5 cm thick (Unity gives it a glowing material)."""
+    for r1, r2, n in ((0.45, 0.5, 32), (0.34, 0.37, 24)):
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            w = 2 * math.pi * r2 / n * 1.08
+            m.box((r2 - r1, w, 0.015), 'gold', (math.cos(a) * (r1 + r2) / 2, math.sin(a) * (r1 + r2) / 2, 0.0075),
+                  rot=(0, 0, a))
+    for k in range(8):                                                                 # rune marks between the rings
+        a = 2 * math.pi * k / 8 + 0.2
+        m.box((0.05, 0.012 if k % 2 else 0.04, 0.015), 'gold', (math.cos(a) * 0.41, math.sin(a) * 0.41, 0.0075),
+              rot=(0, 0, a + (0.7 if k % 2 else 0)))
+
+
+def door_exit(m):
+    """Wooden door in a stone frame, 1.7 wide, 2.7 tall. Front at -Y."""
+    for x in (-1.05, 1.05):
+        m.box((0.42, 0.55, 2.9), 'stone', (x, 0, 1.45), jitter=0.03)
+    m.box((2.6, 0.6, 0.4), 'rock', (0, 0, 3.0), jitter=0.03)
+    m.box((1.7, 0.16, 2.7), 'wood_plank', (0, 0, 1.35))
+    for z in (0.45, 1.35, 2.25):
+        m.box((1.74, 0.2, 0.1), 'metal_dark', (0, -0.02, z))
+    for x in (-0.42, 0.0, 0.42):
+        m.box((0.03, 0.17, 2.6), 'bark_dark', (x, -0.005, 1.35))
+    m.cyl(0.07, 0.07, 0.08, 'gold', (0.6, -0.08, 1.3), dir=(0, -1, 0), seg=6)
+
+
 def cave_rocks(m):
     for k, (x, y, r) in enumerate([(0, 0, 0.55), (0.65, 0.25, 0.35), (-0.45, 0.4, 0.3), (0.3, -0.5, 0.22)]):
         m.ico(r, m.pick(['cave_wall', 'cave_wall_dark', 'cave_wall_light']), (x, y, r * 0.55), scale=(1.2, 1, 0.75),
               subdiv=1, jitter=r * 0.15)
+
+
+def map_table(m):
+    """Table with the map of the levels on it, 1.8 wide (x), 1.1 deep, top at 0.95. Front at -Y."""
+    for x in (-0.78, 0.78):
+        for y in (-0.42, 0.42):
+            m.box((0.12, 0.12, 0.88), 'bark', (x, y, 0.44), jitter=0.01)
+    m.box((1.9, 1.15, 0.08), 'wood_plank', (0, 0, 0.91), jitter=0.01)
+    m.box((1.96, 0.1, 0.06), 'bark_dark', (0, -0.55, 0.86))
+    m.box((1.96, 0.1, 0.06), 'bark_dark', (0, 0.55, 0.86))
+    m.box((1.4, 0.85, 0.015), 'paper', (0, 0.02, 0.957), rot=(0, 0, 0.04))            # the map
+    for x, y, a, l in [(-0.35, 0.05, 0.6, 0.5), (0.3, 0.05, -0.6, 0.5), (0.05, -0.2, 0.0, 0.35)]:
+        m.box((0.03, l, 0.004), 'bark_dark', (x, y, 0.966), rot=(0, 0, a))           # paths drawn on it
+    for x, y, flag in [(-0.55, 0.3, 'cloth_purple'), (0.5, 0.3, 'gold'), (0.62, -0.08, 'crystal_purple')]:
+        m.cyl(0.012, 0.012, 0.28, 'bark_dark', (x, y, 0.965), seg=5)                   # level markers
+        m.box((0.16, 0.012, 0.1), flag, (x + 0.08, y, 1.18))
+    for x in (-0.72, 0.72):                                                            # map held flat at the ends
+        m.cyl(0.04, 0.04, 0.88, 'paper', (x, 0.02, 0.98), dir=(0, 1, 0), seg=6)
+    m.cyl(0.06, 0.07, 0.04, 'metal_dark', (-0.72, -0.42, 0.95), seg=6)                 # candle
+    m.cyl(0.035, 0.035, 0.16, 'pillow', (-0.72, -0.42, 0.99), seg=6)
+    m.ico(0.025, 'glow_orange', (-0.72, -0.42, 1.18), scale=(1, 1, 1.6), subdiv=1)
 
 
 MODELS = [
@@ -763,8 +890,12 @@ MODELS = [
     ("Bed", bed), ("Rug", rug), ("Nightstand", nightstand), ("Wardrobe", wardrobe), ("Chest", chest),
     ("Bookshelf", bookshelf), ("Desk", desk), ("Stool", stool), ("Crates", crates),
     ("Wall_Torch", wall_torch), ("Stalagmites", stalagmites), ("Crystals", crystals), ("Cave_Rocks", cave_rocks),
+    ("Portal", portal), ("Portal_Spiral", portal_spiral), ("Key_Pedestal", key_pedestal), ("Rune_Circle", rune_circle),
+    ("Door_Exit", door_exit), ("Key_Gold", key_gold), ("Key_Purple", key_purple),
+    ("Map_Table", map_table),
 ]
 CAVE_ONLY = {"Stalagmites", "Crystals", "Cave_Rocks"}   # the rest go in Models/General to be reused
+KEYS = {"Key_Gold", "Key_Purple"}                        # go in Models/Keys
 
 
 # ---------------------------------------------------------------- export
@@ -796,14 +927,15 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = build_material(build_palette(OUT, "CavePalette"))
     general_mat = build_material(build_palette(GENERAL_OUT, "GeneralPalette"))
+    keys_mat = build_material(build_palette(KEYS_OUT, "KeysPalette"))
     shell = build_shell(mat, random.Random(26))
     export_fbx(shell, "Cave_Shell", bake=False)
     for idx, (name, fn) in enumerate(MODELS):
         m = Model(seed=2000 + idx)
         fn(m)
-        cave = name in CAVE_ONLY
-        obj = mesh_object(name, m.bm, mat if cave else general_mat)
-        export_fbx(obj, name, out=OUT if cave else GENERAL_OUT)
+        out, use = (OUT, mat) if name in CAVE_ONLY else (KEYS_OUT, keys_mat) if name in KEYS else (GENERAL_OUT, general_mat)
+        obj = mesh_object(name, m.bm, use)
+        export_fbx(obj, name, out=out)
         print(f"MODEL {name}: {len(obj.data.polygons)} faces")
 
 
