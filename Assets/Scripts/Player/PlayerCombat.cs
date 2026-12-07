@@ -1,12 +1,14 @@
 // ============================================================
 // Title:       PlayerCombat
-// Version:     2.1
+// Version:     2.3
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: capsule fist shows while punch is selected)
 //              Ali (v1.9: shooter magazine + reload, shooter upgrade bars,
 //              v2.0: special slot removed (abilities on Q/E), aim shared with PlayerAbilities)
 //              cthullu96 (v2.1: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
+//              Ali (v2.2: the player holds an animated raygun (RaygunView), shots come out of its muzzle,
+//              v2.3: shots show as glowing LazerBolts)
 // Description: Aiming, weapon slots and attacking. Each weapon
 //              uses the stats of its current upgrade level.
 // ============================================================
@@ -34,6 +36,7 @@ public class PlayerCombat : MonoBehaviour
     //combat state
     private PlayerStats stats;
     private GameObject fist;
+    private RaygunView raygun;
     private float punchTime = -10f;
     private Vector3 aimDirection = Vector3.forward;
     private float nextAttackTime;
@@ -42,6 +45,7 @@ public class PlayerCombat : MonoBehaviour
     private ShooterData loadedGun;
     private int shotsLeft;
     private float reloadDoneTime;
+    private float reloadLength;
 
     public bool Reloading
     {
@@ -56,6 +60,7 @@ public class PlayerCombat : MonoBehaviour
             cam = Camera.main;
 
         MakeFist();
+        raygun = RaygunView.Create(this);
     }
 
     //INPUT
@@ -64,6 +69,7 @@ public class PlayerCombat : MonoBehaviour
         aimDirection = GetAimDirection();
         UpdateArrow();
         UpdateFist();
+        UpdateRaygun();
 
         //no switching or attacking while a menu is open
         if (PlayerController.uiEnabled)
@@ -112,7 +118,9 @@ public class PlayerCombat : MonoBehaviour
             shotsLeft--;
             nextAttackTime = Time.time + 1f / ProfileManager.GetStat(gun, ShooterStat.FireRate);
             Fire(lazer.model, lazer.size, lazer.rotationOffset, ProfileManager.GetStat(gun, ShooterStat.BulletSpeed),
-                 ProfileManager.GetStat(gun, ShooterStat.Damage), lazer.distance, 0f, lazer.pierce);
+                 ProfileManager.GetStat(gun, ShooterStat.Damage), lazer.distance, 0f, lazer.pierce, LazerColour(lazer));
+            if (raygun != null)
+                raygun.OnFire(LazerColour(lazer), 1f / ProfileManager.GetStat(gun, ShooterStat.FireRate));
 
             if (shotsLeft <= 0)
                 Reload(gun);
@@ -178,14 +186,64 @@ public class PlayerCombat : MonoBehaviour
     {
         if (Reloading || shotsLeft >= gun.magazineSize)
             return;
-        reloadDoneTime = Time.time + Mathf.Max(0f, ProfileManager.GetStat(gun, ShooterStat.ReloadTime));
+        float seconds = Mathf.Max(0f, ProfileManager.GetStat(gun, ShooterStat.ReloadTime));
+        reloadDoneTime = Time.time + seconds;
+        reloadLength = seconds;
         shotsLeft = gun.magazineSize;
+        if (raygun != null)
+            raygun.OnReload(seconds);
     }
 
     //FIRE / SWING
-    void Fire(GameObject model, float size, Vector3 rotationOffset, float speed, float damage, float distance, float radius, int pierce)
+    void Fire(GameObject model, float size, Vector3 rotationOffset, float speed, float damage, float distance, float radius, int pierce, Color colour)
     {
-        Projectile.Spawn(model, ShotOrigin(), aimDirection, size, rotationOffset, speed, damage, distance, radius, false, pierce);
+        Projectile shot = Projectile.Spawn(model, MuzzleOrigin(), aimDirection, size, rotationOffset, speed, damage, distance, radius, false, pierce);
+        if (shot != null)
+            shot.AttachBolt(colour, size);   //glowing bolt, trail and hit effects
+    }
+
+    //shots come out of the raygun's muzzle (at the player's height so they fly flat),
+    //unless the gun is away or poking through a wall
+    Vector3 MuzzleOrigin()
+    {
+        if (raygun == null || !raygun.Ready)
+            return ShotOrigin();
+
+        Vector3 muzzle = raygun.MuzzlePoint(transform.position.y);
+        if (Physics.Linecast(transform.position, muzzle, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
+            && !hit.collider.transform.IsChildOf(transform))
+            return ShotOrigin();
+        return muzzle;
+    }
+
+    //RAYGUN
+    //shows the gun while the shooter is selected and owned, with the ammo left on its energy cell
+    void UpdateRaygun()
+    {
+        if (raygun == null || stats == null)
+            return;
+
+        PlayerProfile p = stats.Profile;
+        ShooterData gun = p.SelectedWeapon == 0 ? ItemDatabase.Instance.Get<ShooterData>(p.EquippedShooter) : null;
+        LazerData lazer = gun != null ? GetLazer(gun) : null;
+        if (lazer == null)
+        {
+            raygun.SetState(false, aimDirection, 1f, Color.red);
+            return;
+        }
+
+        CheckMagazine(gun);
+        float ammo = Reloading
+            ? 1f - (reloadDoneTime - Time.time) / Mathf.Max(0.01f, reloadLength)
+            : (float)shotsLeft / Mathf.Max(1, gun.magazineSize);
+        raygun.SetState(true, aimDirection, ammo, LazerColour(lazer));
+    }
+
+    //the lazer's own colour (from its model's material), for the gun's glow and sparks
+    static Color LazerColour(LazerData lazer)
+    {
+        Renderer r = lazer != null && lazer.model != null ? lazer.model.GetComponentInChildren<Renderer>() : null;
+        return r != null && r.sharedMaterial != null ? r.sharedMaterial.color : new Color(1f, 0.2f, 0.2f);
     }
 
     void Swing(MeleeLevel melee)

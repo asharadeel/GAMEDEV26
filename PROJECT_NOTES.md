@@ -269,6 +269,7 @@ All scripts are in `Assets/Scripts/`.
 - `PlayerArmor.cs` - the worn armour's shield (PlayerStats adds it to the player by itself). Damage hits the shield first, the rest goes to health. When it breaks one piece is used up and, if you own more, the next goes on after the armour's `Replace Delay` (health takes the hits until then). Starving/thirst still hits health directly
 - `OreDropper.cs` (Scripts/Loot) - every mob kill except the boss rolls each ore: Stone 15%, Iron 5%, Steel 2% (private fields), times the mob's `tier` (1 = x1, 2 = x1.5, 3 = x2)
 - `Flashlight.cs` - on the Player (Hub and Scene 1). F turns a spot light on/off that points where you're aiming (`Range` 25, `Spot Angle` 50, `Intensity` 3). The F key is `GameInput.Flashlight`
+- `RaygunView.cs` - the raygun the player holds, made by `PlayerCombat` (its own `Raygun` object in the scene, not a child of the player, no colliders). The model is built in code as a flat-shaded low-poly mesh in the `MODELS.md` style (about 530 faces, scaled x1.12, about 1 m long), held 0.66 m to the player's right and turning to follow the aim: dark gunmetal body with rust armour plates and gold trim, two glass energy tubes on top with clamps, a pressure dial on the back with a red needle, a ring sight, a hex barrel with three gold coil rings, three splayed emitter prongs with glowing tips, glowing vent slits on both sides, three glowing capacitor beads under the barrel, a dark grip with finger grooves and a small hand in `Fist Colour`. Animations are all in code: equip (pops up from below with a flip, 0.25s) / put away (0.15s) when switching to and from slot 1, idle bob and walking sway, recoil kick and muzzle tilt on every shot with the coil rings spinning up, and a reload that lasts the gun's reload time (tilt, tubes drain, full roll while venting steam with the dial needle whirring and the tubes flickering, tubes refill, click with sparks). The tubes' glow length and the dial needle show the ammo left. Particles (square, `Sprites/Default` so they're always in the build): muzzle sparks and a point light flash on each shot, motes drifting off the tubes, steam and sparks on reload. Everything that glows takes the equipped lazer's colour (its model's material colour: red, blue, purple)
 - `PlayerProfile.cs` - the player's saved data (not a component)
   - Name, `Password Protected` + passkey (3-30 characters, `PlayerProfile.IsValidPasskey`), ball colour, creation date/time
   - Level and XP (`AddXp` levels up, `XpToNextLevel` = 500 x level), Coins (new profiles start with 150; still called `tokens` in the save file so old saves keep their balance), Speed, and Health, Stamina, Hunger, Thirst (all 0-100)
@@ -300,6 +301,7 @@ All scripts are in `Assets/Scripts/`.
   - 1/2 select shooter/melee, R reloads the shooter. `AimDirection` and `ShotOrigin()` are shared with `PlayerAbilities`
   - `Aim Arrow` - flat sprite on the floor that points at the mouse (`Arrow Distance`, `Arrow Height`, `Arrow Spin`)
   - While melee is selected and the equipped melee is Punch, a capsule `Fist` sits in front of the player pointing where they aim and jabs forward on each punch (`Fist Colour`)
+  - While the shooter (slot 1) is selected and owned, the player holds a raygun (`RaygunView`, made in `Start`). Shots come out of its muzzle at the player's height, or from the old spot in front of the player if the gun is away, reloading or poking through a wall
   - Right-click the component for **Unlock All Weapons (testing)**
 - `PlayerInventory.cs` - goes on the Player
   - I opens/closes `Inventory Panel`
@@ -319,6 +321,9 @@ All weapons are assets (see Weapons and Items below).
   - Player shots hit everything except the player. Enemy shots hit only the player and pass through mobs
   - Flies straight, disappears on hit or after travelling its `distance`
   - Calls `TakeDamage(float)` on whatever it hits (mobs lose health)
+  - `AttachBolt(colour, size)` (raygun shots only, called by `PlayerCombat`): hides the lazer's model (its collider still does the hitting) and shows a `LazerBolt` instead, with `LazerImpact` effects when it hits a mob, a wall, or runs out of range. Abilities and mob shots keep their own models and no hit effects
+- `LazerBolt.cs` - what a raygun shot looks like, the same for every lazer but in its colour: a pointed low-poly hex bolt with a white-hot core inside a see-through glow that spins and flickers, and a light trail (0.12s) that thins and fades. Follows its `Projectile`; when the shot ends the bolt goes and the trail fades out on its own
+- `LazerImpact.cs` - raygun hit effects in the lazer's colour, clean themselves up: **Mob** (sparks spraying back towards the shooter + light flash), **Wall** (sparks, flash, expanding hex ring, and a dark scorch mark on the wall that fades after 6s, at most 25 at once), **Fizzle** (out of range: small puff), **Blast** (shots with an explosion radius: big sparks, flash and ring)
 
 ## Scripts/Items/
 - `ItemData.cs` - base for every item: `id` (used in the save), `displayName`, `coinCost` (100, assets with the old `tokenCost` still load), `levelRequired` (1)
@@ -505,6 +510,7 @@ Loot (each rolled separately when the mob dies):
 
 ## Scripts/Generic/
 - `OnClickMoveToPos.cs` - on a Button: moves the player (tagged `Player`) to `Target`'s position when clicked. Used by the Enter Building pop-up's Enter button
+- `LowPoly.cs` - shared helpers for models and effects made in code (the raygun, lazer bolts and hits): `LowPolyMesh` builds flat-shaded meshes from boxes, n-sided prisms, rings and icospheres (one submesh per colour), `LowPolyFx` makes lit materials, unlit glow materials, parts and square particle systems. Glow, trails and particles use `Sprites/Default`, which is always in the build
 - `FaceCamera.cs` - keeps a label turned towards the camera (used for the names above the portals and stalls). With `Face Player Within` above 0, while the player is that close it smoothly turns to point straight at the camera (which follows the player), so it turns as they walk around it and always reads square-on; it turns back when they leave (`Turn Speed`). The SHOP, INVENTORY and SKILL TREE signs use 10
 - `InactiveOnStart.cs` - turns its object off when the scene starts. Leave the object switched on in the editor, otherwise this won't run until it's first enabled
 
