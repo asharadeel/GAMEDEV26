@@ -2559,6 +2559,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1479021975}
     m_Modifications:
     - target: {fileID: 683359850421579135, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
+      propertyPath: opensScene
+      value: Scene 2 Desert
+      objectReference: {fileID: 0}
+    - target: {fileID: 683359850421579135, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: placeButton
       value: 
       objectReference: {fileID: 155038371}

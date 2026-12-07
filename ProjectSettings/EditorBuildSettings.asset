@@ -15,7 +15,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Scene 1 Plains.unity
     guid: 7327dd1874f9d8b459d764c2abeca1fa
   - enabled: 1
-    path: Assets/Scenes/Scene 3 Desert.unity
+    path: Assets/Scenes/Scene 2 Desert.unity
     guid: 4666d21e79af4c5a950e1f3b7179f70e
   - enabled: 1
     path: Assets/Scenes/Tutorial.unity

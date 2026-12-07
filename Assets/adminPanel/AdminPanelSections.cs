@@ -151,7 +151,7 @@ public partial class AdminPanel
         Level3Manager level = Level3Manager.Instance;
         if (level == null)
         {
-            Note("No Level3Manager in this scene (Scene 3 Desert only)");
+            Note("No Level3Manager in this scene (Scene 2 Desert only)");
             return;
         }
 

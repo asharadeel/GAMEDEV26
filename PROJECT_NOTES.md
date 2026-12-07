@@ -19,7 +19,7 @@ All project content lives in `Assets/`:
 - `Animations/` - Animation clips and Animator Controllers (anything that moves on its own uses these, not a script):
   - `Selector/` - `Selector.controller` on the `ShowUIonApproach` root: `Idle` (slow spin, dim glow) and `Active` (faster spin, pulse, bright glow), switched by the `Active` bool that `RadiusUI` sets. A second layer, `Name`, makes the floating name glow gold and grow a little (`Name_Normal` / `Name_Hover`) while the `Hovered` bool is on
   - `UI/` - `HoverInfo.controller` on `UI/HoverInfoPanel`: `Show` slides and fades the panel in each time it's shown
-  - `Portal/` - `LevelPortal.controller` on the `LevelPortal` root: `Open` (spiral spins 70 deg/s and pulses, bright glow) and `Locked` (slow, smaller, dim), switched by the `Locked` bool that `PortalSlot` sets. Level 1 has no slot, so it stays `Open`
+  - `Portal/` - `LevelPortal.controller` on the `LevelPortal` root: `Open` (spiral spins 70 deg/s and pulses, bright glow) and `Locked` (dead: the spiral is black and doesn't turn, no glow), switched by the `Locked` bool that `PortalSlot` sets. Level 1 has no slot, so it stays `Open`
   - `Shards/` - `ShardInsert.controller` on `PlacedShard_2` / `PlacedShard_3` (it moves their `Model` child): `Placed` (turns slowly) and `Insert` (drops onto the pedestal spinning), played by the `Insert` trigger when the level shard is placed
 - `Models/` - 3D models and prefabs
   - `ShowUIonApproach` - drop next to anything (e.g. a sign) and set its `UI`: opens that UI when the player walks close or clicks it. A glowing gold rune circle on the floor (`General/Rune_Circle` with `SelectorGlow.mat`, plus a `Glow` light) brightens when the player is near or the mouse is over it (`Animations/Selector`; the mesh is the `RuneCircle/Runes` child so the animator can spin it while `RadiusUI` sizes `RuneCircle`), and `NameLabel` (world canvas, `FaceCamera`, no border) shows its `Hover Text` in capitals, glowing while hovered. Move `NameLabel` on a copy to put the name above the stall. Every stall and portal uses it, so change the prefab to change them all
@@ -40,7 +40,7 @@ All project content lives in `Assets/`:
   - `Scene1/` - Scene 1 scenery: `Tree`, `Bush`, `StreetLight` (iron base 1.4 high, pole, glowing sphere bulb with a point light, always on, light set to Important so it's always drawn), `Lamp` (small glowing yellow cube with a yellow point light, intensity 2.5, range 20, always on), `WallBlocks` (a pair of 25x25 wall blocks side by side: `TallBlock` 50 high in `MapWalls` brown, `ShortBlock` 37.5 high in the darker `MapWallsDark`)
 - `Resources/` - `ItemDatabase.asset`, the list of every item in the game
 - `Textures/Level3/` - Level 3's tiling textures (sand, sandstone bricks, flagstones, wood planks, rug, sand swirl), `Materials/Level3/` - the materials using them (all `L3_...`)
-- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 3 Desert`, `Tutorial`)
+- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 2 Desert`, `Tutorial`)
 - `Scripts/` - all C# code
   - `Achievements/` - achievement list, progress tracking, panel and popup
   - `Editor/` - editor-only tools (not part of the game)
@@ -86,7 +86,7 @@ All project content lives in `Assets/`:
   - 0: `Main Menu` game starts here: title screen, profile select and tutorial
   - 1: `Hub` (Main Menu's Play loads it after a profile is picked)
   - 2: `Scene 1 Plains`
-  - 3: `Scene 3 Desert` (Level 3. Level 2 is being made separately, it can go in as index 3 and push this one down, everything loads scenes by name)
+  - 3: `Scene 2 Desert` (Level 2, it was `Scene 3 Desert` / Level 3 before. Everything loads scenes by name)
   - 4: `Tutorial` (a copy of Scene 1 Plains as it was before the islands, using the `Models/Tutorial/` prefabs)
 - Any new scene must be added here or it can't be loaded by name
 - Pick the platform (Windows), click **Build** choose an output folder
@@ -97,7 +97,7 @@ All project content lives in `Assets/`:
 - Hub (home base)
 - Main Menu (title screen, profiles, tutorial)
 - Scene 1: Sky islands (Level 1)
-- Scene 3: Desert (Level 3)
+- Scene 2: Desert (Level 2)
 - Tutorial (copy of Scene 1 Plains before the islands)
 
 Scene Descriptions:
@@ -113,7 +113,7 @@ Hub:
 - The 8 Hub lights are set to **Important** so they always render (the quality setting only draws 4 point lights at full quality, which made far ones switch off as you walked)
 - `HubSun`: a soft directional light (0.5, soft shadows, from the north west) so everything in the cave casts a shadow and has depth. Ambient is darker than before (0.3) so the stall lights and shadows stand out
 - Shadows: the camera sits 50 away, so the Quality levels' shadow distance has to be more than that or nothing gets a shadow. Medium 80, High 100 (the WebGL default), Very High 120, Ultra 150
-- Level 2 and 3 stay locked: their `PortalSlot`s use their own level shards (`HasLevel2Shard`, `HasLevel3Shard`), which nothing gives out yet (the admin panel can), so the boss's portal piece still goes to the shard portal. With a shard, walking up or clicking the portal asks to place it (`PlacePiecePrompt` for Level 2, `PlaceLevel3ShardPrompt` for Level 3); placing stands the shard on the pedestal and saves `Portal2Open` / `Portal3Open`
+- Level 2 and 3 start locked (black, dead portal). Their `PortalSlot`s use their own level shards (`HasLevel2Shard`, `HasLevel3Shard`). The Level 1 boss drops the Level 2 shard; nothing gives the Level 3 one yet (the admin panel can). Once its shard is placed the Level 2 portal comes alive and walking in loads `Scene 2 Desert` (`Opens Scene` on its `PortalSlot`); Level 3 has nothing behind it. With a shard, walking up or clicking the portal asks to place it (`PlacePiecePrompt` for Level 2, `PlaceLevel3ShardPrompt` for Level 3); placing stands the shard on the pedestal and saves `Portal2Open` / `Portal3Open`
 - Hover and click: hovering a stall, portal or entry makes its floating name glow and shows `HoverInfo` in the top right (name + short description, under the coins). It stays a moment after the mouse leaves and goes when the player walks up. Clicking opens it from anywhere on screen (`RadiusUI`)
 - `LevelsMenu` (`LevelSelectWindow`) and `ExitGamePrompt` (`GeneralPopUpWindow`, "Leave the Hub?": `Button` = Exit Game with `ExitGame`, `MainMenuButton` = Main Menu with `OpenScene`) are under `Canvas`
 - Welcome stall (`IntroWall`): closing its window removes the stall for good (saved per profile, `WelcomeSeen`). Done by `HubProgress` on the `IntroMenu` container
@@ -170,7 +170,7 @@ Scene 1 layout (`SkyIslands`):
   - Moves: jump slam (a flashing filled red disc shows where it lands, hurts everything inside. it used to be just a red ring and playtesters thought the inside was safe), throws 3 boulders aimed ahead of the player (pillars block them), swings its club when the player is close
   - When it dies all its pillars break for good, you get the boss reward (`BossReward`: 500 coins, enough XP for a level, 4-6 random food/drinks and ores) and a `PortalPiece` appears in the middle. Walking onto it picks it up (saved on the profile as `HasPortalPiece`) and opens `PortalPieceMenu` (a `GeneralPopUpWindow`), both buttons load the Hub
 
-Scene 3 Desert (Level 3)
+Scene 2 Desert (Level 2; its scripts and folders still say Level3)
 - Made from a copy of Scene 1 Plains (same `Player`, `Canvas`, camera, Esc menu, death screen, achievements) with the maze and boss room taken out. The Mobs Left tracker is switched off (no mobs yet)
 - Everything for the level is under `Level3`:
   - `Level3Manager`: runs the level (see `Level3Manager.cs`). `Start In Dungeon` skips the desert for testing
@@ -486,7 +486,7 @@ Loot (each rolled separately when the mob dies):
 - `HubObjective.cs` (Scripts/Hub) - on `PlayerInfo`. Playtesters felt lost in the Hub, so it shows what to do next as a line at the top centre and a spinning yellow marker over the place: the Welcome stall (until it's read), then the Level 1 portal (until the boss shard is picked up), then "spend your coins" (no marker). Builds its own `ObjectiveText` (next to `PlayerInfo`, so menus draw over it, hidden while a menu is open) and `ObjectiveMarker`. Finds `IntroWall` and `Level1Portal` by name if its fields are empty
 - `BossReward.cs` (Scripts/Mobs) - `BossReward.Give(position)`, called by `BossMob` when it dies: 500 coins, XP (at least 500, always enough for one level), 4-6 random items (60% a food/drink into the backpack or stored food, 40% 1-3 ores: stone 60%, iron 30%, steel 10%). Saves and shows each reward as floating text
 - `PortalPiece.cs` - spins and bobs the portal piece the boss drops (its `ShowUIonApproach` opens the pop-up). Walking onto it sets `HasPortalPiece` on the profile and saves. `Gives Level Shard` (2 on the Plains boss's drop, which is the `Level_Shard_2` model) also gives that level's shard (`HasLevel2Shard`), so it can be placed on the pedestal by the Level 2 portal in the Hub
-- `PortalSlot.cs` - on a `LevelPortal`'s `ShardPedestal`. `Level` 2 takes the gold level shard (`HasLevel2Shard`), 3 the purple one (`HasLevel3Shard`). With the shard, walking up or clicking opens `Place Prompt` instead of the locked pop-up; its `Place Button` is wired up in code. Sets the portal animator's `Locked` bool (`Portal Animator`, found on the parent if empty). Place shows `Placed Shard` on the pedestal, plays its `Insert` trigger and saves `Portal2Open` / `Portal3Open`. There's no Level 2 or 3 yet, so the open portal does nothing. Right-click the component for **Give Shard (testing)**
+- `PortalSlot.cs` - on a `LevelPortal`'s `ShardPedestal`. `Level` 2 takes the gold level shard (`HasLevel2Shard`), 3 the purple one (`HasLevel3Shard`). With the shard, walking up or clicking opens `Place Prompt` instead of the locked pop-up; its `Place Button` is wired up in code. Sets the portal animator's `Locked` bool (`Portal Animator`, found on the parent if empty). Place shows `Placed Shard` on the pedestal, plays its `Insert` trigger and saves `Portal2Open` / `Portal3Open`. `Opens Scene` is the level an opened portal loads (Level 2: `Scene 2 Desert`); empty and the open portal does nothing (Level 3). Right-click the component for **Give Shard (testing)**
 - `RadiusUI.cs` (was `MenuZone`) - shows a UI when the player walks close, hides it when they walk away. The player can still walk while its UI is open, so walking off the circle closes it (it marks the UI's `OverlayUI`s as `walkAway`)
   - `UI` - what to show, normally a menu's `Frame`. `Radius` - how close to open it. The glowing circle (`Radius Ring`, a flat model 1 unit across) is sized to the radius and brightens (its `Animator`'s `Active` bool, `Animations/Selector`) when the player is within `Show Ring Within` or the mouse is over it
   - Hover and click: with `Clickable` on, the mouse is over a circle when its ray passes over the circle's floor area up to `RadiusUI.hoverHeight` (4) high; then the `Hovered` bool makes the name glow and the top-right `HoverInfo` panel shows `Hover Text` and `Description` (until the player walks up). `Name Label` shows `Hover Text` in capitals; empty `Hover Text` = no floating name (Scene 1's circles). Clicking opens the UI from anywhere; it closes again once the player walks 1.5 away. Ignored while a menu is open or the mouse is over UI

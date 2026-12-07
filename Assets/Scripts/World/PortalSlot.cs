@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // theres no level 2 or 3 yet so the open portal doesnt take you anywhere
 // updated by Ashar: works for level 2 and 3, shows the placed shard, wires its own place button,
 // plays the portal's Locked/Open animation and the shard's Insert animation (Assets/Animations/Shards),
-// level shards instead of keys
+// level shards instead of keys, Opens Scene: the level an opened portal loads (Level 2 = Scene 2 Desert)
 public class PortalSlot : MonoBehaviour
 {
     public int level = 2;                // 2 = gold shard, 3 = purple shard
@@ -21,6 +21,7 @@ public class PortalSlot : MonoBehaviour
     public GameObject placePrompt;       // frame of the "place the shard?" pop up
     public Button placeButton;           // its place button (wired up here, no need to set it in the inspector)
     public HubPortal hubPortal;
+    public string opensScene = "";       // scene the open portal loads (must be in build settings), empty = nothing behind it yet
     public Animator portalAnimator;      // the LevelPortal's animator (Locked bool: dim slow spiral)
 
     static readonly int LockedParam = Animator.StringToHash("Locked");
@@ -97,11 +98,19 @@ public class PortalSlot : MonoBehaviour
         if (circle != null && openMaterial != null)
             circle.sharedMaterial = openMaterial;
 
-        // open but nothing to go to yet, so no pop ups and no locked message
+        bool leadsSomewhere = !string.IsNullOrEmpty(opensScene) && hubPortal != null;
+        if (leadsSomewhere)
+        {
+            // walking in loads the level
+            hubPortal.sceneName = opensScene;
+            hubPortal.locked = false;
+        }
+
+        // no pop ups and no locked message on an open portal
         if (approach != null)
         {
             approach.ui = null;
-            approach.description = "Open. Nothing through here yet";
+            approach.description = leadsSomewhere ? "Open. Walk in to start Level " + level : "Open. Nothing through here yet";
         }
         if (hubPortal != null)
             hubPortal.lockedMessage = null;

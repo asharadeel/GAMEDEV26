@@ -115655,7 +115655,7 @@ MonoBehaviour:
   dungeonBackground: {r: 0.02, g: 0.015, b: 0.01, a: 1}
   desertObjective: Something glitters in the sand up ahead...
   dungeonObjective: Explore the Sunken Halls
-  levelTitle: 'Level 3
+  levelTitle: 'Level 2
 
     The Sunken Halls'
   titleTime: 3.5
