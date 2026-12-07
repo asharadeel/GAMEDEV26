@@ -4,7 +4,7 @@
 // Written by:  Ashar
 // Updated by:  Ashar (v1.2: Go to buttons, fall settings and portal shards for the Scene 1 sky islands,
 //              v1.3: Level 1 section (islands, shards, boss, walls), scene buttons at the top,
-//              sliders have a field to type an exact value)
+//              sliders have a field to type an exact value, Hub start screen buttons)
 // Description: TESTING ONLY. Every control on the admin panel, one
 //              method per dropdown section. The panel is rebuilt on
 //              every scene load, so sections can check what the
@@ -722,6 +722,24 @@ public partial class AdminPanel
         }
         Buttons(("Reload scene", () => LoadScene(SceneManager.GetActiveScene().buildIndex)),
                 ("Save profile now", () => ProfileManager.Save()));
+        //the Hub's start screen (Play / Exit) only shows once per run
+        Info(() => "Hub start screen: " + (HubStartMenu.played ? "already played (hidden)" : "will show"));
+        Buttons(("Show Hub start screen again", () =>
+        {
+            HubStartMenu.played = false;
+            if (FindFirstObjectByType<HubStartMenu>() != null)
+                LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }),
+                ("Skip it", () =>
+                {
+                    HubStartMenu menu = FindFirstObjectByType<HubStartMenu>();
+                    if (menu != null)
+                        menu.Play();
+                    HubStartMenu.played = true;
+                }));
+        HubStartMenu startMenu = FindFirstObjectByType<HubStartMenu>();
+        if (startMenu != null)
+            SliderRow("Start screen camera spin (deg/s)", 0f, 90f, () => startMenu.spinSpeed, v => startMenu.spinSpeed = v, "0");
         Note("Testing only. To add controls see CLAUDE.md");
     }
 
