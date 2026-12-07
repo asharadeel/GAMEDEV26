@@ -4,7 +4,8 @@
 // Written by:  Ashar
 // Updated by:  Ashar (v1.2: Go to buttons, fall settings and portal shards for the Scene 1 sky islands,
 //              v1.3: Level 1 section (islands, shards, boss, walls), scene buttons at the top,
-//              sliders have a field to type an exact value, Hub start screen buttons)
+//              sliders have a field to type an exact value, Hub start screen buttons,
+//              food spawner and refill on level start)
 // Description: TESTING ONLY. Every control on the admin panel, one
 //              method per dropdown section. The panel is rebuilt on
 //              every scene load, so sections can check what the
@@ -315,6 +316,7 @@ public partial class AdminPanel
             P.Health = 0f;
         }));
 
+        ToggleRow("Full health, stamina, food and thirst at the start of every level", () => PlayerStats.refillOnLevelStart, v => PlayerStats.refillOnLevelStart = v);
         SubHeader("Cheats");
         ToggleRow("Invincible (no damage)", () => invincible, v => invincible = v);
         ToggleRow("Freeze food, thirst, stamina at 100", () => freezeSurvival, v => freezeSurvival = v);
@@ -683,6 +685,21 @@ public partial class AdminPanel
         else
         {
             Note("No day/night cycle in this scene");
+        }
+
+        SubHeader("Food on the ground");
+        FoodSpawner foodSpawner = FindFirstObjectByType<FoodSpawner>();
+        if (foodSpawner != null)
+        {
+            Info(() => "Spawned food lying around: " + foodSpawner.AliveCount + " / " + foodSpawner.maxAlive);
+            ToggleRow("Food spawns by itself", () => FoodSpawner.spawning, v => FoodSpawner.spawning = v);
+            SliderRow("Seconds between spawns", 1f, 120f, () => foodSpawner.interval, v => foodSpawner.interval = Mathf.Max(1f, v), "0");
+            SliderRow("Most at once", 0f, 30f, () => foodSpawner.maxAlive, v => foodSpawner.maxAlive = Mathf.RoundToInt(v), "0", true);
+            Buttons(("Spawn one now", () => foodSpawner.SpawnOne()));
+        }
+        else
+        {
+            Note("No FoodSpawner in this scene (levels only)");
         }
 
         SubHeader("Mobs");

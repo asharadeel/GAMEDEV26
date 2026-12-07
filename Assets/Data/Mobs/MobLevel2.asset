@@ -36,3 +36,7 @@ MonoBehaviour:
     chance: 0.35
   - item: {fileID: 11400000, guid: de439d0c03f64a1baf3dd14110596cbe, type: 2}
     chance: 0.2
+  - item: {fileID: 11400000, guid: 2890f01a4c8ed6e4ba701f04dc948d65, type: 2}
+    chance: 0.35
+  - item: {fileID: 11400000, guid: 59f2ad036b3b91940b0dd8a3bbcccbfd, type: 2}
+    chance: 0.12

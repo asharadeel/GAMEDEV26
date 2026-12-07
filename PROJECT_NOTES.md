@@ -6,9 +6,9 @@ This is an AI-written document, kept up to date as the project changes so we can
 All project content lives in `Assets/`:
 
 - `Data/` - game data assets (ScriptableObjects)
-  - `Consumables/Food/` - `Beans`
+  - `Consumables/Food/` - `Beans`, `Bread`, `Meat`, `Steak`
   - `Mobs/` - mob profiles (`MobLevel1`, `MobLevel2`, `MobLevel3`)
-  - `Consumables/Drinks/` - `WaterBottle`, `Soda`
+  - `Consumables/Drinks/` - `WaterBottle`, `Soda`, `Milk`, `Juice`
   - `Weapons/Shooters/` - `EM Raygun`
     - `Lazers/` - `Lazer`, `UV Lazer`, `Gamme Lazer` (the EM Raygun's lazer bar: starting lazer, then 2 upgrades)
   - `Weapons/Melee/` - `Punch`, `Kick`, `Bat`
@@ -32,7 +32,7 @@ All project content lives in `Assets/`:
   - `Shards/` - the massive level shards (1.6 m crystal clusters), shared `Textures/ShardsPalette.png` and a glowing `Materials/ShardsPalette.mat`: `Level_Shard_1` (green), `Level_Shard_2` (gold, opens Level 2), `Level_Shard_3` (purple, opens Level 3). They replaced the keys. Level 1's isn't placed anywhere yet (its portal is always open)
   - `RayGun/` - `Lazer`, `UV Lazer`, `Gamme Lazer`
   - `Mobs/` - mob models (`MobLvl1`, `MovLvl2`, `MobLvl3`)
-  - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder). Set as `model` on each consumable asset
+  - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder), and low-poly `.fbx` models in their own folders: `Bread`, `Milk`, `Juice`, `Meat`, `Steak` (one `ConsumablesPalette` material, see `MODELS.md`). Set as `model` on each consumable asset
   - `Ores/` - dropped ores as spheres: `StoneOre` (stone), `IronOre` (rusty metal), `SteelOre` (steel). Set as `model` on each ore asset
     - `Spawners/` - `MobSpawner` prefab
   - `Abilities/` - `Fireball`, `FrostNova`, `LightningBolt` (what the abilities look like)
@@ -127,9 +127,9 @@ Hub:
 - `ControlsUI`: the same Controls button as Scene 1 (top right). It opens `ControlsPanel` with the Hub's controls (move, sprint, jump, camera, zoom, flashlight, walk up to signs)
 - `Blacksmith` stall (west side, opposite Skill Tree) with `BlacksmithLight`: walk up to open `BlacksmithMenu` (a `GeneralSelectorUI` copy, one Armor tab) with an `ArmorCard` (Craft) for Stone, Iron and Steel Armor
 - `InventoryMenu` has an Armor tab (tab 4) with `ArmorCard`s (Equip): wear one armour at a time
-- `InventoryMenu` Backpack tab (tab 5): picks the food/drink you take into a level. `Backpack` row: 6 slot buttons (keys 4-9, `BackpackBox`), pressing a filled slot puts it back into stored food. `Items` grid: a `FoodCard` for Beans, Water Bottle and Soda showing how many are stored and what each restores (hunger, thirst...), pressing one packs it into the first free slot
+- `InventoryMenu` Backpack tab (tab 5): picks the food/drink you take into a level. `Backpack` row: 6 slot buttons (keys 4-9, `BackpackBox`), pressing a filled slot puts it back into stored food. `Items` grid: a `FoodCard` for every food and drink (Beans, Water Bottle, Soda, Bread, Milk, Juice, Meat, Steak) showing how many are stored and what each restores (hunger, thirst...), pressing one packs it into the first free slot
 - Esc menu: an `EscMenu` prefab copy under `Canvas` (same as Scene 1)
-- `StoreUI > GeneralSelectorUI`: the shop window, 5 section buttons that each show their own frame (`TabSelector`). Tabs in order: Shooters (EM Raygun), Melee (Punch, Kick, Bat) as `ShopItemCard`s, an empty third tab (button switched off), Food (Beans), Drinks (Water Bottle, Soda) as `ConsumableCard`s, each in the section's `Items` grid. The Shooters tab's frame is still called `Weapons`
+- `StoreUI > GeneralSelectorUI`: the shop window, 5 section buttons that each show their own frame (`TabSelector`). Tabs in order: Shooters (EM Raygun), Melee (Punch, Kick, Bat) as `ShopItemCard`s, an empty third tab (button switched off), Food (Beans, Bread), Drinks (Water Bottle, Soda, Milk, Juice) as `ConsumableCard`s (Meat and Steak aren't sold, mobs drop them), each in the section's `Items` grid. The Shooters tab's frame is still called `Weapons`
 - `BuyPopup`, `RefundPopup`: the shop's pop-ups (GeneralPopUpWindow), run by `ShopPopups` on `StoreUI`
 - `UpgradePopup`: the weapon upgrade window (a GeneralPopUpWindow stretched full screen, same size as the shop window), run by `WeaponUpgradeUI` on the container. Opened by Upgrade on any weapon's card. Shooters get one bar per upgrade (Lazer, Damage, Fire Rate, Bullet Speed, Reload Time), melee just a Level bar (2 blocks: levels 2 and 3). Bars are under `Frame/Bars`: label, blocks that fill left to right, "now → next" value and a Buy button that opens `BuyPopup`. Sits right after `StoreUI` (over the shop, under `BuyPopup`). Opening it hides the shop, closing it brings the shop back on the same tab. Built by **Tools > Build Weapon Upgrades** (it replaced the old "Upgrade to level n" pop-up)
 - The shop window's title says "Shop"
@@ -290,6 +290,7 @@ All scripts are in `Assets/Scripts/`.
   - Hunger and thirst each drop by 1 every 5 seconds (`Hunger Drop Every`, `Thirst Drop Every`)
   - While hunger or thirst is at 25 or below (`Low Level`), health drops by 1 every 8 seconds (`Health Drop Every`)
   - Stamina drains while sprinting and refills otherwise
+  - Every time a level starts (any scene except the Hub and Main Menu) health, stamina, hunger and thirst go back to full (`refillOnLevelStart`, static, admin panel toggle)
   - While hunger is above 90 (`Well Fed Level`), health goes up by 1 every second (`Regen Every`)
   - At 0 health: stats refill, the profile saves (everything picked up is kept) and the `DeathScreen` opens (the scene just restarts if there isn't one)
   - Eating/drinking counts towards achievements (items consumed, food eaten, drinks consumed)
@@ -418,11 +419,14 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 
 Loot (each rolled separately when the mob dies):
 
-| Mob | Beans | Water Bottle | Soda |
-|---|---|---|---|
-| Mob Level 1 | 30% | 25% | - |
-| Mob Level 2 | 40% | 35% | 20% |
-| Mob Level 3 | 55% | 45% | 35% |
+| Mob | Beans | Water Bottle | Soda | Meat | Steak |
+|---|---|---|---|---|---|
+| Mob Level 1 | 30% | 25% | - | 25% | - |
+| Mob Level 2 | 40% | 35% | 20% | 35% | 12% |
+| Mob Level 3 | 55% | 45% | 35% | 35% | 30% |
+| Sand Wraith | - | - | - | 30% | 10% |
+
+Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
 
 ## Scripts/Loot/
 - `LootDropper.cs` - `LootDropper.Drop(mobData, position)` rolls the mob's `drops` and spawns a Pickup for each success. Called by `Mob` when it dies
@@ -430,6 +434,7 @@ Loot (each rolled separately when the mob dies):
   - `Pickup.Spawn(position, item)` makes one from the item's `model` (Models/Consumables, Models/Ores). Items with no model fall back to a small cube: blue for drinks, orange for food, the ore's colour for ores, white otherwise
   - Sits still on the ground, walk over it to pick it up. Food/drink that doesn't fit in the backpack goes into the profile's stored food (pick it in the Hub). Ores always go in the ore pouch
   - Disappears after `Lifetime` (30s)
+- `FoodSpawner.cs` - one `FoodSpawner` object in each level scene (Scene 1 Plains, Scene 2 Desert). Every `Interval` (20s) it drops one random food or drink near the player, up to `Max Alive` (5) at once, each lasting `Lifetime` (60s). Picks from the `ItemDatabase` food and drinks with `spawnsInLevels` on (Beans, Bread, Water Bottle, Soda, Milk, Juice). The spot is 6-14 m from the player, on flat ground, clear of objects and not behind a wall. `spawning` is static (admin panel toggle), `SpawnOne()` drops one straight away
   - Counts towards achievements and the level's `SessionTracker`. (Bag Full / Pack Mule can't unlock any more since food never stays on the ground)
 - `FloatingText.cs` - `FloatingText.Show(position, message)` shows a short message (e.g. "+ Beans") that floats up and fades
 
@@ -527,6 +532,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 - `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`). Every `SliderRow` has a field next to the slider: type an exact value and press Enter or click away (it can go above the slider's top end, never below its bottom end)
 - `AdminPanelSections.cs` - every control, one method per section, in this order:
   - **Info**: Reset all (every panel setting back to the scene's own values: cheats off, fly speed, time scale 1, boss lights, torch brightness, day length, mob pathfinding, sprint, jump, camera, survival rates. Doesn't touch the save: coins, items, stats and speed stay), Reload scene, then scene, profile, FPS, time scale
+  - World > **Food on the ground**: how many are out, food spawns by itself on/off, seconds between spawns, most at once, spawn one now. Stats: full health, stamina, food and thirst at the start of every level on/off
   - **Scenes and save** (second from the top, open by default): load any scene in Build Settings, reload, save profile now. Hub start screen: show it again (reloads the Hub), skip it, camera spin speed
   - **Level 1 (sky islands)** (Scene 1 only, open by default): teleport to Island 1, 2, 3, 4 or the boss room; portal shards: how many are collected, unlock each island portal on its own, go to its shard, unlock all, lock all again; give/take the Level 2 shard; the Plains boss's health (slider or typed) and Kill boss; catch falls on/off and fall damage; the invisible edge walls, the boss room's lava border and hiding the volcano cone on/off
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity
@@ -642,6 +648,13 @@ The armour bar sits above Health in the HUD (`ArmorBar`), hidden when no armour 
 | Beans | Hunger +40 | 10 |
 | Water Bottle | Thirst +50 | 10 |
 | Soda | Thirst +25, Stamina +30 | 15 |
+| Bread | Hunger +30 | 8 |
+| Milk | Thirst +30, Hunger +10, Health +5 | 12 |
+| Juice | Thirst +35, Stamina +20 | 12 |
+| Meat (mob drop) | Hunger +55, Health +25 | 30 |
+| Steak (mob drop) | Hunger +80, Health +45, Stamina +10 | 50 |
+
+`spawnsInLevels` on a consumable (on by default) lets the `FoodSpawner` drop it in levels.
 
 Every item has a `coinCost` and `levelRequired`. Weapons and lazers default to 100 coins and level 1. All lazers travel 50 units.
 

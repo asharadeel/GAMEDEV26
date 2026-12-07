@@ -1,12 +1,13 @@
 // ============================================================
 // Title:       PlayerStats
-// Version:     1.9
+// Version:     2.0
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: counts eating and drinking for achievements)
 //              Ashar (v1.5: armour takes damage before health, v1.6: +1 health a second while hunger is above 90,
 //              v1.7: dying shows the death screen and keeps what was picked up)
 //              Ashar (v1.8: invincible flag for the admin panel)
 //              cthullu96 (v1.9: can't be hurt while dodging, set by the dash in PlayerController)
+//              Ashar (v2.0: health, stamina, food and thirst are full again at the start of every level)
 // Description: Survival: hunger, thirst, stamina, health and death.
 // ============================================================
 
@@ -46,6 +47,9 @@ public class PlayerStats : MonoBehaviour
     [HideInInspector] public bool invincible;
     [HideInInspector] public float dodgeUntil;  //dashing: hits before this time miss
 
+    //every level starts with full health, stamina, food and thirst (not the Hub or Main Menu). admin panel can switch it off
+    public static bool refillOnLevelStart = true;
+
     //timers
     private float hungerTimer;
     private float thirstTimer;
@@ -58,6 +62,10 @@ public class PlayerStats : MonoBehaviour
     void Awake()
     {
         profile = ProfileManager.Profile;   //same object, shown for the Inspector
+
+        string scene = SceneManager.GetActiveScene().name;
+        if (refillOnLevelStart && profile != null && scene != "Hub" && scene != "Main Menu")
+            profile.RefillAll();
 
         armor = GetComponent<PlayerArmor>();
         if (armor == null)
