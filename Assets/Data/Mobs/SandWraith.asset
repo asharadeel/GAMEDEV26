@@ -17,6 +17,7 @@ MonoBehaviour:
   shortName: Boss
   model: {fileID: 0}
   type: 0
+  tier: 1
   health: 60
   attackDamage: 20
   moveSpeed: 2.5
@@ -28,4 +29,8 @@ MonoBehaviour:
   projectileModel: {fileID: 0}
   projectileSpeed: 15
   projectileSize: 1
-  drops: []
+  drops:
+  - item: {fileID: 11400000, guid: 2890f01a4c8ed6e4ba701f04dc948d65, type: 2}
+    chance: 0.3
+  - item: {fileID: 11400000, guid: 59f2ad036b3b91940b0dd8a3bbcccbfd, type: 2}
+    chance: 0.1

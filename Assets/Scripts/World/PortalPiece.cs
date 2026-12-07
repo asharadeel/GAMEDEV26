@@ -3,6 +3,8 @@ using UnityEngine;
 // the portal piece the boss drops, it just spins and floats
 // the show ui on approach prefab under it opens the pop up when you walk onto it
 // walking onto it also saves that the player has the piece, so portal 2 in the hub can be opened
+// updated by Ashar: the Plains boss's drop is the massive Level 2 shard now, picking it up also gives
+// that level's shard (Gives Level Shard: 2 or 3, 0 = none) for the pedestal by the hub portal
 public class PortalPiece : MonoBehaviour
 {
     public Transform model;
@@ -10,6 +12,7 @@ public class PortalPiece : MonoBehaviour
     public float bobHeight = 0.3f;
     public float bobSpeed = 2f;
     public float pickupRadius = 2.5f;
+    public int givesLevelShard = 0;      // 2 = Level 2 shard, 3 = Level 3 shard, 0 = just the piece
 
     private Vector3 start;
     private Transform player;
@@ -41,6 +44,12 @@ public class PortalPiece : MonoBehaviour
             collected = true;
             model.gameObject.SetActive(false);
             ProfileManager.Profile.HasPortalPiece = true;
+            if (givesLevelShard == 2 && !ProfileManager.Profile.Portal2Open)
+                ProfileManager.Profile.HasLevel2Shard = true;
+            else if (givesLevelShard == 3 && !ProfileManager.Profile.Portal3Open)
+                ProfileManager.Profile.HasLevel3Shard = true;
+            if (givesLevelShard > 0)
+                FloatingText.Show(transform.position + Vector3.up * 2f, "Level " + givesLevelShard + " shard!");
             ProfileManager.Save();
         }
     }

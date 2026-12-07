@@ -6,9 +6,6 @@
 - **Scale:** metres, real-world size (oak about 4 m tall, bench 1.6 m wide). The pivot is at the bottom centre. Exported Y-up for Unity, so no rotation fix is needed.
 - **Ground tiles:** `RockTile_*` are 2 x 2 m and tile seamlessly (snap to 2 m).
 - **Fences:** `Fence_Rail` and `Fence_Picket` are 2 m segments with a post at one end. Snap them every 2 m along X, and finish the run with a `Fence_Post`.
-- **Editing:** change the model function in `_Source/generate_models.py`, then run:
-  `blender -b --python Assets/Models/Nature/_Source/generate_models.py`
-  This rebuilds every FBX and the palette.
 
 | Group | Models |
 |---|---|

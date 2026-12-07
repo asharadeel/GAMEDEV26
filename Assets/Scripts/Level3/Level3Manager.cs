@@ -2,6 +2,7 @@
 // Title:       Level3Manager
 // Version:     1.0
 // Written by:  cthullu96
+// Updated by:  Ashar (the desert is Level 2 now: title and complete text)
 // Description: runs level 3 (the desert). the player starts in
 //              the desert, the SandTrap pulls them under the sand
 //              and EnterDungeon() moves them down to the dungeon.
@@ -48,7 +49,7 @@ public class Level3Manager : MonoBehaviour
     [Header("Text")]
     public string desertObjective = "Something glitters in the sand up ahead...";
     public string dungeonObjective = "Explore the Sunken Halls";
-    public string levelTitle = "Level 3\nThe Sunken Halls";
+    public string levelTitle = "Level 2\nThe Sunken Halls";
     public float titleTime = 3.5f;
 
     [Header("Dungeon")]
@@ -228,7 +229,7 @@ public class Level3Manager : MonoBehaviour
         if (bossCutscene != null && bossCutscene.Started)
         {
             if (bossCutscene.Finished)
-                return "Level 3 complete! Take the portal back to the Hub";
+                return "Level 2 complete! Take the portal back to the Hub";
             if (bossCutscene.FightActive && bossCutscene.boss != null)
                 return "Defeat " + bossCutscene.boss.bossName + ", " + bossCutscene.boss.bossTitle;
             return "";

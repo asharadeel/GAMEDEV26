@@ -1,11 +1,12 @@
 // ============================================================
 // Title:       Pickup
-// Version:     1.7
+// Version:     1.8
 // Written by:  Davud Jabiyev
 // Updated by:  Davud Jabiyev (v1.3: counts pickups for achievements)
 //              Ashar (v1.4: ores, they go in the ore pouch so are never left behind,
 //              v1.5: uses the item's model when it has one, v1.6: drops stay still,
-//              v1.7: food with a full backpack goes to stored food)
+//              v1.7: food with a full backpack goes to stored food,
+//              v1.8: Spawn gives back the pickup, for the FoodSpawner)
 // Description: A consumable lying in the world. The player picks it
 //              up by walking over it. If the inventory is full it
 //              stays on the ground. Uses the item's model (or a
@@ -21,7 +22,7 @@ public class Pickup : MonoBehaviour
     public float lifetime = 30f;         // seconds until it despawns
 
     // Small cube with a trigger collider
-    public static void Spawn(Vector3 position, ItemData item)
+    public static Pickup Spawn(Vector3 position, ItemData item)
     {
         // Use the item's model if it has one (Models/Consumables, Models/Ores)
         GameObject model = null;
@@ -35,8 +36,9 @@ public class Pickup : MonoBehaviour
             BoxCollider box = obj.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.size = new Vector3(0.8f, 0.8f, 0.8f);
-            obj.AddComponent<Pickup>().item = item;
-            return;
+            Pickup made = obj.AddComponent<Pickup>();
+            made.item = item;
+            return made;
         }
 
         // Create cube
@@ -64,6 +66,7 @@ public class Pickup : MonoBehaviour
         // Attach this script to cube and set item to give
         Pickup pickup = cube.AddComponent<Pickup>();
         pickup.item = item;
+        return pickup;
     }
 
     void Start()

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2234bb3b31a9474a9e1634094a9dc2b9, type: 3}
+  m_Name: Milk
+  m_EditorClassIdentifier: 
+  id: milk
+  displayName: Milk
+  coinCost: 12
+  levelRequired: 1
+  model: {fileID: 919132149155446097, guid: e648477d70d04c54281cc311d32f9185, type: 3}
+  spawnsInLevels: 1
+  hunger: 10
+  thirst: 30
+  stamina: 0
+  health: 5

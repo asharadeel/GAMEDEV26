@@ -476,7 +476,8 @@ public partial class AdminPanel : MonoBehaviour
             Btn(row, b.label, b.onClick, 1f);
     }
 
-    // label | slider | value
+    // label | slider | field (drag the slider, or type an exact value and press Enter / click away.
+    // a typed value can go above the slider's top end, never below its bottom end)
     void SliderRow(string label, float min, float max, Func<float> get, Action<float> set, string format = "0.0", bool whole = false)
     {
         Transform row = Row();
@@ -494,20 +495,29 @@ public partial class AdminPanel : MonoBehaviour
         go.transform.Find("Background").GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.15f);
         go.transform.Find("Fill Area/Fill").GetComponent<Image>().color = AccentColour;
 
-        Text value = Label(row, "", 0.5f);
-        value.alignment = TextAnchor.MiddleRight;
+        InputField value = Field(row, "", whole ? InputField.ContentType.IntegerNumber : InputField.ContentType.DecimalNumber, 0.6f);
+        value.textComponent.alignment = TextAnchor.MiddleRight;
 
         s.onValueChanged.AddListener(v =>
         {
             set(v);
             value.text = Num(v, format);
         });
+        value.onEndEdit.AddListener(text =>
+        {
+            if (TryNumber(text, out float typed))
+                set(Mathf.Max(min, whole ? Mathf.Round(typed) : typed));
+            float now = get();
+            s.SetValueWithoutNotify(now);
+            value.text = Num(now, format);
+        });
         Live(() =>
         {
             float current = get();
             if (!Dragging(go))
                 s.SetValueWithoutNotify(current);
-            value.text = Num(current, format);
+            if (!value.isFocused)
+                value.text = Num(current, format);
         });
     }
 

@@ -6,13 +6,13 @@ Instructions for Claude Code (and other AI assistants) working in this Unity pro
 - `PROJECT_NOTES.md`: how everything works (folders, scenes, every script). Keep it up to date when you change something.
 - `AUTOMATIONS.md`: team rules (UI POLICY etc.) and step-by-step guides for adding items, mobs, menus and admin panel controls. Its rules apply to every change.
 - `MODELS.md`: the style every 3D model follows (chunky low-poly, flat-shaded, one palette texture, metres, pivot at the bottom centre, front = +Z in Unity). Follow it for any model you make or change.
-- `README.md` > AI Declaration: when you write or substantially change a feature, add or update its row there (files, how AI was used, owner). That table is where AI use is declared.
+- `ignore/ai-declarations/ai-log.md`: Ashar's AI log. Every time you help, add a dated entry at the top (date, scene(s), files, what AI did, what Ashar did). **Don't add any more rows to the AI Declaration table in `README.md`**; the rows already there stay. The `ignore/` folder is git-ignored, so it stays local.
 
 ## Attribution in code and commits
 - Script headers say `Written by:` / `Updated by:` the **group member** you're working with (e.g. `Written by:  Ashar`), never Claude. Don't add `ai use: ... claude` lines or "added by Claude" comments to new code
 - Commit messages: no "Written by Claude" and no `Co-Authored-By: Claude` lines
 - Leave existing headers written by other members as they are
-- AI use is still declared, in the README's AI Declaration table (see above), so always keep that up to date
+- AI use is still declared, in `ignore/ai-declarations/ai-log.md` (see above), so always add an entry there
 
 ## Version tracking (do this on every commit)
 The version is in `Assets/Resources/Version.txt` and shows in the bottom left corner of every scene (`v1.0.1 | P for admin panel`), so testers can say which build they were on. Each commit adds 1 to the last number.

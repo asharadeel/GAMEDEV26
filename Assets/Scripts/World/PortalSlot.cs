@@ -1,32 +1,35 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// goes on the key pedestal of a locked level portal in the hub (part of the Models/LevelPortal prefab)
-// level 2 takes the gold key, level 3 the purple key (own profile flags, separate from the boss's portal piece/shard)
-// once the player has the key, walking up (or clicking the portal) asks them to place it
-// placing it puts the key in the pedestal and opens the portal
+// goes on the shard pedestal of a locked level portal in the hub (part of the Models/LevelPortal prefab)
+// each locked level has its own massive shard: level 2 the gold one, level 3 the purple one
+// (own profile flags, separate from the boss's portal piece)
+// once the player has the shard, walking up (or clicking the portal) asks them to place it
+// placing it stands the shard on the pedestal and opens the portal
 // theres no level 2 or 3 yet so the open portal doesnt take you anywhere
-// updated by Ashar: works for level 2 and 3, shows the placed key, wires its own place button,
-// plays the portal's Locked/Open animation and the key's Insert animation (Assets/Animations)
+// updated by Ashar: works for level 2 and 3, shows the placed shard, wires its own place button,
+// plays the portal's Locked/Open animation and the shard's Insert animation (Assets/Animations/Shards),
+// level shards instead of keys, Opens Scene: the level an opened portal loads (Level 2 = Scene 2 Desert)
 public class PortalSlot : MonoBehaviour
 {
-    public int level = 2;                // 2 = gold key, 3 = purple key
-    public GameObject placedKey;         // the key model in the pedestal, shown once placed
+    public int level = 2;                // 2 = gold shard, 3 = purple shard
+    public GameObject placedShard;       // the level shard on the pedestal, shown once placed
     public Renderer slot;                // optional: changes to openMaterial once placed
     public Renderer circle;              // optional: the portal itself
     public Material openMaterial;
     public RadiusUI approach;            // the circle in front of the portal
-    public GameObject placePrompt;       // frame of the "place the key?" pop up
+    public GameObject placePrompt;       // frame of the "place the shard?" pop up
     public Button placeButton;           // its place button (wired up here, no need to set it in the inspector)
     public HubPortal hubPortal;
+    public string opensScene = "";       // scene the open portal loads (must be in build settings), empty = nothing behind it yet
     public Animator portalAnimator;      // the LevelPortal's animator (Locked bool: dim slow spiral)
 
     static readonly int LockedParam = Animator.StringToHash("Locked");
     static readonly int InsertParam = Animator.StringToHash("Insert");
 
-    bool HasKey
+    bool HasShard
     {
-        get { return level == 3 ? ProfileManager.Profile.HasPurpleKey : ProfileManager.Profile.HasGoldKey; }
+        get { return level == 3 ? ProfileManager.Profile.HasLevel3Shard : ProfileManager.Profile.HasLevel2Shard; }
     }
 
     bool IsOpen
@@ -38,8 +41,8 @@ public class PortalSlot : MonoBehaviour
     {
         if (placeButton != null)
             placeButton.onClick.AddListener(Place);
-        if (placedKey != null)
-            placedKey.SetActive(false);
+        if (placedShard != null)
+            placedShard.SetActive(false);
         if (portalAnimator == null)
             portalAnimator = GetComponentInParent<Animator>();
 
@@ -48,8 +51,8 @@ public class PortalSlot : MonoBehaviour
         else
         {
             SetLocked(true);
-            if (HasKey && approach != null && placePrompt != null)
-                approach.ui = placePrompt;   // ask to place the key instead of the normal locked pop up
+            if (HasShard && approach != null && placePrompt != null)
+                approach.ui = placePrompt;   // ask to place the shard instead of the normal locked pop up
         }
     }
 
@@ -59,12 +62,12 @@ public class PortalSlot : MonoBehaviour
         PlayerProfile p = ProfileManager.Profile;
         if (level == 3)
         {
-            p.HasPurpleKey = false;
+            p.HasLevel3Shard = false;
             p.Portal3Open = true;
         }
         else
         {
-            p.HasGoldKey = false;
+            p.HasLevel2Shard = false;
             p.Portal2Open = true;
         }
         ProfileManager.Save();
@@ -73,9 +76,9 @@ public class PortalSlot : MonoBehaviour
             placePrompt.SetActive(false);
 
         Open();
-        Animator keyAnimator = placedKey != null ? placedKey.GetComponent<Animator>() : null;
-        if (keyAnimator != null)
-            keyAnimator.SetTrigger(InsertParam);   // the key drops into the pedestal
+        Animator shardAnimator = placedShard != null ? placedShard.GetComponent<Animator>() : null;
+        if (shardAnimator != null)
+            shardAnimator.SetTrigger(InsertParam);   // the shard drops onto the pedestal
         FloatingText.Show(transform.position + Vector3.up * 6f, "Portal " + level + " opened!");
     }
 
@@ -88,35 +91,43 @@ public class PortalSlot : MonoBehaviour
     void Open()
     {
         SetLocked(false);
-        if (placedKey != null)
-            placedKey.SetActive(true);
+        if (placedShard != null)
+            placedShard.SetActive(true);
         if (slot != null && openMaterial != null)
             slot.sharedMaterial = openMaterial;
         if (circle != null && openMaterial != null)
             circle.sharedMaterial = openMaterial;
 
-        // open but nothing to go to yet, so no pop ups and no locked message
+        bool leadsSomewhere = !string.IsNullOrEmpty(opensScene) && hubPortal != null;
+        if (leadsSomewhere)
+        {
+            // walking in loads the level
+            hubPortal.sceneName = opensScene;
+            hubPortal.locked = false;
+        }
+
+        // no pop ups and no locked message on an open portal
         if (approach != null)
         {
             approach.ui = null;
-            approach.description = "Open. Nothing through here yet";
+            approach.description = leadsSomewhere ? "Open. Walk in to start Level " + level : "Open. Nothing through here yet";
         }
         if (hubPortal != null)
             hubPortal.lockedMessage = null;
     }
 
     // right click the component for these while testing (the admin panel has them too)
-    [ContextMenu("Give Key (testing)")]
-    void GiveKey()
+    [ContextMenu("Give Shard (testing)")]
+    void GiveShard()
     {
         if (level == 3)
         {
-            ProfileManager.Profile.HasPurpleKey = true;
+            ProfileManager.Profile.HasLevel3Shard = true;
             ProfileManager.Profile.Portal3Open = false;
         }
         else
         {
-            ProfileManager.Profile.HasGoldKey = true;
+            ProfileManager.Profile.HasLevel2Shard = true;
             ProfileManager.Profile.Portal2Open = false;
         }
         ProfileManager.Save();

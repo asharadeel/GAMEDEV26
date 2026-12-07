@@ -220,7 +220,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Level 3 - Locked (purple key)
+  m_Text: Level 3 - Locked (purple shard)
 --- !u!1 &4294188931652873498
 GameObject:
   m_ObjectHideFlags: 0
@@ -378,7 +378,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Level 2 - Locked (gold key)
+  m_Text: Level 2 - Locked (gold shard)
 --- !u!1 &4901103670340786765
 GameObject:
   m_ObjectHideFlags: 0
@@ -775,8 +775,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6960573767550946787, guid: 6c0644b20a64a094f94fb2457c874c8c, type: 3}
       propertyPath: m_Text
-      value: Level 1 is open. Find the gold key to open Level 2 and the purple key
-        for Level 3, then place them in the stone pedestals by the portals.
+      value: Level 1 is open. Find the gold shard to open Level 2 and the purple shard
+        for Level 3, then place them on the stone pedestals by the portals.
       objectReference: {fileID: 0}
     - target: {fileID: 8522705588090194709, guid: 6c0644b20a64a094f94fb2457c874c8c, type: 3}
       propertyPath: m_Name

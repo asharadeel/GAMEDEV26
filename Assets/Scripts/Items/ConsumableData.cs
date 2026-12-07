@@ -1,10 +1,12 @@
 // ============================================================
 // Title:       ConsumableData
-// Version:     1.2
+// Version:     1.3
 // Written by:  Ashar
 // Description: Food or drink that restores stats when used.
 //              Refunds for half its price. Model = what it looks like
-//              when a mob drops it.
+//              when a mob drops it. Spawns In Levels = the FoodSpawner
+//              can put it on the ground in a level (off for meat
+//              and steak, which only drop from mobs).
 // ============================================================
 
 using System.Collections;
@@ -16,6 +18,7 @@ public class ConsumableData : ItemData
 {
     [Header("Dropped")]
     public GameObject model;   //Models/Consumables, empty = plain cube
+    public bool spawnsInLevels = true;   //FoodSpawner can spawn it. off = only from mob drops / the shop
 
     [Header("Restores")]
     public float hunger = 0f;

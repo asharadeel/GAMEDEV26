@@ -6,9 +6,9 @@ This is an AI-written document, kept up to date as the project changes so we can
 All project content lives in `Assets/`:
 
 - `Data/` - game data assets (ScriptableObjects)
-  - `Consumables/Food/` - `Beans`
+  - `Consumables/Food/` - `Beans`, `Bread`, `Meat`, `Steak`
   - `Mobs/` - mob profiles (`MobLevel1`, `MobLevel2`, `MobLevel3`)
-  - `Consumables/Drinks/` - `WaterBottle`, `Soda`
+  - `Consumables/Drinks/` - `WaterBottle`, `Soda`, `Milk`, `Juice`
   - `Weapons/Shooters/` - `EM Raygun`
     - `Lazers/` - `Lazer`, `UV Lazer`, `Gamme Lazer` (the EM Raygun's lazer bar: starting lazer, then 2 upgrades)
   - `Weapons/Melee/` - `Punch`, `Kick`, `Bat`
@@ -19,25 +19,28 @@ All project content lives in `Assets/`:
 - `Animations/` - Animation clips and Animator Controllers (anything that moves on its own uses these, not a script):
   - `Selector/` - `Selector.controller` on the `ShowUIonApproach` root: `Idle` (slow spin, dim glow) and `Active` (faster spin, pulse, bright glow), switched by the `Active` bool that `RadiusUI` sets. A second layer, `Name`, makes the floating name glow gold and grow a little (`Name_Normal` / `Name_Hover`) while the `Hovered` bool is on
   - `UI/` - `HoverInfo.controller` on `UI/HoverInfoPanel`: `Show` slides and fades the panel in each time it's shown
-  - `Portal/` - `LevelPortal.controller` on the `LevelPortal` root: `Open` (spiral spins 70 deg/s and pulses, bright glow) and `Locked` (slow, smaller, dim), switched by the `Locked` bool that `PortalSlot` sets. Level 1 has no slot, so it stays `Open`
-  - `Keys/` - `KeyInsert.controller` on `PlacedKey_Gold` / `PlacedKey_Purple`: `Placed` (still) and `Insert` (drops and turns into the pedestal), played by the `Insert` trigger when the key is placed
+  - `Portal/` - `LevelPortal.controller` on the `LevelPortal` root: `Open` (spiral spins 70 deg/s and pulses, bright glow) and `Locked` (dead: the spiral is black and doesn't turn, no glow), switched by the `Locked` bool that `PortalSlot` sets. Level 1 has no slot, so it stays `Open`
+  - `Shards/` - `ShardInsert.controller` on `PlacedShard_2` / `PlacedShard_3` (it moves their `Model` child): `Placed` (turns slowly) and `Insert` (drops onto the pedestal spinning), played by the `Insert` trigger when the level shard is placed
 - `Models/` - 3D models and prefabs
   - `ShowUIonApproach` - drop next to anything (e.g. a sign) and set its `UI`: opens that UI when the player walks close or clicks it. A glowing gold rune circle on the floor (`General/Rune_Circle` with `SelectorGlow.mat`, plus a `Glow` light) brightens when the player is near or the mouse is over it (`Animations/Selector`; the mesh is the `RuneCircle/Runes` child so the animator can spin it while `RadiusUI` sizes `RuneCircle`), and `NameLabel` (world canvas, `FaceCamera`, no border) shows its `Hover Text` in capitals, glowing while hovered. Move `NameLabel` on a copy to put the name above the stall. Every stall and portal uses it, so change the prefab to change them all
-  - `LevelPortal` - a Hub level portal: stone arch (`General/Portal`), spinning purple spiral (`General/Portal_Spiral`), purple `Glow` light (both animated by `Animations/Portal/LevelPortal.controller` on the root), `Label`, a `ShowUIonApproach` 3.5 in front, `HubPortal` + trigger collider on the root. Locked portals turn on `KeyPedestal` (`General/Key_Pedestal` + `PortalSlot`, with `PlacedKey_Gold` / `PlacedKey_Purple` shown once the key is placed, each with `KeyInsert.controller`). Level1/2/3Portal in the Hub are copies of it
-  - `Nature/` - 26 low-poly props as FBX, one folder each: trees (Oak, Pine, Birch, Dead, Stump, Log), bushes (Round, Berry, Flowering), Bench_Wood, fences (Rail, Picket, Post), rocks (Boulder, Small, Mossy, Pebbles, Stepping_Stone), 2x2 ground tiles (`RockTile_Cobble`, `_Flagstone`, `_Path`, tile seamlessly every 2), mushrooms, Grass_Tuft, Flower_Patch, Campfire. Real size in metres, pivot at the bottom centre. All share one palette texture, `Nature/Textures/NaturePalette.png` (set Filter Mode to Point). Fence segments are 2 long with a post at one end, finish a run with `Fence_Post`. Made by `Nature/_Source/generate_models.py` (Blender, run `blender -b --python generate_models.py` to rebuild), preview of all of them in `Nature/_Source/preview.png`, details in `Nature/README.md`
-  - `Cave/` - only what the Hub cave needs, shared `Textures/CavePalette.png`: `Cave_Shell` (floor + `Walls/Wall_00...` pieces) and cave decor (`Stalagmites`, `Crystals`, `Cave_Rocks`). Made by `Cave/_Source/build_cave.py` (Blender), which also builds the `General/` models. Details in `Cave/README.md`
-  - `General/` - reusable models, one folder each, shared `Textures/GeneralPalette.png`: stalls (`Stall_Market`, `Stall_Backpack`, `Stall_Blacksmith`, `Stall_Wizard`, `Notice_Board`), furniture (`Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates`), `Wall_Torch`, the level portal parts (`Portal`, `Portal_Spiral`, `Key_Pedestal`), `Map_Table` (the Levels entry), `Rune_Circle` (the selector circle, with `SelectorGlow.mat`) and `Door_Exit`. Details in `General/README.md`
-  - `Keys/` - the level keys, shared `Textures/KeysPalette.png`: `Key_Gold` (Level 2), `Key_Purple` (Level 3). Made by `Cave/_Source/build_cave.py`
+  - `LevelPortal` - a Hub level portal: stone arch (`General/Portal`), spinning purple spiral (`General/Portal_Spiral`), purple `Glow` light (both animated by `Animations/Portal/LevelPortal.controller` on the root), `Label`, a `ShowUIonApproach` 3.5 in front, `HubPortal` + trigger collider on the root. Locked portals turn on `ShardPedestal` (`General/Shard_Pedestal` + `PortalSlot`, with `PlacedShard_2` / `PlacedShard_3`, the massive level shards, shown once the shard is placed, each with `ShardInsert.controller`).
+  - `PortalShard` - the small yellow Portal Shard pickup (`PortalShard.cs`, `Animator`, `Model`, `Glow` light). Drop one in, set its `Portal Animator`, `Approach` and `Portal Name`. Scene 1's four shards are copies of it Level1/2/3Portal in the Hub are copies of it
+  - `Nature/` - 26 low-poly props as FBX, one folder each: trees (Oak, Pine, Birch, Dead, Stump, Log), bushes (Round, Berry, Flowering), Bench_Wood, fences (Rail, Picket, Post), rocks (Boulder, Small, Mossy, Pebbles, Stepping_Stone), 2x2 ground tiles (`RockTile_Cobble`, `_Flagstone`, `_Path`, tile seamlessly every 2), mushrooms, Grass_Tuft, Flower_Patch, Campfire. Real size in metres, pivot at the bottom centre. All share one palette texture, `Nature/Textures/NaturePalette.png` (set Filter Mode to Point). Fence segments are 2 long with a post at one end, finish a run with `Fence_Post`. Preview of all of them in `Nature/_Source/preview.png`, details in `Nature/README.md`
+  - `Cave/` - only what the Hub cave needs, shared `Textures/CavePalette.png`: `Cave_Shell` (floor + `Walls/Wall_00...` pieces) and cave decor (`Stalagmites`, `Crystals`, `Cave_Rocks`). Details in `Cave/README.md`
+  - `General/` - reusable models, one folder each, shared `Textures/GeneralPalette.png`: stalls (`Stall_Market`, `Stall_Backpack`, `Stall_Blacksmith`, `Stall_Wizard`, `Notice_Board`), furniture (`Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates`), `Wall_Torch`, the level portal parts (`Portal`, `Portal_Spiral`, `Shard_Pedestal`), `Map_Table` (the Levels entry), `Portal_Small` (half-size arch for island-to-island portals, use `Portal_Spiral` at scale 0.5 centred 1.45 m up), `Signpost` (blank wooden name sign, e.g. "Island 2"), `Rune_Circle` (the selector circle, with `SelectorGlow.mat`) and `Door_Exit`. Details in `General/README.md`
+  - `Islands/` - floating sky islands and their props, shared `Textures/IslandsPalette.png` (plus `Water.mat` and the glowing `Lava.mat`): `Island_1`...`Island_4`, `Island_Volcano`, `Islet_1`...`Islet_8`, clouds, tightrope, trees, bushes, flowers, grass, rocks, `Pond`, `Lake`, fences, 3 houses, `Treasure_Chest`. Made on the Mac and brought in as FBX. Details in `Islands/README.md`
+  - `Shards/` - the massive level shards (1.6 m crystal clusters), shared `Textures/ShardsPalette.png` and a glowing `Materials/ShardsPalette.mat`: `Level_Shard_1` (green), `Level_Shard_2` (gold, opens Level 2), `Level_Shard_3` (purple, opens Level 3). They replaced the keys. Level 1's isn't placed anywhere yet (its portal is always open)
   - `RayGun/` - `Lazer`, `UV Lazer`, `Gamme Lazer`
   - `Mobs/` - mob models (`MobLvl1`, `MovLvl2`, `MobLvl3`)
-  - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder). Set as `model` on each consumable asset
+  - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder), and low-poly `.fbx` models in their own folders: `Bread`, `Milk`, `Juice`, `Meat`, `Steak` (one `ConsumablesPalette` material, see `MODELS.md`). Set as `model` on each consumable asset
   - `Ores/` - dropped ores as spheres: `StoneOre` (stone), `IronOre` (rusty metal), `SteelOre` (steel). Set as `model` on each ore asset
     - `Spawners/` - `MobSpawner` prefab
   - `Abilities/` - `Fireball`, `FrostNova`, `LightningBolt` (what the abilities look like)
+  - `Tutorial/` - copies of the `Scene1/` prefabs used by the `Tutorial` scene, so the two scenes can change separately
   - `Scene1/` - Scene 1 scenery: `Tree`, `Bush`, `StreetLight` (iron base 1.4 high, pole, glowing sphere bulb with a point light, always on, light set to Important so it's always drawn), `Lamp` (small glowing yellow cube with a yellow point light, intensity 2.5, range 20, always on), `WallBlocks` (a pair of 25x25 wall blocks side by side: `TallBlock` 50 high in `MapWalls` brown, `ShortBlock` 37.5 high in the darker `MapWallsDark`)
 - `Resources/` - `ItemDatabase.asset`, the list of every item in the game
 - `Textures/Level3/` - Level 3's tiling textures (sand, sandstone bricks, flagstones, wood planks, rug, sand swirl), `Materials/Level3/` - the materials using them (all `L3_...`)
-- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 3 Desert`)
+- `Scenes/` - all game scenes (`Hub`, `Main Menu`, `Scene 1 Plains`, `Scene 2 Desert`, `Tutorial`)
 - `Scripts/` - all C# code
   - `Achievements/` - achievement list, progress tracking, panel and popup
   - `Editor/` - editor-only tools (not part of the game)
@@ -83,17 +86,24 @@ All project content lives in `Assets/`:
   - 0: `Main Menu` game starts here: title screen, profile select and tutorial
   - 1: `Hub` (Main Menu's Play loads it after a profile is picked)
   - 2: `Scene 1 Plains`
-  - 3: `Scene 3 Desert` (Level 3. Level 2 is being made separately, it can go in as index 3 and push this one down, everything loads scenes by name)
+  - 3: `Scene 2 Desert` (Level 2, it was `Scene 3 Desert` / Level 3 before. Everything loads scenes by name)
+  - 4: `Tutorial` (a copy of Scene 1 Plains as it was before the islands, using the `Models/Tutorial/` prefabs)
 - Any new scene must be added here or it can't be loaded by name
 - Pick the platform (Windows), click **Build** choose an output folder
 - Run the `.exe` from that folder
 - Note: the Exit button only closes the app in a build, in the editor it just stops Play mode
 
+## Web build (WebGL)
+- The web build lives in `docs/` and is published from `main` by GitHub Pages at https://ashars.co.uk/GAMEDEV26/. Build with File > Build Settings > WebGL into a folder called `WebGL Build`, then copy its contents into `docs/`
+- The page comes from the template `Assets/WebGLTemplates/Trayaurus/` (Player Settings > WebGL > Resolution and Presentation > **Trayaurus**): dark page, game icon and title on top, the game centred and scaled to fit the window (16:10), a loading screen with a progress bar, and a `Full screen` toggle button (it moves to the top right corner of the game while full screen). `TemplateData/icon.png` is a copy of `Images/professorTRAYAURUS.png`
+- To look at it locally: `python -m http.server 8000 --directory docs`, then open `http://localhost:8000` (opening `index.html` straight from disk doesn't work)
+
 # Scenes 
 - Hub (home base)
 - Main Menu (title screen, profiles, tutorial)
-- Scene 1: Plains
-- Scene 3: Desert (Level 3)
+- Scene 1: Sky islands (Level 1)
+- Scene 2: Desert (Level 2)
+- Tutorial (copy of Scene 1 Plains before the islands)
 
 Scene Descriptions:
 
@@ -104,11 +114,12 @@ Hub:
 - Before that tool is run: a round cave (wall radius about 25, floor 53 across)
 - Player starts in the middle
 - Back wall: intro text written on the wall
-- Level portals (`LevelPortal` prefab copies): Level 1 open, Level 2 locked (gold key pedestal), Level 3 locked (purple key pedestal). Walk into an open one to load its level
+- `StartMenu` (last in the Canvas, `HubStartMenu.cs`): the start screen over the Hub, shown once per run of the game. Its `Frame` has a `RawImage` with `BlurBackground` (the Hub blurred and tinted behind the menu) and `OverlayUI`. `Panel` holds `Title` (the game icon `Images/professorTRAYAURUS.png` on its `Icon` child, it doesn't move) and copies of the Main Menu's `PlayButton` and `ExitButton`. While it shows the player hangs `Drop Height` (6) above the spawn and the camera circles them (`Spin Speed`, 12 degrees a second, by turning `PlayerController`'s camera yaw); Play lets go so they drop in, hides the menu and swings the camera back to its starting angle. The Main Menu scene is untouched
+- Level portals (`LevelPortal` prefab copies): Level 1 open, Level 2 locked (pedestal for the gold Level 2 shard), Level 3 locked (pedestal for the purple Level 3 shard). Walk into an open one to load its level
 - The 8 Hub lights are set to **Important** so they always render (the quality setting only draws 4 point lights at full quality, which made far ones switch off as you walked)
 - `HubSun`: a soft directional light (0.5, soft shadows, from the north west) so everything in the cave casts a shadow and has depth. Ambient is darker than before (0.3) so the stall lights and shadows stand out
 - Shadows: the camera sits 50 away, so the Quality levels' shadow distance has to be more than that or nothing gets a shadow. Medium 80, High 100 (the WebGL default), Very High 120, Ultra 150
-- Level 2 and 3 stay locked: their `PortalSlot`s use their own keys (`HasGoldKey`, `HasPurpleKey`), which nothing gives out yet (the admin panel can), so the boss's portal piece still goes to the shard portal. With a key, walking up or clicking the portal asks to place it (`PlacePiecePrompt` for gold, `PlacePurpleKeyPrompt` for purple); placing shows the key in the pedestal and saves `Portal2Open` / `Portal3Open`
+- Level 2 and 3 start locked (black, dead portal). Their `PortalSlot`s use their own level shards (`HasLevel2Shard`, `HasLevel3Shard`). The Level 1 boss drops the Level 2 shard; nothing gives the Level 3 one yet (the admin panel can). Once its shard is placed the Level 2 portal comes alive and walking in loads `Scene 2 Desert` (`Opens Scene` on its `PortalSlot`); Level 3 has nothing behind it. With a shard, walking up or clicking the portal asks to place it (`PlacePiecePrompt` for Level 2, `PlaceLevel3ShardPrompt` for Level 3); placing stands the shard on the pedestal and saves `Portal2Open` / `Portal3Open`
 - Hover and click: hovering a stall, portal or entry makes its floating name glow and shows `HoverInfo` in the top right (name + short description, under the coins). It stays a moment after the mouse leaves and goes when the player walks up. Clicking opens it from anywhere on screen (`RadiusUI`)
 - `LevelsMenu` (`LevelSelectWindow`) and `ExitGamePrompt` (`GeneralPopUpWindow`, "Leave the Hub?": `Button` = Exit Game with `ExitGame`, `MainMenuButton` = Main Menu with `OpenScene`) are under `Canvas`
 - Welcome stall (`IntroWall`): closing its window removes the stall for good (saved per profile, `WelcomeSeen`). Done by `HubProgress` on the `IntroMenu` container
@@ -121,9 +132,9 @@ Hub:
 - `ControlsUI`: the same Controls button as Scene 1 (top right). It opens `ControlsPanel` with the Hub's controls (move, sprint, jump, camera, zoom, flashlight, walk up to signs)
 - `Blacksmith` stall (west side, opposite Skill Tree) with `BlacksmithLight`: walk up to open `BlacksmithMenu` (a `GeneralSelectorUI` copy, one Armor tab) with an `ArmorCard` (Craft) for Stone, Iron and Steel Armor
 - `InventoryMenu` has an Armor tab (tab 4) with `ArmorCard`s (Equip): wear one armour at a time
-- `InventoryMenu` Backpack tab (tab 5): picks the food/drink you take into a level. `Backpack` row: 6 slot buttons (keys 4-9, `BackpackBox`), pressing a filled slot puts it back into stored food. `Items` grid: a `FoodCard` for Beans, Water Bottle and Soda showing how many are stored and what each restores (hunger, thirst...), pressing one packs it into the first free slot
+- `InventoryMenu` Backpack tab (tab 5): picks the food/drink you take into a level. `Backpack` row: 6 slot buttons (keys 4-9, `BackpackBox`), pressing a filled slot puts it back into stored food. `Items` grid: a `FoodCard` for every food and drink (Beans, Water Bottle, Soda, Bread, Milk, Juice, Meat, Steak) showing how many are stored and what each restores (hunger, thirst...), pressing one packs it into the first free slot
 - Esc menu: an `EscMenu` prefab copy under `Canvas` (same as Scene 1)
-- `StoreUI > GeneralSelectorUI`: the shop window, 5 section buttons that each show their own frame (`TabSelector`). Tabs in order: Shooters (EM Raygun), Melee (Punch, Kick, Bat) as `ShopItemCard`s, an empty third tab (button switched off), Food (Beans), Drinks (Water Bottle, Soda) as `ConsumableCard`s, each in the section's `Items` grid. The Shooters tab's frame is still called `Weapons`
+- `StoreUI > GeneralSelectorUI`: the shop window, 5 section buttons that each show their own frame (`TabSelector`). Tabs in order: Shooters (EM Raygun), Melee (Punch, Kick, Bat) as `ShopItemCard`s, an empty third tab (button switched off), Food (Beans, Bread), Drinks (Water Bottle, Soda, Milk, Juice) as `ConsumableCard`s (Meat and Steak aren't sold, mobs drop them), each in the section's `Items` grid. The Shooters tab's frame is still called `Weapons`
 - `BuyPopup`, `RefundPopup`: the shop's pop-ups (GeneralPopUpWindow), run by `ShopPopups` on `StoreUI`
 - `UpgradePopup`: the weapon upgrade window (a GeneralPopUpWindow stretched full screen, same size as the shop window), run by `WeaponUpgradeUI` on the container. Opened by Upgrade on any weapon's card. Shooters get one bar per upgrade (Lazer, Damage, Fire Rate, Bullet Speed, Reload Time), melee just a Level bar (2 blocks: levels 2 and 3). Bars are under `Frame/Bars`: label, blocks that fill left to right, "now → next" value and a Buy button that opens `BuyPopup`. Sits right after `StoreUI` (over the shop, under `BuyPopup`). Opening it hides the shop, closing it brings the shop back on the same tab. Built by **Tools > Build Weapon Upgrades** (it replaced the old "Upgrade to level n" pop-up)
 - The shop window's title says "Shop"
@@ -141,31 +152,31 @@ Main Menu:
   - All run by `ProfileSelectUI` on the `ProfileSelect` container
 
 Scene 1 Plains
-- A basic plains scene has been made with a player (sphere object), a basic structure of walls to give it a building look, and walls around the map. Baseplate is 200x200. super basic map with colliders and movment script
+- Level 1, a world of floating sky islands (from the Mac Model folder, `world/all-islands`). The old plains, building and maze were removed (they're still in the `Tutorial` scene)
 
-Scene 1 Plains layout (200x200 grey floor):
-- `Map-Walls`: 18 `WallBlocks` pairs around the edge (tall/short alternating, inner face on the map edge, 25 deep). `WallHider` hides the ones on the camera's side so they don't block the view (they still collide and cast shadows)
-- `Garden` (front/south): grass, `SpawnPad` with `PlayerSpawn`, path to the building with 4 `StreetLights` along it. `Trees` and `Bushes` are all copies of the `Models/Scene1` prefabs, in the garden and scattered all around the building
-- `HelperArea` (west of the spawn pad): 16x16 square with 4 low wooden walls and a doorway facing the spawn, `HelperSpot` in the middle. Empty for now, for helper stuff later
-- `Building`: 75x75 maze entered from the front, `EndRoom` at the back with the next-floor door. Walk up to it (`BossDoorApproach`, a `ShowUIonApproach` on `NextFloorDoorSpot`) to get the `BossDoorPopUp` pop-up "Enter Boss Room?", **Enter** moves you to `HexRoom/DoorSpawn` (`OnClickMoveToPos`), same as entering the building. The old `DoorInteract` on `DoorPlaceholder` is switched off (its prompt and ring too)
-- Entering: walk up to the building's `Door` (approach ring) and press **Enter** on the pop-up, which moves the player to `BuildingInterior/Building/LandingSpot` (`OnClickMoveToPos`)
-  - Inside, the first 20x10 in front of the entrance is a wall-free landing (`LandingPad`), the maze starts behind it
-  - The maze has extra openings (gaps in the long walls, fewer dead-end walls) so there are several routes, including a second way into the end room
-  - The entrance is closed by a red `LockedDoor`: red doors are doors you can't go out of
-  - `InteriorRoof` covers the whole interior. Its renderer is set to **Shadows Only**, so the camera can't see it but it blocks the sun: day and night don't change the inside. Needs shadows on in the Quality level (Ultra is the default, shadow distance 150, WebGL uses High, 100)
-  - `Lamps`: 8 copies of the `Models/Scene1/Lamp` prefab, glowing yellow cubes (`GlowYellow`) just under the roof, each with a yellow point light (intensity 2.5, range 20, no shadows)
-- `ReturnToCavePrompt`: walk up to the cave by the spawn (`CaveDoor`, approach ring) to get "Return to Cave?", **Return** loads the Hub
-- `MobSpawners`: 3 across the middle of the maze, 3 in the end room
-- `HexRoom` (`BossArea`, east of the map past the walls, not walkable to): dark hexagonal room 75 across, `DoorSpawn` just inside its door, where the next-floor door will send the player
+Scene 1 layout (`SkyIslands`):
+- `Islands`: the `Volcano` in the middle (scaled up 2.5x so the lava ring is about 115 m across), the four grass islands around it, `Island 1` ... `Island 4` (the `Island_1` ... `Island_4` models), and `Islet 1` ... `Islet 8`, laid out as in the Mac world (pushed out to make room for the bigger volcano). The grass islands are scaled up so there's more ground to search: 1-1 x1.3, 1-2 x2, 1-3 x1.4, 1-4 x1.6. Mesh colliders on terrain, houses, trees and rocks (the fence has none, the edge walls stop you) (not the volcano's cone, `Volcano_Cone`). The fence built into each island model has holes, so in the scene it is removed and replaced by a `Fence` child on each island: an even ring of `Fence_Post` / `Fence_Rail` pieces (the dark ones on the volcano) on the same line, following the ground, with no gaps
+- `PlayerSpawn`: on Island 1, next to the "Island 1" sign
+- `EdgeWalls`: a tall (14 m) invisible wall along every island's fence line (along the edge on islets), so you can't jump off. No gaps
+- No tightropes in the scene any more (the `Tightropes_World` model is still in `Models/Islands`, unused). The islands are only linked by the portals
+- `Portals`: one yellow portal per island, in order: Island 1 -> 1-2 -> 1-3 -> 1-4 -> Boss Level (the boss room, `HexRoom/DoorSpawn`). Each is `General/Portal_Small` with the level portal's spiral (yellow `Materials/PortalSpiralYellow.mat`) and glow at half size under `PortalFX` (`Animations/Portal/LevelPortal.controller`), a `Sand Circle` under it (`Materials/PortalSand.mat`) and a "To ..." `Signpost`
+  - Locked until you pick up the island's `Portal Shard` (`PortalShard.cs`, `Models/Islands/Portal_Shard`, spun and bobbed by `Animations/PortalShard/PortalShard.controller`), which is put on the far side of the island from its portal (40 to 70 m away), so it has to be found. Picking it up turns off the portal's `Locked` bool and turns on its `Approach` circle
+  - `Approach ...`: a `Models/ShowUIonApproach` in front of the portal. Walk up to it or click it to open its `UsePortal ...` pop-up (a `GeneralPopUpWindow` copy in the Canvas, "Use portal?"). Its button (`OnClickMoveToPos` + `CloseElemOnClick`) moves you to the next island's `Island2Spot` / `Island3Spot` / `Island4Spot` (or the boss room)
+- Name signs on every island
+- `MobSpawners`: the 3 spawners, one each on Island 2, 3 and 4. Island 1 has no mobs. Island 2: 4 Level 1 + 1 Level 2. Island 3: 6 Level 1 + 2 Level 2. Island 4: 8 Level 1 + 2 Level 2 + 1 Level 3
+- `Clouds` (where the Mac layout has them) and `Filler Islets` (16 extra islets around the outside, no colliders)
+- `BossRoomReveal` (`HideWhileInside.cs`): hides `Volcano_Cone` while the player is inside the cone's footprint, so the camera can see into the boss room
+- `FallCatcher` (`FallCatcher.cs`): fall below `Kill Below` (35 m under the islands) and you're put back where you last stood on solid ground, minus `Fall Damage` (15). Admin panel can change both
+- Sky: `Materials/SkyIslandsSky.mat` (procedural skybox, light blue below the horizon too, so the islands float in sky). The Main Camera clears to the skybox
+- `HexRoom` (`BossArea`): moved inside the volcano, in the middle of the lava ring where the cone stands. Its old 200x200 `Baseplate` is shrunk under the room and hidden, `Boss Room Ground` (a dark disc) fills the gap between the room and the lava. Its walls and door were removed so the arena is open to the lava ring. `Lava Border`: a low stone curb (`HexWall` material) just inside the lava with a tall invisible wall on it, so you can never step on the lava (and nobody can walk in from outside). Dark hexagonal room 75 across, `DoorSpawn` just inside its door, where the next-floor door will send the player
 - `HexRoom/BossArena`: the boss fight (added with **Tools > Build Boss Room**, running it again replaces it)
   - `Boss` (Plains Guardian, 50 health for now) in the middle, wakes up when the player walks into the room
   - 6 purple `Pillar`s on the corners, joined to the boss by a beam. While any pillar stands the boss only takes 20% damage. Break all 6 (shoot or hit them) and the boss turns orange and takes full damage for 12 seconds, then the pillars grow back
   - `BossRoomLights` (under `BossArena`): 4 warm point lights (one high in the middle, three around it), set to **Important** with no shadows. The open hex room only had the sun, so it was really dark, at night most of all
   - Moves: jump slam (a flashing filled red disc shows where it lands, hurts everything inside. it used to be just a red ring and playtesters thought the inside was safe), throws 3 boulders aimed ahead of the player (pillars block them), swings its club when the player is close
   - When it dies all its pillars break for good, you get the boss reward (`BossReward`: 500 coins, enough XP for a level, 4-6 random food/drinks and ores) and a `PortalPiece` appears in the middle. Walking onto it picks it up (saved on the profile as `HasPortalPiece`) and opens `PortalPieceMenu` (a `GeneralPopUpWindow`), both buttons load the Hub
-- `PrototypeSkip` (yellow circle beside the path, before the maze): testing shortcut, stand in it and press E to go straight to `HexRoom/DoorSpawn`. Uses `DoorInteract`. Made by **Tools > Build Boss Room**, delete it before the final build
 
-Scene 3 Desert (Level 3)
+Scene 2 Desert (Level 2; its scripts and folders still say Level3)
 - Made from a copy of Scene 1 Plains (same `Player`, `Canvas`, camera, Esc menu, death screen, achievements) with the maze and boss room taken out. The Mobs Left tracker is switched off (no mobs yet)
 - Everything for the level is under `Level3`:
   - `Level3Manager`: runs the level (see `Level3Manager.cs`). `Start In Dungeon` skips the desert for testing
@@ -284,6 +295,7 @@ All scripts are in `Assets/Scripts/`.
   - Hunger and thirst each drop by 1 every 5 seconds (`Hunger Drop Every`, `Thirst Drop Every`)
   - While hunger or thirst is at 25 or below (`Low Level`), health drops by 1 every 8 seconds (`Health Drop Every`)
   - Stamina drains while sprinting and refills otherwise
+  - Every time a level starts (any scene except the Hub and Main Menu) health, stamina, hunger and thirst go back to full (`refillOnLevelStart`, static, admin panel toggle)
   - While hunger is above 90 (`Well Fed Level`), health goes up by 1 every second (`Regen Every`)
   - At 0 health: stats refill, the profile saves (everything picked up is kept) and the `DeathScreen` opens (the scene just restarts if there isn't one)
   - Eating/drinking counts towards achievements (items consumed, food eaten, drinks consumed)
@@ -353,6 +365,8 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 - `CloseElemOnClick.cs` - turns OFF every object in its `Elements` list
 - `MobsLeftUI.cs` - on PlayerUI/MobsLeft (top centre): "Mobs Left" with each mob's `shortName` x how many are still to be killed across all spawners (not spawned yet + alive)
 - `OverlayUI.cs` - goes on a menu's `Frame`. While it's showing, `PlayerController.uiEnabled` is true: no moving, jumping, attacking, weapon switching, eating, or camera rotate/zoom. Counts open overlays, so several can be open. On `GeneralTextWindow` (so the Hub intro) and the Hub's `LockedMessage/Frame`
+- `HubStartMenu.cs` (Scripts/Hub) - the Hub's start screen: holds the player in the air until Play, static `played` so it only shows once per run
+- `BlurBackground.cs` (Scripts/UI) - on a full-screen `RawImage`: shows the main camera's view blurred (`Downsample`, `Passes`), the RawImage's colour tints it
   - `walkAway` (set by `RadiusUI` on every `OverlayUI` in its UI): the menu doesn't stop walking, only jumping, attacking, camera etc. `OverlayUI.BlocksMovement` is true while any other menu is open
 - `ProfileSelectUI.cs` - on the Main Menu's `ProfileSelect` container. Runs the profile cards, New Profile window and the Passkey/Delete/Edit pop-ups (see Main Menu above). `Play Scene` is where a picked profile goes (Hub)
 - `AbilityCard.cs` - on the `AbilityCard` prefab. Drag an ability into `Item`. Shows its name, "On Q" / "On E" (fixed height like `InventoryCard`) and Equip Q / Equip E buttons. Equipping moves it if it was on the other key, pressing its own key's button again unequips it
@@ -381,7 +395,7 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 ## Scripts/Mobs/
 - `MobData.cs` - a mob profile asset: `id`, `displayName`, `model`, `type` (Follow / Shooter), `health`, `attackDamage`, plus Follow settings (`moveSpeed`, `chaseRange`, `attackRange`, `attackCooldown`) and Shooter settings (`shootRange`, `fireRate`, `projectileModel`, `projectileSpeed`, `projectileSize`), and `drops` (loot: consumable + chance 0-1). Create > Game > Mob
 - `Mob.cs` - base for every mob: health, health bar, dies at 0 (drops its loot and counts the kill for achievements). `Slow(multiplier, seconds)` slows it (Ice), `FollowMob` and `BossMob` multiply their speed by `SpeedMultiplier`, helpers for finding the player
-  - `BossMob.cs` - the Plains boss (on `HexRoom/BossArena/Boss`, not spawned by a spawner). Walks at and keeps facing the player, picks a move after `Rest Between Moves`: club if close, otherwise jump slam or boulders. Takes `Shielded Damage` (0.2) of each hit while any pillar stands, full damage for `Weak Time` seconds once they're all broken. Shows `Portal Piece` when it dies. Profile: `Data/Mobs/Boss`
+  - `BossMob.cs` - the Plains boss (on `HexRoom/BossArena/Boss`, not spawned by a spawner). Walks at and keeps facing the player, picks a move after `Rest Between Moves`: club if close, otherwise jump slam or boulders. Takes `Shielded Damage` (0.2) of each hit while any pillar stands, full damage for `Weak Time` seconds once they're all broken. Shows its drop, the massive `Level 2 Shard` (`Portal Piece` field), when it dies. Its health is 1 for now (`Data/Mobs/Boss`, was 50) for testing. Profile: `Data/Mobs/Boss`
   - `BossPillar.cs` - a breakable pillar (`Max Health` 50) with a beam to the boss, shows a health bar (`Health Bar Prefab`) once it's hit, tells the boss when it breaks, `Rebuild()` grows it back
   - `Shockwave.cs` - the flat ring that spreads out when the boss lands
   - `FollowMob.cs` - wanders until the player is within `chaseRange`, then chases and hits them every `attackCooldown` seconds. Has a Rigidbody so walls block it
@@ -410,11 +424,14 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 
 Loot (each rolled separately when the mob dies):
 
-| Mob | Beans | Water Bottle | Soda |
-|---|---|---|---|
-| Mob Level 1 | 30% | 25% | - |
-| Mob Level 2 | 40% | 35% | 20% |
-| Mob Level 3 | 55% | 45% | 35% |
+| Mob | Beans | Water Bottle | Soda | Meat | Steak |
+|---|---|---|---|---|---|
+| Mob Level 1 | 30% | 25% | - | 25% | - |
+| Mob Level 2 | 40% | 35% | 20% | 35% | 12% |
+| Mob Level 3 | 55% | 45% | 35% | 35% | 30% |
+| Sand Wraith | - | - | - | 30% | 10% |
+
+Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
 
 ## Scripts/Loot/
 - `LootDropper.cs` - `LootDropper.Drop(mobData, position)` rolls the mob's `drops` and spawns a Pickup for each success. Called by `Mob` when it dies
@@ -422,6 +439,7 @@ Loot (each rolled separately when the mob dies):
   - `Pickup.Spawn(position, item)` makes one from the item's `model` (Models/Consumables, Models/Ores). Items with no model fall back to a small cube: blue for drinks, orange for food, the ore's colour for ores, white otherwise
   - Sits still on the ground, walk over it to pick it up. Food/drink that doesn't fit in the backpack goes into the profile's stored food (pick it in the Hub). Ores always go in the ore pouch
   - Disappears after `Lifetime` (30s)
+- `FoodSpawner.cs` - one `FoodSpawner` object in each level scene (Scene 1 Plains, Scene 2 Desert). Every `Interval` (20s) it drops one random food or drink near the player, up to `Max Alive` (5) at once, each lasting `Lifetime` (60s). Picks from the `ItemDatabase` food and drinks with `spawnsInLevels` on (Beans, Bread, Water Bottle, Soda, Milk, Juice). The spot is 6-14 m from the player, on flat ground, clear of objects and not behind a wall. `spawning` is static (admin panel toggle), `SpawnOne()` drops one straight away
   - Counts towards achievements and the level's `SessionTracker`. (Bag Full / Pack Mule can't unlock any more since food never stays on the ground)
 - `FloatingText.cs` - `FloatingText.Show(position, message)` shows a short message (e.g. "+ Beans") that floats up and fades
 
@@ -480,8 +498,8 @@ Loot (each rolled separately when the mob dies):
 - Hub floor decoration (`Structure/Decoration`): the four `FloorBlock` bars have colliders the same height as the bars (they were twice as tall, so the player floated over them), and `FloorCircle` uses a mesh collider so its edge matches the round shape (its square box collider stuck out at the corners)
 - `HubObjective.cs` (Scripts/Hub) - on `PlayerInfo`. Playtesters felt lost in the Hub, so it shows what to do next as a line at the top centre and a spinning yellow marker over the place: the Welcome stall (until it's read), then the Level 1 portal (until the boss shard is picked up), then "spend your coins" (no marker). Builds its own `ObjectiveText` (next to `PlayerInfo`, so menus draw over it, hidden while a menu is open) and `ObjectiveMarker`. Finds `IntroWall` and `Level1Portal` by name if its fields are empty
 - `BossReward.cs` (Scripts/Mobs) - `BossReward.Give(position)`, called by `BossMob` when it dies: 500 coins, XP (at least 500, always enough for one level), 4-6 random items (60% a food/drink into the backpack or stored food, 40% 1-3 ores: stone 60%, iron 30%, steel 10%). Saves and shows each reward as floating text
-- `PortalPiece.cs` - spins and bobs the portal piece the boss drops (its `ShowUIonApproach` opens the pop-up). Walking onto it sets `HasPortalPiece` on the profile and saves
-- `PortalSlot.cs` - on a `LevelPortal`'s `KeyPedestal`. `Level` 2 takes the gold key (`HasGoldKey`), 3 the purple key (`HasPurpleKey`). With the key, walking up or clicking opens `Place Prompt` instead of the locked pop-up; its `Place Button` is wired up in code. Sets the portal animator's `Locked` bool (`Portal Animator`, found on the parent if empty). Place shows `Placed Key` in the pedestal, plays its `Insert` trigger and saves `Portal2Open` / `Portal3Open`. There's no Level 2 or 3 yet, so the open portal does nothing. Right-click the component for **Give Key (testing)**
+- `PortalPiece.cs` - spins and bobs the portal piece the boss drops (its `ShowUIonApproach` opens the pop-up). Walking onto it sets `HasPortalPiece` on the profile and saves. `Gives Level Shard` (2 on the Plains boss's drop, which is the `Level_Shard_2` model) also gives that level's shard (`HasLevel2Shard`), so it can be placed on the pedestal by the Level 2 portal in the Hub
+- `PortalSlot.cs` - on a `LevelPortal`'s `ShardPedestal`. `Level` 2 takes the gold level shard (`HasLevel2Shard`), 3 the purple one (`HasLevel3Shard`). With the shard, walking up or clicking opens `Place Prompt` instead of the locked pop-up; its `Place Button` is wired up in code. Sets the portal animator's `Locked` bool (`Portal Animator`, found on the parent if empty). Place shows `Placed Shard` on the pedestal, plays its `Insert` trigger and saves `Portal2Open` / `Portal3Open`. `Opens Scene` is the level an opened portal loads (Level 2: `Scene 2 Desert`); empty and the open portal does nothing (Level 3). Right-click the component for **Give Shard (testing)**
 - `RadiusUI.cs` (was `MenuZone`) - shows a UI when the player walks close, hides it when they walk away. The player can still walk while its UI is open, so walking off the circle closes it (it marks the UI's `OverlayUI`s as `walkAway`)
   - `UI` - what to show, normally a menu's `Frame`. `Radius` - how close to open it. The glowing circle (`Radius Ring`, a flat model 1 unit across) is sized to the radius and brightens (its `Animator`'s `Active` bool, `Animations/Selector`) when the player is within `Show Ring Within` or the mouse is over it
   - Hover and click: with `Clickable` on, the mouse is over a circle when its ray passes over the circle's floor area up to `RadiusUI.hoverHeight` (4) high; then the `Hovered` bool makes the name glow and the top-right `HoverInfo` panel shows `Hover Text` and `Description` (until the player walks up). `Name Label` shows `Hover Text` in capitals; empty `Hover Text` = no floating name (Scene 1's circles). Clicking opens the UI from anywhere; it closes again once the player walks 1.5 away. Ignored while a menu is open or the mouse is over UI
@@ -490,6 +508,9 @@ Loot (each rolled separately when the mob dies):
 - `HubPortal.cs` - goes on a portal with a trigger collider
   - Walking in loads `Scene Name` (must be in Build Settings)
   - If `Locked`, shows `Locked Message` for `Show Message For` seconds instead
+- `PortalShard.cs` - a Portal Shard (the `Models/PortalShard` prefab), used in Scene 1. Its model and light both disappear when picked up. Keeps its portal locked (LevelPortal animator `Locked` on, `approach` circle off) until the player walks within `pickupRadius`, then opens it and hides itself. Static `CollectAll()` for the admin panel. Not saved
+- `HideWhileInside.cs` - hides its `hide` renderers while the player is within `radius` (flat) of `centre` and below `maxHeight`. In Scene 1 it hides the volcano's cone while you're in the boss room
+- `FallCatcher.cs` - on `SkyIslands/FallCatcher` in Scene 1. Remembers the last spot the player stood on solid ground (rope planks don't count) and puts them back there with `fallDamage` when they drop below `killBelow`. `catchFalls` and `fallDamage` are static so the admin panel can change them
 - `WallHider.cs` - goes on `Structure/HubCave/Cave_Shell/Walls` in the hub (each `Wall_nn` piece has a MeshCollider). Hides the walls between the camera and the player so they don't block the view (they still have colliders and shadows)
 - `DoorInteract.cs` - goes on a door. `DoorInteract.PlayerNearDoor` is true while the player can use one (then E opens the door, not the E ability)
   - When the player is within `Radius` of `Interact Point`: shows the on-screen `Prompt` (circle with "E" / "Click") above the door
@@ -513,9 +534,12 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 - The prefab only holds settings (built-in font and UI sprites, `Width Percent`, `Start Open`, `Include In Builds`: untick to keep it out of WebGL/exe builds). The UI itself is built in code: `AdminPanel` container (always on) > `Frame` (P toggles it) > `Panel` > title bar + scroll view, following the UI POLICY layers
 - While you type in one of its fields, or the mouse is over it, its `InputBlocker` (an `OverlayUI`) freezes the player, so typing numbers doesn't eat food and clicks don't shoot
 - Every section is a **dropdown**: click its header bar to open/close it (▼ open, ► closed). **Expand all** / **Collapse all** sit at the top. Info, Player and Stats start open, and open/closed is remembered across scene loads. Closed sections don't update, so they cost nothing
-- `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`)
+- `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`). Every `SliderRow` has a field next to the slider: type an exact value and press Enter or click away (it can go above the slider's top end, never below its bottom end)
 - `AdminPanelSections.cs` - every control, one method per section, in this order:
   - **Info**: Reset all (every panel setting back to the scene's own values: cheats off, fly speed, time scale 1, boss lights, torch brightness, day length, mob pathfinding, sprint, jump, camera, survival rates. Doesn't touch the save: coins, items, stats and speed stay), Reload scene, then scene, profile, FPS, time scale
+  - World > **Food on the ground**: how many are out, food spawns by itself on/off, seconds between spawns, most at once, spawn one now. Stats: full health, stamina, food and thirst at the start of every level on/off
+  - **Scenes and save** (second from the top, open by default): load any scene in Build Settings, reload, save profile now. Hub start screen: show it again (reloads the Hub), skip it, camera spin speed
+  - **Level 1 (sky islands)** (Scene 1 only, open by default): teleport to Island 1, 2, 3, 4 or the boss room; portal shards: how many are collected, unlock each island portal on its own, go to its shard, unlock all, lock all again; give/take the Level 2 shard; the Plains boss's health (slider or typed) and Kill boss; catch falls on/off and fall damage; the invisible edge walls, the boss room's lava border and hiding the volcano cone on/off
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
@@ -523,14 +547,13 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - **Camera**: orthographic/perspective, orthographic size, FOV, distance, pitch, yaw, roll, rotate speed, arrow key spin speed, arrow key zoom speed, follow delay, stay level when jumping, top-down, isometric, reset to the scene's values
   - **World > Boss room** (Plains only): boss room light brightness (x the scene value)
   - **Hub guide** (Hub only): objective text on/off, yellow marker on/off, marker height
-  - **Portals and keys**: Level 2/3 key and portal state, give gold/purple key, open both, lock both (reload the Hub to see it), hover area height for the click circles, how long the top-right info panel stays
+  - **Portals and level shards**: Level 2/3 shard and portal state, give Level 2/3 shard, open both, lock both (reload the Hub to see it), hover area height for the click circles, how long the top-right info panel stays
   - **Survival rates**: every `PlayerStats` rate (food/thirst/health drop, health regen, low and well fed levels, sprint cost, stamina regen)
   - **Armour**: worn armour's shield (slider, Repair, Break, Take off), owned pieces (+1, Wear)
   - **Coins and XP**: set coins, +100/+1000/-100/0, set level, +250 XP, +1 level
   - **Items**: unlock all weapons, unlock all skill nodes, ores (+1/+10/0), stored food and drink (+1/+5/0)
   - **Scene menus**: a tick box for every menu in the scene (any Frame under a Canvas with `InactiveOnStart` or `OverlayUI`, plus Esc menus), named after its container: tick to open it, untick to close it, and **Close all menus**. Lets you test a menu without walking to it. Closing a menu this way only hides it, it doesn't press the menu's own Close button (e.g. closing `IntroMenu` here won't remove the welcome stall)
   - **World**: time scale (pause/1x/2x), time of day and day length (scenes with `DayNight`), mobs alive, kill all mobs, mob pathfinding on/off, path grid size, path search limit, draw mob paths (Gizmos), forget walls (re-check)
-  - **Scenes and save**: load any scene in Build Settings, reload, save profile now
 - Cheats (no collision, invincible, freeze) stay on across scene loads until switched off
 - **Adding something that can be tuned?** Add a control for it here too (see `CLAUDE.md` and `AUTOMATIONS.md` > Admin Panel)
 
@@ -630,6 +653,13 @@ The armour bar sits above Health in the HUD (`ArmorBar`), hidden when no armour 
 | Beans | Hunger +40 | 10 |
 | Water Bottle | Thirst +50 | 10 |
 | Soda | Thirst +25, Stamina +30 | 15 |
+| Bread | Hunger +30 | 8 |
+| Milk | Thirst +30, Hunger +10, Health +5 | 12 |
+| Juice | Thirst +35, Stamina +20 | 12 |
+| Meat (mob drop) | Hunger +55, Health +25 | 30 |
+| Steak (mob drop) | Hunger +80, Health +45, Stamina +10 | 50 |
+
+`spawnsInLevels` on a consumable (on by default) lets the `FoodSpawner` drop it in levels.
 
 Every item has a `coinCost` and `levelRequired`. Weapons and lazers default to 100 coins and level 1. All lazers travel 50 units.
 
