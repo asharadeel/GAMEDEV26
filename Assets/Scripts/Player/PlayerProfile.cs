@@ -1,13 +1,14 @@
 // ============================================================
 // Title:       PlayerProfile
-// Version:     2.7
+// Version:     2.8
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.6: portal piece and portal 2 progress)
 //              Ali (v2.0: coins, shooter upgrade bars,
 //              v2.1: abilities on Q/E and skill tree nodes, no special slot)
 //              Ashar (v2.2: ore pouch and armour, v2.3: food slots are 4-9, 0 is the armour slot,
 //              v2.4: welcome seen, shard count, v2.5: stored food, specials removed,
-//              v2.6: new profiles start with 2 of each food/drink stored, v2.7: xp and levelling up)
+//              v2.6: new profiles start with 2 of each food/drink stored, v2.7: xp and levelling up,
+//              v2.8: level shards instead of the gold/purple keys)
 // Description: Everything about the player that gets saved:
 //              name, passkey, ball colour, creation date, stats,
 //              coins, owned items, item levels, shooter upgrades,
@@ -134,8 +135,8 @@ public class PlayerProfile
     //portal progress
     [SerializeField] private bool hasPortalPiece = false;  
     [SerializeField] private bool portal2Open = false;
-    [SerializeField] private bool hasGoldKey = false;      // opens level 2's portal
-    [SerializeField] private bool hasPurpleKey = false;    // opens level 3's portal
+    [SerializeField] private bool hasLevel2Shard = false;      // opens level 2's portal
+    [SerializeField] private bool hasLevel3Shard = false;    // opens level 3's portal
     [SerializeField] private bool portal3Open = false;
     [SerializeField] private bool welcomeSeen = false;
 
@@ -232,16 +233,16 @@ public class PlayerProfile
     }
 
     // level keys, placed in the pedestals by the hub portals (nothing gives them out yet, the admin panel can)
-    public bool HasGoldKey
+    public bool HasLevel2Shard
     {
-        get { return hasGoldKey; }
-        set { hasGoldKey = value; }
+        get { return hasLevel2Shard; }
+        set { hasLevel2Shard = value; }
     }
 
-    public bool HasPurpleKey
+    public bool HasLevel3Shard
     {
-        get { return hasPurpleKey; }
-        set { hasPurpleKey = value; }
+        get { return hasLevel3Shard; }
+        set { hasLevel3Shard = value; }
     }
 
     public bool Portal3Open

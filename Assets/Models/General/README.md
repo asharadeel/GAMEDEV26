@@ -10,7 +10,7 @@ Reusable models any scene can use. They follow the style in `MODELS.md`. Each mo
 | `Wall_Torch` | Torch for walls, pivot where it touches the wall |
 | `Portal` | Stone arch for a level portal, 6.4 m wide at the step, opening centred 2.75 m up |
 | `Portal_Spiral` | Purple spiral disc (radius 1.95) that fills the arch, pivot in its middle so it can spin |
-| `Key_Pedestal` | Stone stand, 1 m tall, with a slot on top for a key |
+| `Shard_Pedestal` | Stone stand, 1 m tall, a level shard stands on top |
 | `Rune_Circle` | Flat ring of runes, 1 unit across, for the selector circle. `SelectorGlow.mat` is its glowing gold material |
 | `Door_Exit` | Wooden door in a stone frame (1.7 x 2.7 m) |
 | `Portal_Small` | Half-size portal arch for travelling between islands. Opening fits `Portal_Spiral` at scale 0.5 (centre 1.45 m up), 3.6 m wide step |

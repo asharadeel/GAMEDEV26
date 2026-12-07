@@ -1,11 +1,16 @@
 fileFormatVersion: 2
-guid: 5749c7422f194a139c7a5e7f82a1dfc1
+guid: b2ba818b4d6831e48ae10744a0cf7d73
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palette
+    second: {fileID: 2100000, guid: 1fcf0d66048032d47991ffbcea3893be, type: 2}
   materials:
-    materialImportMode: 2
+    materialImportMode: 1
     materialName: 0
     materialSearch: 1
     materialLocation: 1

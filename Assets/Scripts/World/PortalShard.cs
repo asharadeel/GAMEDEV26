@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PortalShard
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ashar
 // Description: A Portal Shard on a sky island (Scene 1). The island's
 //              portal stays locked (dim, slow spiral, no "Use portal?"
@@ -8,7 +8,9 @@
 //              it up opens the portal: the LevelPortal animator's
 //              Locked bool goes off and the approach circle (a
 //              Models/ShowUIonApproach with the "Use portal?" pop-up)
-//              turns on. Not saved: shards reset each run.
+//              turns on. The shard and its light disappear once picked
+//              up. Not saved: shards reset each run. Use the
+//              Models/PortalShard prefab.
 // ============================================================
 
 using System.Collections.Generic;
@@ -56,8 +58,9 @@ public class PortalShard : MonoBehaviour
         collected = true;
         SetLocked(false);
         FloatingText.Show(transform.position + Vector3.up, "Portal Shard! Portal to " + portalName + " open");
-        foreach (Renderer r in GetComponentsInChildren<Renderer>())
-            r.enabled = false;
+        // model and light both go
+        foreach (Transform child in transform)
+            child.gameObject.SetActive(false);
     }
 
     void SetLocked(bool locked)

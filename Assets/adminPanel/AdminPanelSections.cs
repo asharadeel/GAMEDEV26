@@ -102,13 +102,13 @@ public partial class AdminPanel
     //level portal keys and the click/hover circles (ShowUIonApproach)
     void PortalSection()
     {
-        Header("Portals and keys");
-        Info(() => "Level 2 (gold key): " + (P.Portal2Open ? "open" : P.HasGoldKey ? "have key" : "locked"));
-        Info(() => "Level 3 (purple key): " + (P.Portal3Open ? "open" : P.HasPurpleKey ? "have key" : "locked"));
-        Buttons(("Give gold key", () => { P.HasGoldKey = true; P.Portal2Open = false; ProfileManager.Save(); }),
-                ("Give purple key", () => { P.HasPurpleKey = true; P.Portal3Open = false; ProfileManager.Save(); }));
-        Buttons(("Open both", () => { P.Portal2Open = true; P.Portal3Open = true; P.HasGoldKey = false; P.HasPurpleKey = false; ProfileManager.Save(); }),
-                ("Lock both", () => { P.Portal2Open = false; P.Portal3Open = false; P.HasGoldKey = false; P.HasPurpleKey = false; ProfileManager.Save(); }));
+        Header("Portals and level shards");
+        Info(() => "Level 2 shard: " + (P.Portal2Open ? "open" : P.HasLevel2Shard ? "have shard" : "locked"));
+        Info(() => "Level 3 shard: " + (P.Portal3Open ? "open" : P.HasLevel3Shard ? "have shard" : "locked"));
+        Buttons(("Give Level 2 shard", () => { P.HasLevel2Shard = true; P.Portal2Open = false; ProfileManager.Save(); }),
+                ("Give Level 3 shard", () => { P.HasLevel3Shard = true; P.Portal3Open = false; ProfileManager.Save(); }));
+        Buttons(("Open both", () => { P.Portal2Open = true; P.Portal3Open = true; P.HasLevel2Shard = false; P.HasLevel3Shard = false; ProfileManager.Save(); }),
+                ("Lock both", () => { P.Portal2Open = false; P.Portal3Open = false; P.HasLevel2Shard = false; P.HasLevel3Shard = false; ProfileManager.Save(); }));
         Note("Portals read the profile when the Hub loads: use Reload scene to see the change");
         SubHeader("Hover and click circles");
         SliderRow("Hover area height", 0f, 10f, () => RadiusUI.hoverHeight, v => RadiusUI.hoverHeight = v, "0.0");

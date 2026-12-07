@@ -1546,7 +1546,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2891937716128028471, guid: 3089bedd244952849bd816cff09c86c6, type: 3}
       propertyPath: m_Text
-      value: 'You have the gold key
+      value: 'You have the Level 2 shard
 
         Place it to open Level 2?'
       objectReference: {fileID: 0}
@@ -2584,7 +2584,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3902237776017111604, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: description
-      value: Locked. Place the gold key to open it.
+      value: Locked. Place the Level 2 shard to open it.
       objectReference: {fileID: 0}
     - target: {fileID: 4342155280717330221, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: m_IsActive
@@ -2864,10 +2864,6 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 683359850421579135, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
-      propertyPath: placedKey
-      value: 
-      objectReference: {fileID: 278289771}
-    - target: {fileID: 683359850421579135, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: placeButton
       value: 
       objectReference: {fileID: 1102179701}
@@ -2875,6 +2871,10 @@ PrefabInstance:
       propertyPath: placePrompt
       value: 
       objectReference: {fileID: 597995496}
+    - target: {fileID: 683359850421579135, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
+      propertyPath: placedShard
+      value: 
+      objectReference: {fileID: 278289771}
     - target: {fileID: 781085722049481792, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: m_Name
       value: Level3Portal
@@ -2893,7 +2893,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3902237776017111604, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: description
-      value: Locked. Place the purple key to open it.
+      value: Locked. Place the Level 3 shard to open it.
       objectReference: {fileID: 0}
     - target: {fileID: 4342155280717330221, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
       propertyPath: m_IsActive
@@ -2963,7 +2963,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &278289771 stripped
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 5121173123199682750, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
+  m_CorrespondingSourceObject: {fileID: 7939091685118539742, guid: 77dd0bfeba926404aba0044671a30092, type: 3}
   m_PrefabInstance: {fileID: 278289769}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &288679909
@@ -8337,98 +8337,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5239653589533158626, guid: 7f4a30e540d24aacac7cdfac5ff0336b, type: 3}
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 770353234}
-  - component: {fileID: 770353235}
-  m_Layer: 0
-  m_Name: TorchLight
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &770353234
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 770353233}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.00000016391277, y: 0.45000005, z: 0.49999994}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2054322060}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &770353235
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 770353233}
-  m_Enabled: 1
-  serializedVersion: 10
-  m_Type: 2
-  m_Shape: 0
-  m_Color: {r: 1, g: 0.6, b: 0.25, a: 1}
-  m_Intensity: 0.9
-  m_Range: 6
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
-  m_Shadows:
-    m_Type: 0
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0
-  m_ShadowAngle: 0
 --- !u!1 &770878586
 GameObject:
   m_ObjectHideFlags: 0
@@ -9906,7 +9814,7 @@ GameObject:
   m_Component:
   - component: {fileID: 928279520}
   m_Layer: 0
-  m_Name: PlacePurpleKeyPrompt
+  m_Name: PlaceLevel3ShardPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13897,7 +13805,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'You have the purple key
+  m_Text: 'You have the Level 3 shard
 
     Place it to open Level 3?'
 --- !u!222 &1199713590
@@ -16726,22 +16634,22 @@ MonoBehaviour:
 
     Shift - Sprint (uses stamina)
 
-    Shift x2 - Dash (dodges attacks, uses stamina)
+    Shift x2 - Dash (dodges
+    attacks, uses stamina)
 
     Space - Jump
 
-    Right
-    Click + drag / Left + Right arrows - Rotate camera
+    Right Click + drag / Left + Right
+    arrows - Rotate camera
 
-    Scroll / Up + Down arrows
-    - Zoom
+    Scroll / Up + Down arrows - Zoom
 
     F - Flashlight
 
-    Walk up to a sign or portal - Open it
+    Walk
+    up to a sign or portal - Open it
 
-    Click
-    the buttons in a window - Use it'
+    Click the buttons in a window - Use it'
 --- !u!222 &1395981848
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18353,9 +18261,6 @@ Transform:
   m_Children:
   - {fileID: 468440221}
   - {fileID: 926011472}
-  - {fileID: 52948100}
-  - {fileID: 1950000001}
-  - {fileID: 1288177649}
   - {fileID: 2047954205}
   - {fileID: 271597559}
   - {fileID: 1969849472}
@@ -24658,6 +24563,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sprintMultiplier: 1.6
   jumpForce: 5
+  dashSpeed: 26
+  dashTime: 0.16
+  dashCost: 25
+  dashCooldown: 0.45
+  dodgeTime: 0.3
+  doubleTapWindow: 0.28
   cameraSettings:
     camera: {fileID: 2033603468}
     pitch: 35
@@ -24733,11 +24644,12 @@ MonoBehaviour:
     armorShield: 0
     hasPortalPiece: 0
     portal2Open: 0
-    hasGoldKey: 0
-    hasPurpleKey: 0
+    hasLevel2Shard: 0
+    hasLevel3Shard: 0
     portal3Open: 0
     welcomeSeen: 0
   invincible: 0
+  dodgeUntil: 0
 --- !u!54 &1860484108
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -25127,7 +25039,6 @@ Transform:
   - {fileID: 297312260}
   - {fileID: 655502872}
   - {fileID: 955298380}
-  - {fileID: 1950000028}
   - {fileID: 1115447901}
   - {fileID: 1004342459}
   - {fileID: 1076635407}
@@ -28219,10 +28130,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 07005883144b49e99beffbeaa3508739, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 770353234}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 07005883144b49e99beffbeaa3508739, type: 3}
 --- !u!4 &2054322060 stripped
@@ -29743,78 +29651,79 @@ MonoBehaviour:
 
     Shift x2 - Dash (dodges attacks, uses stamina)
 
-    - Space - Jump
+    -
+    Space - Jump
 
-    - Mouse - Aim (the arrow
-    on the floor shows where you''ll shoot)
+    - Mouse - Aim (the arrow on the floor shows where you''ll shoot)
 
-    - Left Click / X - Attack with your
-    selected weapon
+    -
+    Left Click / X - Attack with your selected weapon
 
-    - 1 / 2 - Select Shooter / Melee
+    - 1 / 2 - Select Shooter
+    / Melee
 
-    - Q / E - Use your
-    abilities (E opens doors when next to one)
+    - Q / E - Use your abilities (E opens doors when next to one)
 
-    - F - Turn the flashlight on
-    / off
+    -
+    F - Turn the flashlight on / off
 
     - R - Reload the shooter
 
-    - 4-9 - Eat or drink from that inventory
-    slot (0 is your armour, it can''t be used)
-
-    - I - Open / close inventory
+    - 4-9 - Eat
+    or drink from that inventory slot (0 is your armour, it can''t be used)
 
     -
-    J - Open / close achievements
+    I - Open / close inventory
 
-    - E / Click the prompt - Use a door
+    - J - Open / close achievements
 
-    -
-    Right Click + drag / Left + Right arrows - Rotate the camera
+    - E / Click
+    the prompt - Use a door
 
-    - Scroll /
-    Up + Down arrows - Zoom in / out
+    - Right Click + drag / Left + Right arrows - Rotate
+    the camera
 
-    - H - Hide / show the UI
+    - Scroll / Up + Down arrows - Zoom in / out
+
+    - H - Hide /
+    show the UI
 
     - Esc - Menu
 
 
     <b>Mobs</b>
 
-    -
-    Level 1 and Level 2 mobs chase you and hit you when they''re close
+    - Level 1 and Level 2 mobs
+    chase you and hit you when they''re close
 
-    - Level
-    3 mobs stay still and shoot at you from a distance
+    - Level 3 mobs stay still and
+    shoot at you from a distance
 
-    - Every mob shows its
-    health bar above its head
+    - Every mob shows its health bar above its
+    head
 
-    - Killed mobs can drop food and drinks, walk over
-    them to pick them up
+    - Killed mobs can drop food and drinks, walk over them to pick them
+    up
 
     - The tracker at the top shows how many mobs are left
 
 
-    <b>Your
-    Health</b>
-
-    - Health, Stamina, Hunger and Thirst all go from 0 to 100 (bars
-    at the bottom of the screen)
-
-    - Hunger and thirst slowly go down. If either
-    drops to 25 or below, you start losing health
-
-    - Eat and drink (keys 4-9)
-    to stay alive
-
-    - Sprinting uses stamina, it refills when you stop
+    <b>Your Health</b>
 
     -
-    If your health reaches 0, the level restarts'
+    Health, Stamina, Hunger and Thirst all go from 0 to 100 (bars at the bottom of
+    the screen)
+
+    - Hunger and thirst slowly go down. If either drops to 25 or
+    below, you start losing health
+
+    - Eat and drink (keys 4-9) to stay alive
+
+    -
+    Sprinting uses stamina, it refills when you stop
+
+    - If your health reaches
+    0, the level restarts'
 --- !u!224 &960435216572105594
 RectTransform:
   m_ObjectHideFlags: 0
@@ -33694,7 +33603,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 8522121002916485249}
   m_Direction: 2
   m_Value: 1.0000004
-  m_Size: 0.7423932
+  m_Size: 0.7241816
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
