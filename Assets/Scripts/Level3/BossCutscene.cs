@@ -2,6 +2,7 @@
 // Title:       BossCutscene
 // Version:     1.0
 // Written by:  cthullu96
+// Updated by:  Ashar (beating the boss saves Level 2 as finished, for the white hub portal)
 // Description: the boss room's opening scene and what happens after
 //              the fight. walk into the room and:
 //              1. bars rise behind you, you can't move, the camera
@@ -303,6 +304,11 @@ public class BossCutscene : MonoBehaviour
         FightActive = false;
         yield return new WaitForSecondsRealtime(3f);
         Finished = true;
+        if (ProfileManager.Profile != null)
+        {
+            ProfileManager.Profile.Level2Complete = true;   // its hub portal turns white
+            ProfileManager.Save();
+        }
         StartCoroutine(MoveGate(false));
         StartCoroutine(Torches(1f, 2f));
         Title("LEVEL 3 COMPLETE");

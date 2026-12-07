@@ -138,6 +138,7 @@ public class PlayerProfile
     [SerializeField] private bool hasLevel2Shard = false;      // opens level 2's portal
     [SerializeField] private bool hasLevel3Shard = false;    // opens level 3's portal
     [SerializeField] private bool portal3Open = false;
+    [SerializeField] private bool level2Complete = false;    // level 2's boss is beaten (its hub portal turns white)
     [SerializeField] private bool welcomeSeen = false;
 
     //IDENTITY
@@ -233,6 +234,18 @@ public class PlayerProfile
     }
 
     // level keys, placed in the pedestals by the hub portals (nothing gives them out yet, the admin panel can)
+    // finished levels: their hub portals turn white. Level 1 = its boss dropped the portal piece
+    public bool Level2Complete
+    {
+        get { return level2Complete; }
+        set { level2Complete = value; }
+    }
+
+    public bool IsLevelComplete(int level)
+    {
+        return level == 1 ? hasPortalPiece : level == 2 && level2Complete;
+    }
+
     public bool HasLevel2Shard
     {
         get { return hasLevel2Shard; }

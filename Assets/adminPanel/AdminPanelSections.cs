@@ -103,17 +103,35 @@ public partial class AdminPanel
         PortalSection();
     }
 
+    //opens the Level 2 portal: in the Hub the shard drops in and the portal opens straight away, elsewhere it's saved for the next Hub visit
+    void TurnOnLevel2()
+    {
+        foreach (PortalSlot slot in FindObjectsOfType<PortalSlot>(true))
+            if (slot.level == 2 && !P.Portal2Open)
+            {
+                slot.Place();
+                return;
+            }
+        P.Portal2Open = true;
+        P.HasLevel2Shard = false;
+        ProfileManager.Save();
+    }
+
     //level portal keys and the click/hover circles (ShowUIonApproach)
     void PortalSection()
     {
         Header("Portals and level shards");
         Info(() => "Level 2 shard: " + (P.Portal2Open ? "open" : P.HasLevel2Shard ? "have shard" : "locked"));
         Info(() => "Level 3 shard: " + (P.Portal3Open ? "open" : P.HasLevel3Shard ? "have shard" : "locked"));
+        Buttons(("Turn on Level 2 now", TurnOnLevel2));
         Buttons(("Give Level 2 shard", () => { P.HasLevel2Shard = true; P.Portal2Open = false; ProfileManager.Save(); }),
                 ("Give Level 3 shard", () => { P.HasLevel3Shard = true; P.Portal3Open = false; ProfileManager.Save(); }));
         Buttons(("Open both", () => { P.Portal2Open = true; P.Portal3Open = true; P.HasLevel2Shard = false; P.HasLevel3Shard = false; ProfileManager.Save(); }),
                 ("Lock both", () => { P.Portal2Open = false; P.Portal3Open = false; P.HasLevel2Shard = false; P.HasLevel3Shard = false; ProfileManager.Save(); }));
         Note("Portals read the profile when the Hub loads: use Reload scene to see the change");
+        SubHeader("Finished levels (white portals)");
+        ToggleRow("Level 1 finished", () => P.HasPortalPiece, v => { P.HasPortalPiece = v; ProfileManager.Save(); });
+        ToggleRow("Level 2 finished", () => P.Level2Complete, v => { P.Level2Complete = v; ProfileManager.Save(); });
         SubHeader("Hover and click circles");
         SliderRow("Hover area height", 0f, 10f, () => RadiusUI.hoverHeight, v => RadiusUI.hoverHeight = v, "0.0");
         SliderRow("Info panel stays (s)", 0f, 5f, () => HoverInfo.linger, v => HoverInfo.linger = v, "0.0");
@@ -329,6 +347,7 @@ public partial class AdminPanel
             return;
 
         ToggleRow("No collision (fly: Space up, Ctrl down)", () => noclip, v => noclip = v);
+        ToggleRow("Smooth movement (off = the old jerky movement)", () => rb != null && rb.interpolation != RigidbodyInterpolation.None, v => { if (rb != null) rb.interpolation = v ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None; });
         SliderRow("Fly speed", 1f, 40f, () => noclipSpeed, v => noclipSpeed = v, "0");
         Note("Triggers don't fire while collision is off");
     }

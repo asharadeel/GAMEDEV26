@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerController
-// Version:     2.2
+// Version:     2.3
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
@@ -9,6 +9,7 @@
 //              Ali (v2.0: left/right arrows spin the camera, up/down arrows zoom, like roblox.
 //              v2.1: can walk while a circle's menu is open, to walk off and close it)
 //              cthullu96 (v2.2: double tap shift to dash, cutscene lock and camera framing for cutscenes)
+//              Ashar (v2.3: the player's body is smoothed between physics steps so movement isn't jerky)
 // Description: WASD movement, jump, sprint, dash and the follow camera.
 //              Double tap Shift to dash: a quick burst that costs
 //              stamina, you can't be hurt for a moment (PlayerStats).
@@ -116,6 +117,7 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.Interpolate;   //physics runs 50 times a second, this smooths it for the camera
         col = GetComponent<Collider>();
         stats = GetComponent<PlayerStats>();
         rb.freezeRotation = true; //stop the ball spinning from collisions

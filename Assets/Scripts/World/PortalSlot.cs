@@ -4,12 +4,12 @@ using UnityEngine.UI;
 // goes on the shard pedestal of a locked level portal in the hub (part of the Models/LevelPortal prefab)
 // each locked level has its own massive shard: level 2 the gold one, level 3 the purple one
 // (own profile flags, separate from the boss's portal piece)
-// once the player has the shard, walking up (or clicking the portal) asks them to place it
-// placing it stands the shard on the pedestal and opens the portal
-// theres no level 2 or 3 yet so the open portal doesnt take you anywhere
+// once the player has the shard, coming back to the hub places it by itself:
+// the shard drops onto the pedestal and the portal opens (no pop up to press)
 // updated by Ashar: works for level 2 and 3, shows the placed shard, wires its own place button,
 // plays the portal's Locked/Open animation and the shard's Insert animation (Assets/Animations/Shards),
-// level shards instead of keys, Opens Scene: the level an opened portal loads (Level 2 = Scene 2 Desert)
+// level shards instead of keys, Opens Scene: the level an opened portal loads (Level 2 = Scene 2 Desert),
+// the shard places itself when you arrive in the hub holding it
 public class PortalSlot : MonoBehaviour
 {
     public int level = 2;                // 2 = gold shard, 3 = purple shard
@@ -23,6 +23,7 @@ public class PortalSlot : MonoBehaviour
     public HubPortal hubPortal;
     public string opensScene = "";       // scene the open portal loads (must be in build settings), empty = nothing behind it yet
     public Animator portalAnimator;      // the LevelPortal's animator (Locked bool: dim slow spiral)
+    public float placeDelay = 1f;        // seconds after arriving in the hub before the shard places itself
 
     static readonly int LockedParam = Animator.StringToHash("Locked");
     static readonly int InsertParam = Animator.StringToHash("Insert");
@@ -51,8 +52,8 @@ public class PortalSlot : MonoBehaviour
         else
         {
             SetLocked(true);
-            if (HasShard && approach != null && placePrompt != null)
-                approach.ui = placePrompt;   // ask to place the shard instead of the normal locked pop up
+            if (HasShard)
+                Invoke(nameof(Place), placeDelay);   // back from the level with the shard: it goes in by itself
         }
     }
 
