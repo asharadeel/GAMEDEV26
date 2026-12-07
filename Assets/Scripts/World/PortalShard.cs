@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PortalShard
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ashar
 // Description: A Portal Shard on a sky island (Scene 1). The island's
 //              portal stays locked (dim, slow spiral, no "Use portal?"
@@ -69,6 +69,23 @@ public class PortalShard : MonoBehaviour
             portalAnimator.SetBool(LockedParam, locked);
         if (approach != null)
             approach.SetActive(!locked);
+    }
+
+    // admin panel: put the shard back and lock its portal again
+    public void ResetShard()
+    {
+        collected = false;
+        foreach (Transform child in transform)
+            child.gameObject.SetActive(true);
+        SetLocked(true);
+    }
+
+    public static PortalShard[] All { get { return all.ToArray(); } }
+
+    public static void ResetAll()
+    {
+        foreach (PortalShard s in all.ToArray())
+            s.ResetShard();
     }
 
     // admin panel: open every portal in the scene

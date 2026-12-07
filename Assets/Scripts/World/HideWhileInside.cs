@@ -42,6 +42,13 @@ public class HideWhileInside : MonoBehaviour
             Set(now);
     }
 
+    // switched off (admin panel): show everything again
+    void OnDisable()
+    {
+        if (hide != null)
+            Set(false);
+    }
+
     void Set(bool value)
     {
         inside = value;

@@ -1,8 +1,10 @@
 // ============================================================
 // Title:       AdminPanelSections
-// Version:     1.2
+// Version:     1.3
 // Written by:  Ashar
-// Updated by:  Ashar (v1.2: Go to buttons, fall settings and portal shards for the Scene 1 sky islands)
+// Updated by:  Ashar (v1.2: Go to buttons, fall settings and portal shards for the Scene 1 sky islands,
+//              v1.3: Level 1 section (islands, shards, boss, walls), scene buttons at the top,
+//              sliders have a field to type an exact value)
 // Description: TESTING ONLY. Every control on the admin panel, one
 //              method per dropdown section. The panel is rebuilt on
 //              every scene load, so sections can check what the
@@ -18,7 +20,7 @@
 //                Info(() => "text")                 live grey text
 //                Note("text")                       fixed grey text
 //                Buttons(("Label", () => ...), ...) row of buttons
-//                SliderRow(label, min, max, get, set, format, whole)
+//                SliderRow(label, min, max, get, set, format, whole)   slider + a field to type an exact value
 //                ToggleRow(label, get, set)
 //                FieldRow(label, get, apply, contentType)
 //                CountRow(() => "name: n", ("+1", () => ...), ...)
@@ -82,6 +84,8 @@ public partial class AdminPanel
     void BuildSections()
     {
         InfoSection();
+        SceneSection();
+        Level1Section();
         PlayerSection();
         StatsSection();
         CollisionSection();
@@ -96,7 +100,6 @@ public partial class AdminPanel
         HubGuideSection();
         Level3Section();
         PortalSection();
-        SceneSection();
     }
 
     //level portal keys and the click/hover circles (ShowUIonApproach)
@@ -369,7 +372,7 @@ public partial class AdminPanel
 
         //shortcuts to known spots, only the ones in this scene show
         List<Transform> spots = new List<Transform>();
-        foreach (string spot in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn", "Island2Spot", "Island3Spot", "Island4Spot" })
+        foreach (string spot in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn" })
         {
             GameObject go = GameObject.Find(spot);
             if (go != null)
@@ -393,22 +396,83 @@ public partial class AdminPanel
         }
 
         ToggleRow("Middle click teleports to the mouse", () => clickTeleport, v => clickTeleport = v);
+    }
 
-        //sky islands: falling off sends you back (Scene 1)
-        if (FindFirstObjectByType<FallCatcher>() != null)
+    //level 1 (Scene 1, the sky islands): jump between islands, shards, boss, falling, walls
+    void Level1Section()
+    {
+        if (FindFirstObjectByType<FallCatcher>() == null && PortalShard.Count == 0)
+            return;   //not the sky islands scene
+
+        Header("Level 1 (sky islands)", true);
+        if (!NeedPlayer())
+            return;
+
+        SubHeader("Teleport to");
+        var places = new List<(string label, System.Action onClick)>();
+        foreach (var (label, spot) in new[] { ("Island 1", "PlayerSpawn"), ("Island 2", "Island2Spot"), ("Island 3", "Island3Spot"),
+                                              ("Island 4", "Island4Spot"), ("Boss room", "DoorSpawn") })
         {
-            SubHeader("Falling (sky islands)");
-            ToggleRow("Catch falls", () => FallCatcher.catchFalls, v => FallCatcher.catchFalls = v);
-            SliderRow("Fall damage", 0f, 100f, () => FallCatcher.fallDamage, v => FallCatcher.fallDamage = v, "0", true);
+            GameObject go = GameObject.Find(spot);
+            if (go == null)
+                continue;
+            Transform t = go.transform;
+            places.Add((label, () => TeleportTo(t.position + Vector3.up)));
         }
+        for (int i = 0; i < places.Count; i += 3)
+            Buttons(places.GetRange(i, Mathf.Min(3, places.Count - i)).ToArray());
+        if (places.Count == 0)
+            Note("No island spots in this scene");
 
-        //sky islands: portal shards unlock the island portals (Scene 1)
+        SubHeader("Portal shards (unlock the island portals)");
         if (PortalShard.Count > 0)
         {
-            SubHeader("Portal shards");
             Info(() => "Shards collected: " + PortalShard.CollectedCount() + " / " + PortalShard.Count);
-            Buttons(("Collect all (open portals)", () => PortalShard.CollectAll()));
+            foreach (PortalShard shard in PortalShard.All)
+            {
+                PortalShard s = shard;
+                Buttons(("Unlock portal to " + s.portalName, () => s.Collect()),
+                        ("Go to its shard", () => TeleportTo(s.transform.position + Vector3.up * 1.5f)));
+            }
+            Buttons(("Unlock all", () => PortalShard.CollectAll()), ("Lock all again", () => PortalShard.ResetAll()));
         }
+        else
+        {
+            Note("No portal shards in this scene");
+        }
+
+        SubHeader("Level 2 shard (the boss's drop)");
+        Info(() => "Level 2 shard: " + (P.Portal2Open ? "portal open" : P.HasLevel2Shard ? "have shard" : "not found"));
+        Buttons(("Give Level 2 shard", () => { P.HasLevel2Shard = true; P.Portal2Open = false; ProfileManager.Save(); }),
+                ("Take it away", () => { P.HasLevel2Shard = false; ProfileManager.Save(); }));
+
+        SubHeader("Boss (Plains Guardian)");
+        BossMob boss = FindFirstObjectByType<BossMob>();
+        if (boss != null)
+        {
+            Info(() => boss == null ? "Boss: dead" : "Boss health " + Mathf.CeilToInt(boss.health));
+            SliderRow("Boss health", 1f, 500f, () => boss != null ? boss.health : 0f, v => { if (boss != null) boss.health = Mathf.Max(1f, v); }, "0", true);
+            Buttons(("Kill boss", () => { if (boss != null) boss.TakeDamage(1e9f); }));
+        }
+        else
+        {
+            Note("No boss in this scene");
+        }
+
+        SubHeader("Falling");
+        ToggleRow("Catch falls", () => FallCatcher.catchFalls, v => FallCatcher.catchFalls = v);
+        SliderRow("Fall damage", 0f, 100f, () => FallCatcher.fallDamage, v => FallCatcher.fallDamage = Mathf.Max(0f, v), "0", true);
+
+        SubHeader("Walls and volcano");
+        GameObject edgeWalls = GameObject.Find("EdgeWalls");
+        if (edgeWalls != null)
+            ToggleRow("Invisible island edge walls", () => edgeWalls.activeSelf, v => edgeWalls.SetActive(v));
+        GameObject lavaBorder = GameObject.Find("Lava Border");
+        if (lavaBorder != null)
+            ToggleRow("Boss room lava border", () => lavaBorder.activeSelf, v => lavaBorder.SetActive(v));
+        HideWhileInside reveal = FindFirstObjectByType<HideWhileInside>();
+        if (reveal != null)
+            ToggleRow("Hide the volcano cone in the boss room", () => reveal.enabled, v => reveal.enabled = v);
     }
 
     void CameraSection()
@@ -641,7 +705,7 @@ public partial class AdminPanel
 
     void SceneSection()
     {
-        Header("Scenes and save");
+        Header("Scenes and save", true);
         int count = SceneManager.sceneCountInBuildSettings;
         for (int i = 0; i < count; i += 2)
         {
