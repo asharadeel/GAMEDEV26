@@ -93,6 +93,11 @@ All project content lives in `Assets/`:
 - Run the `.exe` from that folder
 - Note: the Exit button only closes the app in a build, in the editor it just stops Play mode
 
+## Web build (WebGL)
+- The web build lives in `docs/` and is published from `main` by GitHub Pages at https://ashars.co.uk/GAMEDEV26/. Build with File > Build Settings > WebGL into a folder called `WebGL Build`, then copy its contents into `docs/`
+- The page comes from the template `Assets/WebGLTemplates/Trayaurus/` (Player Settings > WebGL > Resolution and Presentation > **Trayaurus**): dark page, game icon and title on top, the game centred and scaled to fit the window (16:10), a loading screen with a progress bar, and a `Full screen` toggle button (it moves to the top right corner of the game while full screen). `TemplateData/icon.png` is a copy of `Images/professorTRAYAURUS.png`
+- To look at it locally: `python -m http.server 8000 --directory docs`, then open `http://localhost:8000` (opening `index.html` straight from disk doesn't work)
+
 # Scenes 
 - Hub (home base)
 - Main Menu (title screen, profiles, tutorial)
