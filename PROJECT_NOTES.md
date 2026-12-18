@@ -18,7 +18,7 @@ All project content lives in `Assets/`:
 - `Materials/` - materials for scene objects. `Level/` has the level materials (Floor, Grass, Path, SpawnPad, TreeTrunk, TreeLeaves, Door, HexFloor, HexWall). Others: (`Baseplate`, `Bullet`, `Gamme Lazer`, `MapWalls`, `Player`, `UV Lazer`, `Wall`)
 - `Animations/` - Animation clips and Animator Controllers (anything that moves on its own uses these, not a script):
   - `Selector/` - `Selector.controller` on the `ShowUIonApproach` root: `Idle` (slow spin, dim glow) and `Active` (faster spin, pulse, bright glow), switched by the `Active` bool that `RadiusUI` sets. A second layer, `Name`, makes the floating name glow gold and grow a little (`Name_Normal` / `Name_Hover`) while the `Hovered` bool is on
-  - `UI/` - `HoverInfo.controller` on `UI/HoverInfoPanel`: `Show` slides and fades the panel in each time it's shown
+  - `UI/` - `HoverInfo.controller` on `UI/HoverInfoPanel`: `Show` slides and fades the panel in each time it's shown. `GeneralButton.controller` on every `UI/Buttons/` template: the Button's Animation transition plays `Normal`, `Highlighted` (grows to 1.05x, `Face/Overlay` lightens), `Pressed` (shrinks to 0.95x, overlay darkens), `Selected` and `Disabled` (faded to 45%). It only touches scale and the overlay, so each template keeps its own colour. Because it sets the scale, resize a button with Width/Height, not Scale
   - `Portal/` - `LevelPortal.controller` on the `LevelPortal` root: `Open` (spiral spins 70 deg/s and pulses, bright glow) and `Locked` (dead: the spiral is black and doesn't turn, no glow), switched by the `Locked` bool that `PortalSlot` sets, and `Completed` (white: the same spin and pulse with the `Materials/PortalSpiralWhite` material on the spiral and a white glow), switched by the `Completed` bool that `HubPortal` sets while its level is finished. Level 1 has no slot, so it stays `Open`
   - `Shards/` - `ShardInsert.controller` on `PlacedShard_2` / `PlacedShard_3` (it moves their `Model` child): `Placed` (turns slowly) and `Insert` (drops onto the pedestal spinning), played by the `Insert` trigger when the level shard is placed
 - `Models/` - 3D models and prefabs
@@ -57,7 +57,10 @@ All project content lives in `Assets/`:
   - `Weapons/` - weapon types and projectiles
   - `World/` - things in the level the player interacts with (doors, hub portals and menu zones)
 - `adminPanel/` - the **admin panel, for testing only** (see adminPanel below). `AdminPanel.cs`, `AdminPanelSections.cs`, `Resources/AdminPanel.prefab`
+- `Fonts/` - `melons/Melons` (big titles), `someone_lovely/Someone Lovely` (headings, handwritten), `typographica/TypoGraphica_demo` (general text). Only used in testZone and the button templates so far, other scenes still use the built-in font. All three are free for personal use only (see each folder's read me). The TypoGraphica demo draws a very thin space and **no punctuation** (`" # $ % & ' ( ) * + , - / : ; < = > ? @ [ ] ^ _`), so text in it uses double spaces and no symbols until the full version is bought
 - `UI/` - UI prefabs
+  - `Buttons/` - button templates. `GeneralButton` is the base: a chunky rounded button (320x68): the root `Image` is the dark bottom edge, `Face` (inset 6px from the bottom) the colour, `Face/Rim` a light strip on top, `Face/Overlay` the hover/press tint, and a white `Label` (legacy Text in TypoGraphica, Best Fit, outline). Hover, press and disabled come from `Animations/UI/GeneralButton` (unscaled time, so they work while paused). The others are prefab variants of it, so a change to `GeneralButton` reaches them all: `Confirm` (green), `Danger` (red), `Secondary` (grey, e.g. Back/Close), `Gold` (Buy), `Small` (180x46), `Square` (68x68, e.g. X). Copy one into a menu, then change its `Label` text and `OnClick` on the copy. To recolour, change `Face` and the root `Image` (darker) on the copy
+    - `Buttons/Actions/` - ready-made buttons for common actions, each a prefab variant of a template (so changing the template changes them too): `Button Enter`, `Exit`, `Click`, `Pick Up` (`E  PICK UP`), `Interact` (square `E`), `Play`, `Start`, `Resume`, `Quit`, `Close`, `Back`, `Cancel`, `Yes`, `No`, `Next`, `Previous`, `Open`, `Use`, `Eat`, `Drop`, `Equip`, `Buy`, `Sell`, `Upgrade`, `Craft`, `Talk`, `Retry`, `Respawn`, `Settings`. Green = go/confirm, red = leave/danger, grey = back/close, gold = money/pick up, purple = everything else. Drag one into a scene and set its `OnClick`
   - `MobHealthBar` - health bar shown above mobs
   - `GeneralPopUpWindow` - standard pop-up: centred box with a title, one action button and a Close button. The action button (`Play`) is a fixed 400x100, centred, so it can't shrink to nothing on wide or short screens (it used to stretch with the window). Already has `InactiveOnStart` and `OverlayUI`. Use it as a menu's `Frame` for prompts (see UI POLICY in `AUTOMATIONS.md`)
   - `GeneralTextWindow` - standard full-screen text window: Title bar, scrolling content (heading + body text), Close button. Use it as a menu's `Frame` (see UI POLICY in `AUTOMATIONS.md`)
@@ -88,6 +91,7 @@ All project content lives in `Assets/`:
   - 2: `Scene 1 Plains`
   - 3: `Scene 2 Desert` (Level 2, it was `Scene 3 Desert` / Level 3 before. Everything loads scenes by name)
   - 4: `Tutorial` (a copy of Scene 1 Plains as it was before the islands, using the `Models/Tutorial/` prefabs)
+- `testZone` is **not** in Build Settings on purpose (editor only, not in the web build). Open it from `Assets/Scenes`
 - Any new scene must be added here or it can't be loaded by name
 - Pick the platform (Windows), click **Build** choose an output folder
 - Run the `.exe` from that folder
@@ -99,13 +103,25 @@ All project content lives in `Assets/`:
 - To look at it locally: `python -m http.server 8000 --directory docs`, then open `http://localhost:8000` (opening `index.html` straight from disk doesn't work)
 
 # Scenes 
+
 - Hub (home base)
 - Main Menu (title screen, profiles, tutorial)
 - Scene 1: Sky islands (Level 1)
 - Scene 2: Desert (Level 2)
 - Tutorial (copy of Scene 1 Plains before the islands)
+- testZone (editor only, not in Build Settings: every prefab on a baseplate)
 
 Scene Descriptions:
+
+testZone:
+- A test area for building and checking prefabs. A grey `Baseplate` (`Materials/TestZoneBaseplate`) with every prefab in the project on it, so they can be looked at together
+- Press Play to look around: `Main Camera` has `TestZoneCamera` (right click + mouse look, WASD fly, Space/Ctrl up/down, Shift faster, scroll forward/back)
+- `TestZoneUI` (screen-space canvas): `TestZoneMenu` container (with `HideUIToggle`, **H** hides/shows its `Frame`) > `Frame` > `PrefabList` on the left (every prefab as a `GeneralButton Small`: UI prefabs first, then the world prefabs grouped by folder; click one to fly the camera to it; `OVERVIEW` flies back) and `ButtonTemplates` on the right (a `BUTTONS` scroll list: `Templates` then `Actions`, each button with its prefab name). `Hint` at the bottom stays on so you can see how to bring the UI back
+- `UI Prefabs`: each UI prefab on its own upright board (a world-space Canvas, 1920x1080 at 0.005 scale, name on top) in tiered rows at the back. The first board, `Button templates`, has one of each button template; the second, `Action buttons`, has every `Buttons/Actions/` prefab with its name. Small cards are centred and shown at 2.5x. Some boards look empty because those prefabs fill themselves in at runtime (`AbilityCard`, `InventoryCard`, `ShopItemCard`). `AdminPanel` has no board: it builds itself in every scene (press P) and would turn its board into a full-screen cover
+- `World Prefabs`: every non-UI prefab sat on the plate in rows by size, its folder/name written on the floor in front. The huge `WallBlocks` (50 m) stand in their own area to the right
+- Has a camera, a sun and an `EventSystem`, but no player. Mobs, spawners and windows with `InactiveOnStart` will act as they would in a level when you press Play
+- Fonts: panel titles in Melons, headings (group names, board names) in Someone Lovely, everything else in TypoGraphica
+- When a new prefab is made, add a copy here
 
 Hub:
 - Home base, a cave you walk around in, built from the hub diagram (`Structure/HubCave`, models in `Models/Cave` and `Models/General`): a head chamber at the top with three narrow pathways, one per level portal (Level 1, 2, 3), that run on past the portal, bend away and fade to black so they look endless, a middle chamber with Shop, Inventory and the Welcome stall on the left and Blacksmith and Skill Tree on the right, and a narrow corridor down to the bedroom, a round room of its own with the bed, furniture and the exit door. Wall torches, room lights and cave decor are under `HubCave`. `Level3Portal` is lit by `Scene3Light`
@@ -359,6 +375,7 @@ All weapons are assets (see Weapons and Items below).
 ## Scripts/UI/
 Button scripts go on a Button and hook into its click automatically (no need to use the On Click list).
 - `OpenScene.cs` - loads a scene, picked from a dropdown of scenes in Build Settings
+- `HideUIToggle.cs` - press H (`GameInput.HideUI`) to hide and show UI. Goes on a menu's container (always on), switches its `Targets` (the Frames) off and on. `shown` is static (admin panel). Used by testZone's `TestZoneMenu`
 - `HoverInfo.cs` - on the Hub's `HoverInfo` container (Canvas). Shows its `Frame` (a `UI/HoverInfoPanel` copy: top right, under the coins, dark box with no border, `Title` + `Description`) while a `RadiusUI` circle is hovered. Stays `HoverInfo.linger` (1.5) seconds after the mouse leaves, hides at once when the player walks up or a menu opens. Scenes without one just don't show it
 - `VersionLabel.cs` - version tracking: small text in the bottom left corner of every scene, `v1.0.1 | P for admin panel` (the hint only shows while the admin panel is running). Reads `Assets/Resources/Version.txt`. Spawns by itself, nothing to place
 - `ExitGame.cs` - closes the game (stops Play mode in the editor)
@@ -522,6 +539,9 @@ Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
 ## Scripts/Models/
 - `StreetLight.cs` - on the `StreetLight` prefab. Keeps it on all the time: the `Bulb` glows (emission, `Glow Colour` white) and its point light is on (white, range 10, intensity 2)
 
+## Scripts/TestZone/
+- `TestZoneCamera.cs` - the free camera in the testZone scene (no player there). Right click + mouse to look, WASD to fly, Space/Ctrl up/down, Shift x3 speed, scroll forward/back. `FocusOn(target)` glides over to a prefab (the prefab list buttons call it), `Overview()` glides back to the start. `flySpeed` is static (admin panel)
+
 ## Scripts/Generic/
 - `OnClickMoveToPos.cs` - on a Button: moves the player (tagged `Player`) to `Target`'s position when clicked. Used by the Enter Building pop-up's Enter button
 - `LowPoly.cs` - shared helpers for models and effects made in code (the raygun, lazer bolts and hits): `LowPolyMesh` builds flat-shaded meshes from boxes, n-sided prisms, rings and icospheres (one submesh per colour), `LowPolyFx` makes lit materials, unlit glow materials, parts and square particle systems. Glow, trails and particles use `Sprites/Default`, which is always in the build
@@ -542,6 +562,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - Player: **Smooth movement** toggle (the player's body is smoothed between physics steps, `PlayerController` turns it on at the start; off = how it was before)
   - Portals and level shards > **Turn on Level 2 now**: opens the Level 2 portal (in the Hub it opens straight away, no shard or reload needed)
   - Portals and level shards > **Finished levels (white portals)**: Level 1 finished, Level 2 finished toggles (the portal changes straight away)
+  - **Test zone** (testZone scene only, open by default): controls reminder, fly speed, prefab list shown (same as H), back to the overview
   - **Scenes and save** (second from the top, open by default): load any scene in Build Settings, reload, save profile now. Hub start screen: show it again (reloads the Hub), skip it, camera spin speed
   - **Level 1 (sky islands)** (Scene 1 only, open by default): teleport to Island 1, 2, 3, 4 or the boss room; portal shards: how many are collected, unlock each island portal on its own, go to its shard, unlock all, lock all again; give/take the Level 2 shard; the Plains boss's health (slider or typed) and Kill boss; catch falls on/off and fall damage; the invisible edge walls, the boss room's lava border and hiding the volcano cone on/off
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity

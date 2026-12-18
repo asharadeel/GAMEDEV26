@@ -87,6 +87,7 @@ public partial class AdminPanel
         InfoSection();
         SceneSection();
         Level1Section();
+        TestZoneSection();
         PlayerSection();
         StatsSection();
         CollisionSection();
@@ -101,6 +102,19 @@ public partial class AdminPanel
         HubGuideSection();
         Level3Section();
         PortalSection();
+    }
+
+    //testZone scene only: the free camera and the prefab list UI
+    void TestZoneSection()
+    {
+        if (TestZoneCamera.Instance == null)
+            return;   //not the testZone scene
+
+        Header("Test zone", true);
+        Info(() => "Right click + mouse: look, WASD: fly, Space/Ctrl: up/down, Shift: faster, H: hide UI");
+        SliderRow("Fly speed", 2f, 60f, () => TestZoneCamera.flySpeed, v => TestZoneCamera.flySpeed = v, "0");
+        ToggleRow("Prefab list and button templates shown (H)", () => HideUIToggle.shown, v => HideUIToggle.shown = v);
+        Buttons(("Back to the overview", () => TestZoneCamera.Instance.Overview()));
     }
 
     //opens the Level 2 portal: in the Hub the shard drops in and the portal opens straight away, elsewhere it's saved for the next Hub visit
