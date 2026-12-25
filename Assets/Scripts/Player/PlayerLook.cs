@@ -1,22 +1,25 @@
 // ============================================================
 // Title:       PlayerLook
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ashar
+// Updated by:  Ashar (v1.1: Wear picks one by id, everyone showing the
+//              look updates by themselves, for the Customise menu)
 // Description: What the professor looks like: hair colour, glasses,
 //              shirt colour, lab coat colour and backpack.
 //              Everything is a list on the Player_Model prefab, so a
 //              new colour or model is a new row there, no code.
 //              The choices are saved on the profile by id. The shirt
 //              takes the profile's colour.
-//              Next(...) goes to the next option (the admin panel
-//              uses it, a customise menu can too).
+//              Wear(...) picks one (the Hub's Customise menu, CustomiseUI),
+//              Next(...) goes to the next one (the admin panel).
 // ============================================================
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 //one hair or coat colour
-[System.Serializable]
+[Serializable]
 public class LookColour
 {
     public string id;
@@ -25,7 +28,7 @@ public class LookColour
 }
 
 //one pair of glasses or backpack
-[System.Serializable]
+[Serializable]
 public class LookModel
 {
     public string id;
@@ -59,10 +62,19 @@ public class PlayerLook : MonoBehaviour
     //copies so the material files dont change
     private readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
 
+    //every PlayerLook and the customise menu listen to this
+    public static event Action Changed;
+
     //starting procedures
-    void Start()
+    void OnEnable()
     {
+        Changed += Apply;
         Apply();
+    }
+
+    void OnDisable()
+    {
+        Changed -= Apply;
     }
 
     void OnDestroy()
@@ -77,10 +89,18 @@ public class PlayerLook : MonoBehaviour
         PlayerProfile p = ProfileManager.Profile;
         Tint(hairMaterial, Find(hair, p.GetLook(LookPart.Hair)).colour);
         Tint(coatMaterial, Find(coats, p.GetLook(LookPart.Coat)).colour);
-        Tint(glassesMaterial, Wear(glasses, p.GetLook(LookPart.Glasses)).colour);
-        Wear(backpacks, p.GetLook(LookPart.Backpack));
+        Tint(glassesMaterial, Show(glasses, p.GetLook(LookPart.Glasses)).colour);
+        Show(backpacks, p.GetLook(LookPart.Backpack));
         if (ProfileManager.HasProfile)
             Tint(shirtMaterial, p.BallColour);
+    }
+
+    //wear one and save it
+    public static void Wear(LookPart part, string id)
+    {
+        ProfileManager.Profile.SetLook(part, id);
+        ProfileManager.Save();
+        Changed?.Invoke();
     }
 
     public void SetShirt(Color colour)
@@ -96,19 +116,33 @@ public class PlayerLook : MonoBehaviour
         List<string> ids = Ids(part);
         if (ids.Count == 0)
             return;
-        p.SetLook(part, ids[(ids.IndexOf(p.GetLook(part)) + 1) % ids.Count]);
-        Apply();
+        Wear(part, ids[(ids.IndexOf(p.GetLook(part)) + 1) % ids.Count]);
     }
 
     public string NameOf(LookPart part)
     {
-        string id = ProfileManager.Profile.GetLook(part);
+        return NameOf(part, ProfileManager.Profile.GetLook(part));
+    }
+
+    public string NameOf(LookPart part, string id)
+    {
         switch (part)
         {
             case LookPart.Hair: return Find(hair, id).displayName;
             case LookPart.Coat: return Find(coats, id).displayName;
             case LookPart.Glasses: return Find(glasses, id).displayName;
             default: return Find(backpacks, id).displayName;
+        }
+    }
+
+    public Color ColourOf(LookPart part, string id)
+    {
+        switch (part)
+        {
+            case LookPart.Hair: return Find(hair, id).colour;
+            case LookPart.Coat: return Find(coats, id).colour;
+            case LookPart.Glasses: return Find(glasses, id).colour;
+            default: return Find(backpacks, id).colour;
         }
     }
 
@@ -141,7 +175,7 @@ public class PlayerLook : MonoBehaviour
         return options.Length > 0 ? options[0] : new LookModel();
     }
 
-    static LookModel Wear(LookModel[] options, string id)
+    static LookModel Show(LookModel[] options, string id)
     {
         LookModel picked = Find(options, id);
         foreach (LookModel m in options)

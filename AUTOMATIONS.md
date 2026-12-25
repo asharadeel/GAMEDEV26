@@ -89,7 +89,7 @@ Canvas
 |---|---|---|
 | Scene 1 Plains | `EscMenu` (no OverlayUI yet, Ashar is working on it), `PlayerUI` (HUD container) | `AchievementsPanel`, `AchievementBanner` (directly under Canvas, owned by Davud) |
 | Main Menu | `Tutorial` (GeneralTileWindow, 8 steps), `ProfileSelect` (GeneralTextWindow + `ProfileSelectUI` on the container), `PasskeyPopup`, `DeletePopup`, `EditPopup` (GeneralPopUpWindow) | `MainMenu` (always shown, no Frame needed) |
-| Hub | `StoreUI` (`GeneralSelectorUI` + `TabSelector`, `ShopPopups` on the container), `BuyPopup`, `RefundPopup`, `UpgradePopup` (GeneralPopUpWindow, + `WeaponUpgradeUI` on the container), `LockedMessage` (+ OverlayUI), `IntroMenu` (GeneralTextWindow, + OverlayUI), `InventoryMenu` (GeneralSelectorUI copy, 3 tabs with `InventoryCard` grids), `SkillTreeMenu` (GeneralPopUpWindow full screen + `SkillTreeUI` on the container, nodes drawn from the ability assets), `Scene1Prompt` (pop-up "Enter Scene 1?" with a Play button) | `ShopMenu`: **someone else is working on it, don't change it** without asking |
+| Hub | `StoreUI` (`GeneralSelectorUI` + `TabSelector`, `ShopPopups` on the container), `BuyPopup`, `RefundPopup`, `UpgradePopup` (GeneralPopUpWindow, + `WeaponUpgradeUI` on the container), `LockedMessage` (+ OverlayUI), `IntroMenu` (GeneralTextWindow, + OverlayUI), `InventoryMenu` (GeneralSelectorUI copy, 3 tabs with `InventoryCard` grids), `CustomiseMenu` (GeneralPopUpWindow full screen, `CustomiseUI` on the Frame, a `LookOption` per choice), `SkillTreeMenu` (GeneralPopUpWindow full screen + `SkillTreeUI` on the container, nodes drawn from the ability assets), `Scene1Prompt` (pop-up "Enter Scene 1?" with a Play button) | `ShopMenu`: **someone else is working on it, don't change it** without asking |
 
 
 ---
@@ -339,6 +339,7 @@ Everything is a list on `PlayerLook`, on `Assets/Models/Player/Player_Model.pref
 - **New hair or coat colour:** add a row under `Hair` / `Coats`: `id` (lowercase, unique, never change it later, saves use it), `displayName`, `colour`
 - **New glasses or backpack:** model it to `MODELS.md` around the professor (`Professor.fbx`, bone `Head` or `Chest`), put it in the prefab under that bone, switched off, and add a row under `Glasses` / `Backpacks` with it as `model`. Glasses' frames use the `PlayerGlasses` material and take the row's `colour`
 - **Shirt:** always the profile's colour, picked on the Main Menu
+- **Customise menu (Hub):** add a copy of `Assets/UI/LookOption` to the matching `CustomiseMenu/Frame/Panel/<part>/Options`, set `Part` and `Id`, and `Face/Picture`: `Images/Look/Hair` (with `Face/Under` on) or `Coat` for colours, or a new 256x256 picture for glasses and backpacks. A row fits 5
 - New options show up on the admin panel by themselves
 
 # Adding Mobs
