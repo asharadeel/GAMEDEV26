@@ -71,7 +71,14 @@ Controls use the Input System package, all set up in `Assets/Scripts/Input/GameI
 - `Assets/Data`: ScriptableObjects for items, weapons, mobs and abilities
 - `Assets/Models`, `Assets/UI`, `Assets/Materials`: prefabs, reusable UI windows and the shared material palette
 
-Only Unity's built-in assets are used: primitives, the built-in font and built-in UI sprites.
+Apart from the assets below, everything is our own or built into Unity (primitives, the built-in font and built-in UI sprites).
+
+## Third-Party Assets
+
+| Asset | Source | Licence | Used in |
+|---|---|---|---|
+| Nature Starter Kit 2 (trees, bushes, grass and ground textures) | [Unity Asset Store](https://assetstore.unity.com/packages/3d/environments/nature-starter-kit-2-52977) | Standard Unity Asset Store EULA | Scene 1 Plains (planned, not imported yet) |
+| Melons, Someone Lovely and TypoGraphica (demo) fonts | `Assets/Fonts` (each font's read-me is in its folder) | Personal use only | testZone and the button prefabs in `Assets/UI/Buttons` |
 
 ## Version Tracking
 

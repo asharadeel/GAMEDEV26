@@ -114,14 +114,13 @@ All project content lives in `Assets/`:
 Scene Descriptions:
 
 testZone:
-- A test area for building and checking prefabs. A grey `Baseplate` (`Materials/TestZoneBaseplate`) with every prefab in the project on it, so they can be looked at together
-- Press Play to look around: `Main Camera` has `TestZoneCamera` (right click + mouse look, WASD fly, Space/Ctrl up/down, Shift faster, scroll forward/back)
-- `TestZoneUI` (screen-space canvas): `TestZoneMenu` container (with `HideUIToggle`, **H** hides/shows its `Frame`) > `Frame` > `PrefabList` on the left (every prefab as a `GeneralButton Small`: UI prefabs first, then the world prefabs grouped by folder; click one to fly the camera to it; `OVERVIEW` flies back) and `ButtonTemplates` on the right (a `BUTTONS` scroll list: `Templates` then `Actions`, each button with its prefab name). `Hint` at the bottom stays on so you can see how to bring the UI back
-- `UI Prefabs`: each UI prefab on its own upright board (a world-space Canvas, 1920x1080 at 0.005 scale, name on top) in tiered rows at the back. The first board, `Button templates`, has one of each button template; the second, `Action buttons`, has every `Buttons/Actions/` prefab with its name. Small cards are centred and shown at 2.5x. Some boards look empty because those prefabs fill themselves in at runtime (`AbilityCard`, `InventoryCard`, `ShopItemCard`). `AdminPanel` has no board: it builds itself in every scene (press P) and would turn its board into a full-screen cover
-- `World Prefabs`: every non-UI prefab sat on the plate in rows by size, its folder/name written on the floor in front. The huge `WallBlocks` (50 m) stand in their own area to the right
-- Has a camera, a sun and an `EventSystem`, but no player. Mobs, spawners and windows with `InactiveOnStart` will act as they would in a level when you press Play
-- Fonts: panel titles in Melons, headings (group names, board names) in Someone Lovely, everything else in TypoGraphica
-- When a new prefab is made, add a copy here
+- A test area for building and checking prefabs: you walk round a grey `Baseplate` (`Materials/TestZoneBaseplate`) as the `Player` (a copy of the Hub's, with its `Main Camera`), and look at UI prefabs in a browser over the screen
+- `TestZoneUI` (screen-space overlay canvas) > `TestZoneBrowser` container (script) > `Frame` (with `OverlayUI`, so the player stops while it's open). It opens when the scene starts. It's a border round the screen: `Top Bar` (previous, name, next, `ROAM` to close), `List` on the left, `Bottom Bar` (smaller, bigger, fit, real size), and the `Viewer` in the middle
+- **ROAM** or **H** closes the browser; **H** or the `OPEN BROWSER` button (top left) opens it again. `Roam Hint` shows the walking controls while it's closed
+- `All buttons` is every button template and action button on one page. Each UI prefab gets its own page at its real size (1920x1080 for full-screen menus): drag or scroll to move, Ctrl + scroll to zoom. Previews are for looks only, their scripts are taken off, so `QUIT GAME`, `RETURN TO HUB` etc. do nothing. `AdminPanel` isn't listed, it builds itself in every scene (press P)
+- `World Prefabs`: every non-UI prefab sat on the plate in rows by size, grouped by folder (`Labels` holds the names on the floor). Picking one in the list closes the browser and stands you next to it. The huge `WallBlocks` (50 m) stand in their own area to the right. These are display copies: our scripts and trigger colliders are off and rigidbodies are kinematic, so mobs don't attack and pickups, portals and spawners don't go off. To test one working, drag a fresh copy in
+- New prefab: UI ones go in the `TestZoneBrowser` component's lists (right click it > **Find all prefabs** fills them in), world ones are dropped in a group under `World Prefabs`. The list is made from these when you press Play
+- Fonts: the `TEST ZONE` title in Melons, headings and the page name in Someone Lovely, everything else in TypoGraphica
 
 Hub:
 - Home base, a cave you walk around in, built from the hub diagram (`Structure/HubCave`, models in `Models/Cave` and `Models/General`): a head chamber at the top with three narrow pathways, one per level portal (Level 1, 2, 3), that run on past the portal, bend away and fade to black so they look endless, a middle chamber with Shop, Inventory and the Welcome stall on the left and Blacksmith and Skill Tree on the right, and a narrow corridor down to the bedroom, a round room of its own with the bed, furniture and the exit door. Wall torches, room lights and cave decor are under `HubCave`. `Level3Portal` is lit by `Scene3Light`
@@ -375,7 +374,6 @@ All weapons are assets (see Weapons and Items below).
 ## Scripts/UI/
 Button scripts go on a Button and hook into its click automatically (no need to use the On Click list).
 - `OpenScene.cs` - loads a scene, picked from a dropdown of scenes in Build Settings
-- `HideUIToggle.cs` - press H (`GameInput.HideUI`) to hide and show UI. Goes on a menu's container (always on), switches its `Targets` (the Frames) off and on. `shown` is static (admin panel). Used by testZone's `TestZoneMenu`
 - `HoverInfo.cs` - on the Hub's `HoverInfo` container (Canvas). Shows its `Frame` (a `UI/HoverInfoPanel` copy: top right, under the coins, dark box with no border, `Title` + `Description`) while a `RadiusUI` circle is hovered. Stays `HoverInfo.linger` (1.5) seconds after the mouse leaves, hides at once when the player walks up or a menu opens. Scenes without one just don't show it
 - `VersionLabel.cs` - version tracking: small text in the bottom left corner of every scene, `v1.0.1 | P for admin panel` (the hint only shows while the admin panel is running). Reads `Assets/Resources/Version.txt`. Spawns by itself, nothing to place
 - `ExitGame.cs` - closes the game (stops Play mode in the editor)
@@ -540,7 +538,7 @@ Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
 - `StreetLight.cs` - on the `StreetLight` prefab. Keeps it on all the time: the `Bulb` glows (emission, `Glow Colour` white) and its point light is on (white, range 10, intensity 2)
 
 ## Scripts/TestZone/
-- `TestZoneCamera.cs` - the free camera in the testZone scene (no player there). Right click + mouse to look, WASD to fly, Space/Ctrl up/down, Shift x3 speed, scroll forward/back. `FocusOn(target)` glides over to a prefab (the prefab list buttons call it), `Overview()` glides back to the start. `flySpeed` is static (admin panel)
+- `TestZoneBrowser.cs` - the prefab browser in testZone. Makes the list and pages from `uiPrefabs`, `buttonTemplates`, `actionButtons` and the groups under `worldPrefabs`. `SetOpen` / `Open` / `Roam`, `Show(page)`, `Next` / `Previous`, `SetZoom` / `Fit` / `RealSize`, `GoTo(target)` stands the player next to a world prefab, `BackToStart()`. H (`GameInput.HideUI`) opens and closes it
 
 ## Scripts/Generic/
 - `OnClickMoveToPos.cs` - on a Button: moves the player (tagged `Player`) to `Target`'s position when clicked. Used by the Enter Building pop-up's Enter button
@@ -562,7 +560,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - Player: **Smooth movement** toggle (the player's body is smoothed between physics steps, `PlayerController` turns it on at the start; off = how it was before)
   - Portals and level shards > **Turn on Level 2 now**: opens the Level 2 portal (in the Hub it opens straight away, no shard or reload needed)
   - Portals and level shards > **Finished levels (white portals)**: Level 1 finished, Level 2 finished toggles (the portal changes straight away)
-  - **Test zone** (testZone scene only, open by default): controls reminder, fly speed, prefab list shown (same as H), back to the overview
+  - **Test zone** (testZone scene only, open by default): controls reminder, prefab browser open (same as H), back to the start
   - **Scenes and save** (second from the top, open by default): load any scene in Build Settings, reload, save profile now. Hub start screen: show it again (reloads the Hub), skip it, camera spin speed
   - **Level 1 (sky islands)** (Scene 1 only, open by default): teleport to Island 1, 2, 3, 4 or the boss room; portal shards: how many are collected, unlock each island portal on its own, go to its shard, unlock all, lock all again; give/take the Level 2 shard; the Plains boss's health (slider or typed) and Kill boss; catch falls on/off and fall damage; the invisible edge walls, the boss room's lava border and hiding the volcano cone on/off
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity
