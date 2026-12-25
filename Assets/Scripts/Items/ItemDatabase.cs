@@ -1,9 +1,9 @@
 // ============================================================
 // Title:       ItemDatabase
-// Version:     2.2
+// Version:     2.4
 // Written by:  Ashar
 // Updated by:  Ali (v2.1: abilities)
-//              Ashar (v2.2: ores and armour)
+//              Ashar (v2.2: ores and armour, v2.3: glow effects, v2.4: mobs)
 // Description: The list of every item in the game, split by type.
 //              The save file only stores item ids ("lazer",
 //              "beans"...), so the game uses this to turn an id
@@ -35,7 +35,16 @@ public class ItemDatabase : ScriptableObject
     public List<OreData> ores = new List<OreData>();
     public List<ArmorData> armor = new List<ArmorData>();
 
-    //INSTANCE
+    [Header("Effects (Models/Effects)")]
+    public GameObject foodGlow;      //green, for food and drink
+    public GameObject oreGlow;       //purple, for ores
+    public GameObject releaseGlow;   //red, round the player on a shot
+
+    [Header("Mobs (admin panel spawns them)")]
+    public List<MobData> mobs = new List<MobData>();
+    public GameObject mobHealthBar;
+
+    //instance
     private static ItemDatabase instance;
 
     public static ItemDatabase Instance
@@ -48,7 +57,7 @@ public class ItemDatabase : ScriptableObject
         }
     }
 
-    //LOOKUPS
+    //lookups
     public List<ItemData> AllItems()
     {
         List<ItemData> all = new List<ItemData>();

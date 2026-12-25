@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Juice
   coinCost: 12
   levelRequired: 1
+  icon: {fileID: 21300000, guid: 849c9b322cdd28645a186c1539224379, type: 3}
   model: {fileID: 919132149155446097, guid: 8132747b4af138241b0b88ed9c47ddb6, type: 3}
   spawnsInLevels: 1
   hunger: 0

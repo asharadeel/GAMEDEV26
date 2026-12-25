@@ -1,12 +1,14 @@
 // ============================================================
 // Title:       LazerBolt
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ali
-// Description: What a raygun shot looks like. Projectile.AttachBolt
-//              hides the lazer's own model (its collider still does
-//              the hitting) and this follows it instead: a low-poly
+// Updated by:  Ashar (v1.1: goes round the lazer's own model instead of hiding it,
+//              sparks fly off behind it and it lights up the ground)
+// Description: The glow round a raygun shot. Projectile.AttachBolt
+//              adds it and it follows the lazer's own model: a low-poly
 //              energy bolt with a white-hot core inside a shimmering
-//              glow in the lazer's colour, and a light trail behind it.
+//              glow in the lazer's colour, sparks and a light trail
+//              behind it, and a light on what it flies past.
 //              When the shot ends the bolt disappears but the trail
 //              fades out on its own.
 //              Every lazer uses this same look, tinted to its colour.
@@ -27,6 +29,8 @@ public class LazerBolt : MonoBehaviour
     private Transform shell;
     private GameObject coreObj;
     private TrailRenderer trail;
+    private ParticleSystem sparks;
+    private Light glow;
     private float size = 1f;
     private bool ended;
     private float destroyAt;
@@ -83,6 +87,27 @@ public class LazerBolt : MonoBehaviour
         trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         trail.receiveShadows = false;
         trail.Clear();
+
+        //sparks left hanging in the air behind it
+        sparks = LowPolyFx.MakeParticles("Sparks", transform, new Vector3(0f, 0f, -0.2f));
+        var m = sparks.main;
+        m.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.4f);
+        m.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 1.2f);
+        m.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.08f);
+        m.startColor = new ParticleSystem.MinMaxGradient(colour, Color.Lerp(colour, Color.white, 0.6f));
+        var shape = sparks.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.05f;
+        var e = sparks.emission;
+        e.rateOverDistance = 2.5f;
+
+        //lights up what it flies past
+        glow = gameObject.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = colour;
+        glow.range = 3f;
+        glow.intensity = 1.6f;
+        glow.shadows = LightShadows.None;
     }
 
     GameObject MakeMeshObject(string name, Mesh mesh, Material mat)
@@ -148,6 +173,8 @@ public class LazerBolt : MonoBehaviour
         shell.gameObject.SetActive(false);
         coreObj.SetActive(false);
         trail.emitting = false;
-        destroyAt = Time.time + TrailTime + 0.05f;
+        glow.enabled = false;
+        sparks.Stop();
+        destroyAt = Time.time + 0.45f;
     }
 }

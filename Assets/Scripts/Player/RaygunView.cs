@@ -1,7 +1,9 @@
 // ============================================================
 // Title:       RaygunView
-// Version:     1.0
+// Version:     1.2
 // Written by:  Ali
+// Updated by:  Ashar (v1.1: the professor holds it in both hands (PlayerModel), so its own little hand is gone,
+//              v1.2: is a HeldGun, so the player can hold other guns too)
 // Description: The raygun the player holds while the shooter (slot 1)
 //              is selected. PlayerCombat makes it when the scene starts.
 //              The model is built here from low-poly flat-shaded parts
@@ -10,8 +12,7 @@
 //              glass energy tubes on top, a pressure dial on the back,
 //              a hex barrel with gold coil rings, three emitter prongs
 //              with glowing tips, glowing vent slits and capacitor beads.
-//              A small hand holds it at the player's side and it turns
-//              to follow the aim.
+//              The player model holds it and it turns to follow the aim.
 //              Animations (all in code): equip / put away, idle bob and
 //              walking sway, recoil kick on every shot with the coil
 //              rings spinning up, and a reload where the tubes drain,
@@ -27,7 +28,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RaygunView : MonoBehaviour
+public class RaygunView : HeldGun
 {
     //COLOURS (MODELS.md: saturated but earthy, bright accents on small parts)
     static readonly Color MetalLight = new Color32(0xA8, 0xA8, 0xA0, 0xFF);
@@ -39,9 +40,8 @@ public class RaygunView : MonoBehaviour
 
     //HOLD POSE (relative to the player, in metres, ball = 1 m)
     const float Size = 1.12f;           //whole model scale
-    const float SideOffset = 0.66f;     //out to the player's right
-    const float ForwardOffset = 0.1f;
-    const float HeightOffset = -0.05f;
+    static readonly Vector3 RightGripSpot = new Vector3(0f, -0.13f, -0.17f);   //where the hands go on the gun
+    static readonly Vector3 LeftGripSpot = new Vector3(-0.02f, -0.06f, 0.2f);
     const float TurnSharpness = 18f;    //how fast it follows the aim
 
     //ANIMATION
@@ -54,7 +54,6 @@ public class RaygunView : MonoBehaviour
     //who's holding it
     private PlayerCombat combat;
     private Rigidbody playerBody;
-    private float playerRadius = 0.5f;
 
     //parts
     private Transform pose;             //root of everything that animates
@@ -96,9 +95,6 @@ public class RaygunView : MonoBehaviour
         RaygunView view = go.AddComponent<RaygunView>();
         view.combat = owner;
         view.playerBody = owner.GetComponent<Rigidbody>();
-        Collider col = owner.GetComponent<Collider>();
-        if (col != null)
-            view.playerRadius = col.bounds.extents.x;
         view.Build();
         return view;
     }
@@ -187,11 +183,6 @@ public class RaygunView : MonoBehaviour
         foreach (float z in new[] { 0.31f, 0.39f, 0.47f })
             ringMesh.Ring(6, 0.066f, 0.09f, z - 0.012f, z + 0.012f, Vector3.zero, 0, 30f);
         LowPolyFx.MakePart("Rings", rings, ringMesh, new[] { LowPolyFx.Lit(Gold) });
-
-        //HAND holding the grip
-        LowPolyMesh hand = new LowPolyMesh(1);
-        hand.Ico(new Vector3(0f, -0.11f, -0.11f), 0.1f, 0);
-        LowPolyFx.MakePart("Hand", pose, hand, new[] { LowPolyFx.Lit(combat.fistColour) });
 
         //GLOWING PARTS: unlit so they read as light, all share one material that takes the lazer colour
         glowMat = new Material(LowPolyFx.ParticleShader());
@@ -315,7 +306,7 @@ public class RaygunView : MonoBehaviour
     }
 
     //EVENTS FROM PLAYERCOMBAT
-    public void OnFire(Color lazerColour, float timeBetweenShots)
+    public override void OnFire(Color lazerColour, float timeBetweenShots)
     {
         SetGlow(lazerColour);
         recoil = 1f;
@@ -329,7 +320,7 @@ public class RaygunView : MonoBehaviour
         sparks.Emit(Mathf.Clamp(Mathf.RoundToInt(10f * Mathf.Clamp01(timeBetweenShots * 3f)) + 4, 4, 12));
     }
 
-    public void OnReload(float seconds)
+    public override void OnReload(float seconds)
     {
         reloading = true;
         reloadStart = Time.time;
@@ -338,7 +329,7 @@ public class RaygunView : MonoBehaviour
     }
 
     //called every frame by PlayerCombat
-    public void SetState(bool show, Vector3 aimDirection, float ammoLeft, Color lazerColour)
+    public override void SetState(bool show, Vector3 aimDirection, float ammoLeft, Color lazerColour)
     {
         equipped = show;
         ammo = Mathf.Clamp01(ammoLeft);
@@ -350,13 +341,32 @@ public class RaygunView : MonoBehaviour
 
     private Vector3 targetAim = Vector3.forward;
 
-    //where shots should start: the muzzle, at the player's height so they fly flat
-    public bool Ready
+    //FOR THE PLAYER MODEL'S HANDS
+    //0 = put away, 1 = in hand
+    public override float InHand
+    {
+        get { return equipAmount; }
+    }
+
+    //the left hand lets go while it's being reloaded
+    public override bool Steady
+    {
+        get { return !reloading; }
+    }
+
+    //grips, measured from the player so they don't lag behind while running
+    public override Vector3 RightGrip { get { return rightSpot; } }
+    public override Vector3 LeftGrip { get { return leftSpot; } }
+    private Vector3 rightSpot;
+    private Vector3 leftSpot;
+
+    //where shots should start: the muzzle, at a set height so they fly flat
+    public override bool Ready
     {
         get { return pose != null && pose.gameObject.activeSelf && equipAmount > 0.6f && !reloading; }
     }
 
-    public Vector3 MuzzlePoint(float height)
+    public override Vector3 MuzzlePoint(float height)
     {
         Vector3 p = muzzle.position;
         p.y = height;
@@ -431,8 +441,8 @@ public class RaygunView : MonoBehaviour
         Quaternion equipTurn = Quaternion.Euler(70f * (1f - eq), 0f, -90f * (1f - eq));
 
         //place it
-        Vector3 hold = player.position + right * (playerRadius + SideOffset - 0.5f) + forward * ForwardOffset
-                       + Vector3.up * (HeightOffset + bob);
+        Vector3 at = PlayerModel.GunHold;
+        Vector3 hold = player.position + right * at.x + forward * at.z + Vector3.up * (at.y - 0.07f * Size + bob * 0.5f);
         transform.position = hold;
         transform.rotation = aim;
         transform.localScale = Vector3.one;
@@ -440,6 +450,8 @@ public class RaygunView : MonoBehaviour
         pose.localPosition = equipOffset + reloadOffset + new Vector3(0f, kick * 0.03f, -kick * RecoilKick);
         pose.localRotation = equipTurn * reloadTurn * Quaternion.Euler(-kick * RecoilPitch, sway, sway * 0.5f);
         pose.localScale = Vector3.one * Size * Mathf.Max(0.01f, Mathf.Lerp(0.3f, 1f, eq));
+        rightSpot = pose.TransformPoint(RightGripSpot) - player.position;
+        leftSpot = pose.TransformPoint(LeftGripSpot) - player.position;
 
         //energy tubes: glow length shows the ammo left, flickers while venting
         float flicker = cellOut > 0f ? 0.6f + 0.4f * Mathf.PerlinNoise(t * 20f, 0f) : 1f;

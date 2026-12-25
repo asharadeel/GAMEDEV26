@@ -16,5 +16,6 @@ MonoBehaviour:
   displayName: Iron
   coinCost: 15
   levelRequired: 1
+  icon: {fileID: 21300000, guid: b8e627036a4ea884ab059e5faee1085f, type: 3}
   model: {fileID: 5745846859064672413, guid: 4d72f733f13a45d2a0e2eb12c7d35522, type: 3}
   colour: {r: 0.65, g: 0.42, b: 0.3, a: 1}

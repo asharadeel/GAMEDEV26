@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Stone Armor
   coinCost: 200
   levelRequired: 1
-  model: {fileID: 0}
+  icon: {fileID: 21300000, guid: 25e4a5a052658d24e8b2ff26931e0106, type: 3}
+  model: {fileID: 919132149155446097, guid: 9f162fee8a3545b296b126640d3d8a54, type: 3}
   healthBonus: 25
   replaceDelay: 10
   repairCost: 15

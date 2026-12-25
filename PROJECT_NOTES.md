@@ -7,13 +7,15 @@ All project content lives in `Assets/`:
 
 - `Data/` - game data assets (ScriptableObjects)
   - `Consumables/Food/` - `Beans`, `Bread`, `Meat`, `Steak`
-  - `Mobs/` - mob profiles (`MobLevel1`, `MobLevel2`, `MobLevel3`)
+  - `Mobs/` - mob profiles: `Plains Grunt`, `Plains Zombie`, `Plains Tank` and the same three for `Sand` (Grunt, Zombie, Tank = level 1, 2, 3), plus `Boss` and `SandWraith`. The third domain's mobs aren't made yet
   - `Consumables/Drinks/` - `WaterBottle`, `Soda`, `Milk`, `Juice`
-  - `Weapons/Shooters/` - `EM Raygun`
+  - `Weapons/Shooters/` - `EM Raygun`, `AK67`, `Deathmachine`
     - `Lazers/` - `Lazer`, `UV Lazer`, `Gamme Lazer` (the EM Raygun's lazer bar: starting lazer, then 2 upgrades)
+    - `Bullets/` - `Brass Round`, `Red Tip Round`, `Blue Tip Round` (AK67) and `Iron Slug`, `Toxic Slug`, `Death Slug` (Deathmachine). `LazerData` assets with `Bullet` ticked
   - `Weapons/Melee/` - `Punch`, `Kick`, `Bat`
   - `Abilities/` - `Fire`, `Ice`, `Lightning` (each holds its skill tree branch)
-- No font or image files: all UI text uses Unity's built-in font (LegacyRuntime, which is Arial), floor rings are drawn with a LineRenderer, the aim arrow and door prompt use Unity's built-in UI sprites (the brief allows Unity basic assets only)
+- `Images/` - `icon` pictures of every item (512x512, see-through background), one folder per type: `Consumables/`, `Ores/`, `Abilities/`, `Lazers/`, `Bullets/`, `Weapons/` (guns and melee), `Armor/`. File name = the item asset's name. Each one is set as `icon` on its item, ready for the shop and inventory (no menu shows them yet)
+- Game UI: all UI text uses Unity's built-in font (LegacyRuntime, which is Arial), floor rings are drawn with a LineRenderer, the aim arrow and door prompt use Unity's built-in UI sprites (the brief allows Unity basic assets only)
 - `Materials/Palette/` - ready-to-use materials: `Colours` (23 flat colours), `Metals`, `Glow` (emissive), `Glass` (see-through), `Surfaces` (wood, stone, brick, ice, lava...)
 - `Materials/` - materials for scene objects. `Level/` has the level materials (Floor, Grass, Path, SpawnPad, TreeTrunk, TreeLeaves, Door, HexFloor, HexWall). Others: (`Baseplate`, `Bullet`, `Gamme Lazer`, `MapWalls`, `Player`, `UV Lazer`, `Wall`)
 - `Animations/` - Animation clips and Animator Controllers (anything that moves on its own uses these, not a script):
@@ -21,6 +23,10 @@ All project content lives in `Assets/`:
   - `UI/` - `HoverInfo.controller` on `UI/HoverInfoPanel`: `Show` slides and fades the panel in each time it's shown. `GeneralButton.controller` on every `UI/Buttons/` template: the Button's Animation transition plays `Normal`, `Highlighted` (grows to 1.05x, `Face/Overlay` lightens), `Pressed` (shrinks to 0.95x, overlay darkens), `Selected` and `Disabled` (faded to 45%). It only touches scale and the overlay, so each template keeps its own colour. Because it sets the scale, resize a button with Width/Height, not Scale
   - `Portal/` - `LevelPortal.controller` on the `LevelPortal` root: `Open` (spiral spins 70 deg/s and pulses, bright glow) and `Locked` (dead: the spiral is black and doesn't turn, no glow), switched by the `Locked` bool that `PortalSlot` sets, and `Completed` (white: the same spin and pulse with the `Materials/PortalSpiralWhite` material on the spiral and a white glow), switched by the `Completed` bool that `HubPortal` sets while its level is finished. Level 1 has no slot, so it stays `Open`
   - `Shards/` - `ShardInsert.controller` on `PlacedShard_2` / `PlacedShard_3` (it moves their `Model` child): `Placed` (turns slowly) and `Insert` (drops onto the pedestal spinning), played by the `Insert` trigger when the level shard is placed
+  - `Player/` - `Player.controller` on `Player_Model`. Base layer: a blend tree of idle, walk, run and sprint in 8 directions (`MoveX` / `MoveZ` in m/s) plus jump and fall (`Grounded`, `Rising`). `Upper Body` layer (`Player_Upper_Body.mask`): fists up (`Guard`), `Punch`, `Swing`, `Cast`, so you can attack while running. `Kick` layer (`Player_Kick.mask`). The parameters are set by `PlayerModel`
+  - `Mobs/` - `Grunt`, `Zombie` and `Tank` controllers, shared by both domains: `Idle`, `Walk` (`Walking`, `WalkRate`), `Attack` and `Die` triggers, set by `MobAnimator`. The clips are in `Models/Mobs/Actions/`
+  - `Guns/` - `AK67` and `Deathmachine` controllers: `Idle`, `Equip`, `PutAway`, `Fire`, `Reload` (1 second long, `ReloadRate` stretches it to the gun's reload time) and, on its own layer, the Deathmachine's `Spin` (barrels only, `SpinRate` turns a second). Played by `GunView`. The clips are in `Models/Guns/Actions/`
+  - `Effects/` - one clip + controller per effect prefab: `Glow_Food`, `Glow_Ore`, `Release_Glow`, `Fireball_Explosion`, `Lightning_Strike`, `Fireball_Fly`, `Frost_Nova`, `Lightning_Arc` and `Lazer_Spin` (all three lazers)
 - `Models/` - 3D models and prefabs
   - `ShowUIonApproach` - drop next to anything (e.g. a sign) and set its `UI`: opens that UI when the player walks close or clicks it. A glowing gold rune circle on the floor (`General/Rune_Circle` with `SelectorGlow.mat`, plus a `Glow` light) brightens when the player is near or the mouse is over it (`Animations/Selector`; the mesh is the `RuneCircle/Runes` child so the animator can spin it while `RadiusUI` sizes `RuneCircle`), and `NameLabel` (world canvas, `FaceCamera`, no border) shows its `Hover Text` in capitals, glowing while hovered. Move `NameLabel` on a copy to put the name above the stall. Every stall and portal uses it, so change the prefab to change them all
   - `LevelPortal` - a Hub level portal: stone arch (`General/Portal`), spinning purple spiral (`General/Portal_Spiral`), purple `Glow` light (both animated by `Animations/Portal/LevelPortal.controller` on the root), `Label`, a `ShowUIonApproach` 3.5 in front, `HubPortal` + trigger collider on the root. Locked portals turn on `ShardPedestal` (`General/Shard_Pedestal` + `PortalSlot`, with `PlacedShard_2` / `PlacedShard_3`, the massive level shards, shown once the shard is placed, each with `ShardInsert.controller`).
@@ -30,12 +36,16 @@ All project content lives in `Assets/`:
   - `General/` - reusable models, one folder each, shared `Textures/GeneralPalette.png`: stalls (`Stall_Market`, `Stall_Backpack`, `Stall_Blacksmith`, `Stall_Wizard`, `Notice_Board`), furniture (`Bed`, `Rug`, `Nightstand`, `Wardrobe`, `Chest`, `Bookshelf`, `Desk`, `Stool`, `Crates`), `Wall_Torch`, the level portal parts (`Portal`, `Portal_Spiral`, `Shard_Pedestal`), `Map_Table` (the Levels entry), `Portal_Small` (half-size arch for island-to-island portals, use `Portal_Spiral` at scale 0.5 centred 1.45 m up), `Signpost` (blank wooden name sign, e.g. "Island 2"), `Rune_Circle` (the selector circle, with `SelectorGlow.mat`) and `Door_Exit`. Details in `General/README.md`
   - `Islands/` - floating sky islands and their props, shared `Textures/IslandsPalette.png` (plus `Water.mat` and the glowing `Lava.mat`): `Island_1`...`Island_4`, `Island_Volcano`, `Islet_1`...`Islet_8`, clouds, tightrope, trees, bushes, flowers, grass, rocks, `Pond`, `Lake`, fences, 3 houses, `Treasure_Chest`. Made on the Mac and brought in as FBX. Details in `Islands/README.md`
   - `Shards/` - the massive level shards (1.6 m crystal clusters), shared `Textures/ShardsPalette.png` and a glowing `Materials/ShardsPalette.mat`: `Level_Shard_1` (green), `Level_Shard_2` (gold, opens Level 2), `Level_Shard_3` (purple, opens Level 3). They replaced the keys. Level 1's isn't placed anywhere yet (its portal is always open)
-  - `RayGun/` - `Lazer`, `UV Lazer`, `Gamme Lazer`
-  - `Mobs/` - mob models (`MobLvl1`, `MovLvl2`, `MobLvl3`)
-  - `Consumables/` - what dropped food/drink looks like, simple shapes: `Beans` (orange cylinder), `WaterBottle` (light blue capsule), `Soda` (red cylinder), and low-poly `.fbx` models in their own folders: `Bread`, `Milk`, `Juice`, `Meat`, `Steak` (one `ConsumablesPalette` material, see `MODELS.md`). Set as `model` on each consumable asset
-  - `Ores/` - dropped ores as spheres: `StoneOre` (stone), `IronOre` (rusty metal), `SteelOre` (steel). Set as `model` on each ore asset
+  - `RayGun/` - `Lazer` (red), `UV Lazer` (purple, twisted), `Gamme Lazer` (blue dart): the shot prefabs, each holds its `_Bolt` model (`Lazer_Bolt`...) that spins as it flies. Set as `model` on each lazer asset. The raygun itself has no model file, `RaygunView` builds it
+  - `Guns/` - guns with a model: `AK67` and `Deathmachine` prefabs (`GunView`, flash, sparks, casings, smoke), and `Bullets/` with the six bullet prefabs and the `Casing` that flies out. See its `README.md`
+  - `Player/` - the professor: `Player_Model` prefab (under the Player in every scene), the rigged model, its attack animations and the materials that change colour. Details in `Player/README.md`
+  - `Mobs/` - mob prefabs `PlainsGrunt`, `PlainsZombie`, `PlainsTank`, `SandGrunt`, `SandZombie`, `SandTank`, their rigged models and animations. Details in `Mobs/README.md`
+  - `Consumables/` - what dropped food/drink looks like, low-poly `.fbx` models in their own folders: `Beans`, `Soda`, `WaterBottle` (each inside a prefab of the same name), `Bread`, `Milk`, `Juice`, `Meat`, `Steak` (one `ConsumablesPalette` material, see `MODELS.md`). Set as `model` on each consumable asset
+  - `Ores/` - dropped ores, rocks with chunks in them: `StoneOre`, `IronOre` (orange lumps), `SteelOre` (blue crystals) prefabs holding `Stone_Ore`, `Iron_Ore`, `Steel_Ore`. Set as `model` on each ore asset
+  - `Weapons/` - `Bat`, `Boxing_Glove` (Punch), `Boot` (Kick), and `Armor/` - `Stone_Armor`, `Iron_Armor`, `Steel_Armor`. Set as `model` on their assets for the store later, nothing shows them in the game yet
+  - `Effects/` - effect prefabs (animation, particles and light all on the prefab): `Glow_Food` (green) and `Glow_Ore` (purple) under drops, `Release_Glow` (red, round the player on every shot and ability), `Fireball_Explosion`, `Lightning_Strike`. Materials in `Materials/Effects/`, `SoftGlow` and `Ring` images in `Textures/Effects/`
     - `Spawners/` - `MobSpawner` prefab
-  - `Abilities/` - `Fireball`, `FrostNova`, `LightningBolt` (what the abilities look like)
+  - `Abilities/` - `Fireball` (flames and embers trail behind it), `FrostNova` (ice spikes pop up, 1 m radius, scaled to the ability's), `LightningBolt` (the arc between mobs, 1 m long, stretched to fit). Set as `model` on each ability asset; their models are in `Fire_Ball`, `Frost_Nova`, `Lightning_Arc`, `Lightning_Strike`
   - `Tutorial/` - copies of the `Scene1/` prefabs used by the `Tutorial` scene, so the two scenes can change separately
   - `Scene1/` - Scene 1 scenery: `Tree`, `Bush`, `StreetLight` (iron base 1.4 high, pole, glowing sphere bulb with a point light, always on, light set to Important so it's always drawn), `Lamp` (small glowing yellow cube with a yellow point light, intensity 2.5, range 20, always on), `WallBlocks` (a pair of 25x25 wall blocks side by side: `TallBlock` 50 high in `MapWalls` brown, `ShortBlock` 37.5 high in the darker `MapWallsDark`)
 - `Resources/` - `ItemDatabase.asset`, the list of every item in the game
@@ -75,6 +85,11 @@ All project content lives in `Assets/`:
   - `GeneralTileWindow` - paged window: Title bar, boxes under `Frames` (`Step (1)`-`Step (4)`, each a Title + Content), Prev/Next and Close. `TilePager` shows one box at a time. Use it as a menu's `Frame` (see UI POLICY in `AUTOMATIONS.md`)
   - The window backgrounds (each prefab's root) are RawImages
   - Editing a copy in a scene only changes that copy (an override). Opening and editing the prefab itself, or **Overrides > Apply**, changes every copy. Unpacked copies never get prefab updates
+
+# Asset packs (import these yourself)
+The repo is public and the Asset Store doesn't allow sharing its files, so these are in `.gitignore` and **everyone imports them once**:
+
+- **Human Basic Motions FREE** by Kevin Iglesias (walking, running, sprinting and jumping for the professor): add it to your account on the Unity Asset Store, then Window > Package Manager > My Assets > Download > Import, and leave the folder where it lands (`Assets/Kevin Iglesias/`). Nothing to link, the Animator finds the clips by itself. **Without it the professor slides around in a stiff pose**, everything else still works
 
 # Version Tracking
 - The version is in `Assets/Resources/Version.txt` (e.g. `1.0.1`) and shows in the bottom left corner of every scene (`VersionLabel`)
@@ -119,6 +134,7 @@ testZone:
 - **ROAM** or **H** closes the browser; **H** or the `OPEN BROWSER` button (top left) opens it again. `Roam Hint` shows the walking controls while it's closed
 - `All buttons` is every button template and action button on one page. Each UI prefab gets its own page at its real size (1920x1080 for full-screen menus): drag or scroll to move, Ctrl + scroll to zoom. Previews are for looks only, their scripts are taken off, so `QUIT GAME`, `RETURN TO HUB` etc. do nothing. `AdminPanel` isn't listed, it builds itself in every scene (press P)
 - `World Prefabs`: every non-UI prefab sat on the plate in rows by size, grouped by folder (`Labels` holds the names on the floor). Picking one in the list closes the browser and stands you next to it. The huge `WallBlocks` (50 m) stand in their own area to the right. These are display copies: our scripts and trigger colliders are off and rigidbodies are kinematic, so mobs don't attack and pickups, portals and spawners don't go off. To test one working, drag a fresh copy in
+- `Effects` (the row in front of the start point) plays the shots, explosion, nova, lightning and release glow over and over (`EffectPreview`). Food, drinks and ores sit on their glows. Weapons and armour models are in the row behind, and `Guns` (AK67, Deathmachine and their bullets, shown bigger than they are) in the one behind that
 - New prefab: UI ones go in the `TestZoneBrowser` component's lists (right click it > **Find all prefabs** fills them in), world ones are dropped in a group under `World Prefabs`. The list is made from these when you press Play
 - Fonts: the `TEST ZONE` title in Melons, headings and the page name in Someone Lovely, everything else in TypoGraphica
 
@@ -143,16 +159,16 @@ Hub:
 - Left side: Shop, right side: Inventory (it used to be the Library), east wall: Skill Tree. Stand on the ring and it opens the thing you are standing on
 - `IntroMenu`, `StoreUI`, `InventoryMenu`, `SkillTreeMenu` are under `Canvas`
 - `PlayerInfo` (first under `Canvas`, so menus draw over it, run by `HubHUD`): top left `NamePanel` with the player's name and an XP bar ("120 / 500 XP"), top right a blue `LevelBadge` ("LEVEL 2") and a `CoinsPill` (gold coin + coins), left of the Controls button
-- `InventoryMenu`: a `GeneralSelectorUI` copy titled "Inventory" with 5 tabs: Shooters (EM Raygun), Melee (Punch, Kick, Bat), Abilities (Fire, Ice, Lightning), Armor and Backpack. Each tab's `Viewport/Content` has a heading, a line of text and an `Items` grid (`Grid Layout Group` 300 x 400 cells + `InventoryGrid`). The weapon tabs have `InventoryCard`s (only owned weapons show, Equip to swap, the equipped one is greyed out), the Abilities tab has `AbilityCard`s (Equip Q / Equip E)
+- `InventoryMenu`: a `GeneralSelectorUI` copy titled "Inventory" with 5 tabs: Shooters (EM Raygun, AK67, Deathmachine), Melee (Punch, Kick, Bat), Abilities (Fire, Ice, Lightning), Armor and Backpack. Each tab's `Viewport/Content` has a heading, a line of text and an `Items` grid (`Grid Layout Group` 300 x 400 cells + `InventoryGrid`). The weapon tabs have `InventoryCard`s (only owned weapons show, Equip to swap, the equipped one is greyed out), the Abilities tab has `AbilityCard`s (Equip Q / Equip E)
 - `Skill Tree` stall (east wall, x 14.8, with `SkillTreeLight`): same as the other stalls (sign + `ShowUIonApproach`), opens `SkillTreeMenu`: a full-screen `GeneralPopUpWindow` copy (`SkillTreeWindow`, action button off) with a coins line and 3 columns, `Branch (Fire)`, `Branch (Ice)`, `Branch (Lightning)`, each a `Header` and a `Tree` area. `SkillTreeUI` on the container draws the nodes and lines into the `Tree` areas
 - `ControlsUI`: the same Controls button as Scene 1 (top right). It opens `ControlsPanel` with the Hub's controls (move, sprint, jump, camera, zoom, flashlight, walk up to signs)
 - `Blacksmith` stall (west side, opposite Skill Tree) with `BlacksmithLight`: walk up to open `BlacksmithMenu` (a `GeneralSelectorUI` copy, one Armor tab) with an `ArmorCard` (Craft) for Stone, Iron and Steel Armor
 - `InventoryMenu` has an Armor tab (tab 4) with `ArmorCard`s (Equip): wear one armour at a time
 - `InventoryMenu` Backpack tab (tab 5): picks the food/drink you take into a level. `Backpack` row: 6 slot buttons (keys 4-9, `BackpackBox`), pressing a filled slot puts it back into stored food. `Items` grid: a `FoodCard` for every food and drink (Beans, Water Bottle, Soda, Bread, Milk, Juice, Meat, Steak) showing how many are stored and what each restores (hunger, thirst...), pressing one packs it into the first free slot
 - Esc menu: an `EscMenu` prefab copy under `Canvas` (same as Scene 1)
-- `StoreUI > GeneralSelectorUI`: the shop window, 5 section buttons that each show their own frame (`TabSelector`). Tabs in order: Shooters (EM Raygun), Melee (Punch, Kick, Bat) as `ShopItemCard`s, an empty third tab (button switched off), Food (Beans, Bread), Drinks (Water Bottle, Soda, Milk, Juice) as `ConsumableCard`s (Meat and Steak aren't sold, mobs drop them), each in the section's `Items` grid. The Shooters tab's frame is still called `Weapons`
+- `StoreUI > GeneralSelectorUI`: the shop window, 5 section buttons that each show their own frame (`TabSelector`). Tabs in order: Shooters (EM Raygun, AK67, Deathmachine), Melee (Punch, Kick, Bat) as `ShopItemCard`s, an empty third tab (button switched off), Food (Beans, Bread), Drinks (Water Bottle, Soda, Milk, Juice) as `ConsumableCard`s (Meat and Steak aren't sold, mobs drop them), each in the section's `Items` grid. The Shooters tab's frame is still called `Weapons`
 - `BuyPopup`, `RefundPopup`: the shop's pop-ups (GeneralPopUpWindow), run by `ShopPopups` on `StoreUI`
-- `UpgradePopup`: the weapon upgrade window (a GeneralPopUpWindow stretched full screen, same size as the shop window), run by `WeaponUpgradeUI` on the container. Opened by Upgrade on any weapon's card. Shooters get one bar per upgrade (Lazer, Damage, Fire Rate, Bullet Speed, Reload Time), melee just a Level bar (2 blocks: levels 2 and 3). Bars are under `Frame/Bars`: label, blocks that fill left to right, "now → next" value and a Buy button that opens `BuyPopup`. Sits right after `StoreUI` (over the shop, under `BuyPopup`). Opening it hides the shop, closing it brings the shop back on the same tab. Built by **Tools > Build Weapon Upgrades** (it replaced the old "Upgrade to level n" pop-up)
+- `UpgradePopup`: the weapon upgrade window (a GeneralPopUpWindow stretched full screen, same size as the shop window), run by `WeaponUpgradeUI` on the container. Opened by Upgrade on any weapon's card. Shooters get one bar per upgrade (Lazer, or Bullets for the AK67 and Deathmachine, Damage, Fire Rate, Bullet Speed, Reload Time), melee just a Level bar (2 blocks: levels 2 and 3). Bars are under `Frame/Bars`: label, blocks that fill left to right, "now → next" value and a Buy button that opens `BuyPopup`. Sits right after `StoreUI` (over the shop, under `BuyPopup`). Opening it hides the shop, closing it brings the shop back on the same tab. Built by **Tools > Build Weapon Upgrades** (it replaced the old "Upgrade to level n" pop-up)
 - The shop window's title says "Shop"
 - `Scene1Prompt`: pop-up "Enter Scene 1?" (from `GeneralPopUpWindow`), Play loads Scene 1 Plains
 - `IntroMenu` uses the `GeneralTextWindow` prefab as its Frame: welcome title, how to play, controls, mobs and health
@@ -162,9 +178,9 @@ Main Menu:
 - Play, Tutorial and Exit
 - Tutorial opens `Tutorial` (a `GeneralTileWindow`): 8 short steps flipped with Prev/Next - movement, camera, shooting, objective, boss, inventory, eating/drinking (keys 4-9), the Hub - then a "Tutorial Complete!" page last. Steps 5-9 are added on the scene copy only, the prefab keeps 4
 - Play opens `ProfileSelect` (a `GeneralTextWindow`): 3 profile cards on the left, `NewProfile` window on the right
-  - Empty card: opens New Profile - name, optional passkey (toggle, 3-30 characters), ball colour
+  - Empty card: opens New Profile - name, optional passkey (toggle, 3-30 characters), shirt colour
   - Filled card (name + creation date): plays and loads the Hub. If it has a passkey, `PasskeyPopup` asks for it first ("Username: ...")
-  - Edit on a card: `EditPopup` (change name and ball colour). Delete: `DeletePopup` to confirm, then `PasskeyPopup` too if it has a passkey
+  - Edit on a card: `EditPopup` (change name and shirt colour). Delete: `DeletePopup` to confirm, then `PasskeyPopup` too if it has a passkey
   - All run by `ProfileSelectUI` on the `ProfileSelect` container
 
 Scene 1 Plains
@@ -274,7 +290,8 @@ All scripts are in `Assets/Scripts/`.
   - WASD moves the player using its Rigidbody, so walls block it. Movement follows the camera's rotation (W is always up the screen)
   - Space jumps (only when on the ground), Shift sprints while there's stamina
   - Move speed comes from the player profile, `Sprint Multiplier` and `Jump Force` are set here
-  - The ball takes the profile's colour (only when a profile was picked on the Main Menu)
+  - The Player object is still the 1 m ball: it's the hitbox (collider and Rigidbody), its `MeshRenderer` is off. What you see is `Player_Model`, a child of it (`PlayerModel` below)
+  - `IsGrounded` - true while standing on something, also used by `PlayerModel`
   - `uiEnabled` (static) - true while a menu with `OverlayUI` is open, all movement and camera controls stop. Exception: a menu opened by a `RadiusUI` circle still lets WASD and sprint move the player (no jump or camera), so they can walk off the circle and close it
   - Right click + drag spins the camera (`Rotate Speed`), holding the left/right arrow keys spins it too, Roblox style (`Key Rotate Speed`, 120 degrees a second, right arrow turns the same way as dragging right), holding up/down arrow zooms in/out smoothly through the same `ZoomBy` and limits as the scroll wheel (`Key Zoom Speed`, 8 scroll notches a second), scroll zooms Orthographic Size between `Min Zoom` (8) and `Max Zoom` (24) in steps of `Zoom Step` (1), starting at `Start Zoom` (13)
   - The camera is isometric (orthographic, Pitch 35, Yaw 45) in the Hub and Plains, and starts zoomed out a bit more than before (playtesters found it less disorientating)
@@ -291,13 +308,18 @@ All scripts are in `Assets/Scripts/`.
 - `PlayerArmor.cs` - the worn armour's shield (PlayerStats adds it to the player by itself). Damage hits the shield first, the rest goes to health. When it breaks one piece is used up and, if you own more, the next goes on after the armour's `Replace Delay` (health takes the hits until then). Starving/thirst still hits health directly
 - `OreDropper.cs` (Scripts/Loot) - every mob kill except the boss rolls each ore: Stone 15%, Iron 5%, Steel 2% (private fields), times the mob's `tier` (1 = x1, 2 = x1.5, 3 = x2)
 - `Flashlight.cs` - on the Player (Hub and Scene 1). F turns a spot light on/off that points where you're aiming (`Range` 25, `Spot Angle` 50, `Intensity` 3). The F key is `GameInput.Flashlight`
-- `RaygunView.cs` - the raygun the player holds, made by `PlayerCombat` (its own `Raygun` object in the scene, not a child of the player, no colliders). The model is built in code as a flat-shaded low-poly mesh in the `MODELS.md` style (about 530 faces, scaled x1.12, about 1 m long), held 0.66 m to the player's right and turning to follow the aim: dark gunmetal body with rust armour plates and gold trim, two glass energy tubes on top with clamps, a pressure dial on the back with a red needle, a ring sight, a hex barrel with three gold coil rings, three splayed emitter prongs with glowing tips, glowing vent slits on both sides, three glowing capacitor beads under the barrel, a dark grip with finger grooves and a small hand in `Fist Colour`. Animations are all in code: equip (pops up from below with a flip, 0.25s) / put away (0.15s) when switching to and from slot 1, idle bob and walking sway, recoil kick and muzzle tilt on every shot with the coil rings spinning up, and a reload that lasts the gun's reload time (tilt, tubes drain, full roll while venting steam with the dial needle whirring and the tubes flickering, tubes refill, click with sparks). The tubes' glow length and the dial needle show the ammo left. Particles (square, `Sprites/Default` so they're always in the build): muzzle sparks and a point light flash on each shot, motes drifting off the tubes, steam and sparks on reload. Everything that glows takes the equipped lazer's colour (its model's material colour: red, blue, purple)
+- `PlayerModel.cs` - on `Player_Model`. Turns the professor to the aim (or the way you walk in the Hub, where there's no `PlayerCombat`) and feeds the Animator (`Animations/Player`). While a gun is out both hands reach for its grips and the body stands side-on (`Gun Stance`); with the raygun the left hand lets go while reloading, with the others it takes the magazine out and puts a new one in. Melee weapons with the `Swing` move are put in the right hand (`Hand`, the `Hold` object). `PlayerCombat` calls `Attack(move, rate)`, `PlayerAbilities` calls `Cast()`
+- `PlayerLook.cs` - on `Player_Model`. The customise options as lists: hair colours, glasses, coat colours, backpacks (or none), each with an `id` saved on the profile. The shirt takes the profile's colour. `Next(part)`, `NameOf(part)` and `SetShirt(colour)` are ready for a customise menu, only the admin panel uses them for now
+- `HeldGun.cs` - what every held gun has (grips, muzzle, `OnFire`, `OnReload`, `SetState`, `SetSpin`), so `PlayerCombat` and `PlayerModel` don't care which gun it is. `RaygunView` and `GunView` are the two kinds
+- `GunView.cs` - on the gun prefabs in `Models/Guns` (AK67, Deathmachine). Plays the gun's Animator, points it at the aim, sways with the walk, and sets off the muzzle flash (in the bullet's colour), sparks, casings and the smoke after a burst. `Hold Offset` moves the gun in the hands, lower `Turn Sharpness` makes it feel heavier, `Turns Per Second` is for spinning barrels. The grips are bones of the gun, so the hands follow its animations
+- `RaygunView.cs` - the raygun the player holds, made by `PlayerCombat` (its own `Raygun` object in the scene, not a child of the player, no colliders). The model is built in code as a flat-shaded low-poly mesh in the `MODELS.md` style (about 530 faces, scaled x1.12, about 1 m long), held in the professor's hands (`PlayerModel.GunHold`) and turning to follow the aim: dark gunmetal body with rust armour plates and gold trim, two glass energy tubes on top with clamps, a pressure dial on the back with a red needle, a ring sight, a hex barrel with three gold coil rings, three splayed emitter prongs with glowing tips, glowing vent slits on both sides, three glowing capacitor beads under the barrel and a dark grip with finger grooves. Animations are all in code: equip (pops up from below with a flip, 0.25s) / put away (0.15s) when switching to and from slot 1, idle bob and walking sway, recoil kick and muzzle tilt on every shot with the coil rings spinning up, and a reload that lasts the gun's reload time (tilt, tubes drain, full roll while venting steam with the dial needle whirring and the tubes flickering, tubes refill, click with sparks). The tubes' glow length and the dial needle show the ammo left. Particles (square, `Sprites/Default` so they're always in the build): muzzle sparks and a point light flash on each shot, motes drifting off the tubes, steam and sparks on reload. Everything that glows takes the equipped lazer's colour (its model's material colour: red, blue, purple)
 - `PlayerProfile.cs` - the player's saved data (not a component)
-  - Name, `Password Protected` + passkey (3-30 characters, `PlayerProfile.IsValidPasskey`), ball colour, creation date/time
+  - Name, `Password Protected` + passkey (3-30 characters, `PlayerProfile.IsValidPasskey`), shirt colour (`BallColour` in code and saves, from when the player was a ball), creation date/time
   - Level and XP (`AddXp` levels up, `XpToNextLevel` = 500 x level), Coins (new profiles start with 150; still called `tokens` in the save file so old saves keep their balance), Speed, and Health, Stamina, Hunger, Thirst (all 0-100)
   - `Owned Items` - everything the player has bought
   - `Current Inventory` - what they have on them right now: shooter, lazer, melee, the abilities on Q and E (`abilityQ` / `abilityE`, Fire and Ice to start) and the food/drink slots (the backpack).
   - `Stored Food` - food/drink kept back in the Hub (`GetStoredFood`, `AddStoredFood`, `TakeStoredFood`). New profiles start with 2 Beans, 2 Water Bottles and 2 Sodas (`StarterFood`). Pickups that don't fit in the backpack go here, and the Hub's Backpack tab moves them in and out
+  - Look: hair colour, glasses, coat colour and backpack ids (`GetLook` / `SetLook`)
   - `Skill Nodes` - the skill tree nodes bought, e.g. `"fire.2"`.
   -  Only owned items can be equipped
   - Selected weapon
@@ -321,10 +343,11 @@ All scripts are in `Assets/Scripts/`.
   - Aims at the mouse, 360 degrees around the player
   - Left click or X attacks with the selected weapon, limited by its fire rate
   - The shooter fires its `magazineSize` shots, then reloads for its reload time (R reloads early). Damage, fire rate, bullet speed and reload time come from the gun's upgrade bars, the look, size and pierce from its lazer. `AmmoLabel()` gives "12 / 20" / "Reloading..." for the HUD
+  - Guns with a `Spin Up` time (Deathmachine, 0.7 s) turn their barrels while attack is held and only fire at full speed. Letting go or reloading slows them down again
   - 1/2 select shooter/melee, R reloads the shooter. `AimDirection` and `ShotOrigin()` are shared with `PlayerAbilities`
   - `Aim Arrow` - flat sprite on the floor that points at the mouse (`Arrow Distance`, `Arrow Height`, `Arrow Spin`)
-  - While melee is selected and the equipped melee is Punch, a capsule `Fist` sits in front of the player pointing where they aim and jabs forward on each punch (`Fist Colour`)
-  - While the shooter (slot 1) is selected and owned, the player holds a raygun (`RaygunView`, made in `Start`). Shots come out of its muzzle at the player's height, or from the old spot in front of the player if the gun is away, reloading or poking through a wall
+  - Melee plays the weapon's `move` on the professor (punch, kick or swing), quicker for fast weapons
+  - While the shooter (slot 1) is selected and owned, the player holds the equipped gun: its `Model` prefab if it has one (`GunView`), or the raygun (`RaygunView`). Each gun is made the first time it's used. Shots come out of its muzzle, at gun height (1 m, the aim uses the same height), or from the old spot in front of the player if the gun is away, reloading or poking through a wall
   - Right-click the component for **Unlock All Weapons (testing)**
 - `PlayerInventory.cs` - goes on the Player
   - I opens/closes `Inventory Panel`
@@ -336,25 +359,28 @@ All scripts are in `Assets/Scripts/`.
 All weapons are assets (see Weapons and Items below).
 - `WeaponData.cs` - shared by all weapon gear: `unlocked` (starts owned), `model`
 - `WeaponData.cs` - base for all weapons: `unlocked`, `model`, and the prices for melee: upgrade to level 2 = half the `coinCost`, level 3 = 1.5x (rounded up), refund = a third of the `coinCost` (rounded up, upgrades aren't refunded). Max level 3
-- `ShooterData.cs` - slot 1 gun (EM Raygun). No levels: 5 upgrade bars (`ShooterStat`: Lazer, Damage, FireRate, BulletSpeed, ReloadTime), each bought on its own. `Damage`, `Fire Rate`, `Bullet Speed`, `Reload Time` each have `start` (value with 0 upgrades), `perLevel` (added per upgrade, negative for reload) and `firstCost` (upgrade n costs n x firstCost), 5 upgrades each. The `Lazers` list is the lazer bar: 1st = starting lazer, each next one costs its own `coinCost`. `magazineSize` = shots before reloading
-- `LazerData.cs` - what a gun fires: `model`, `distance` (50), `size` (bigger = easier to hit), `pierce` (how many enemies it goes through), `rotationOffset`. `PerkText` describes it for the shop ("Bigger shots, goes through 2 enemies")
-- `MeleeData.cs` - slot 2, hits everything within `radius` in front of the player. 3 `Levels`, each with `model`, `damage`, `fireRate`, `radius`
+- `ShooterData.cs` - slot 1 gun (EM Raygun, AK67, Deathmachine). No levels: 5 upgrade bars (`ShooterStat`: Lazer, Damage, FireRate, BulletSpeed, ReloadTime), each bought on its own. `Damage`, `Fire Rate`, `Bullet Speed`, `Reload Time` each have `start` (value with 0 upgrades), `perLevel` (added per upgrade, negative for reload) and `firstCost` (upgrade n costs n x firstCost), 5 upgrades each. The `Lazers` list is the lazer bar: 1st = starting lazer, each next one costs its own `coinCost`. `magazineSize` = shots before reloading. `model` = the gun prefab the player holds (empty = the raygun), `spinUp` = seconds the barrels take before the first shot, `ammoName` = the first bar's name ("Lazer" / "Bullets")
+- `LazerData.cs` - what a gun fires: `model`, `colour` (its glow, sparks and the gun's lights), `distance` (50), `size` (bigger = easier to hit), `pierce` (how many enemies it goes through), `rotationOffset`, `bullet` (ticked = no lazer glow, just the model and the trail on its prefab). `PerkText` describes it for the shop ("Bigger shots, goes through 2 enemies")
+- `MeleeData.cs` - slot 2, hits everything within `radius` in front of the player. 3 `Levels`, each with `model`, `damage`, `fireRate`, `radius`. `move` is the animation: `Punch`, `Kick` or `Swing` (the weapon's `model` is held in the hand)
 - `Damage.cs` - shared helpers: `Damage.Hit` (one target) and `Damage.HitArea` (everything in a radius, each mob once)
 - `Projectile.cs` - `Projectile.Spawn(...)` fires a model as a shot (used by the player and shooter mobs)
   - Player shots hit everything except the player. Enemy shots hit only the player and pass through mobs
   - Flies straight, disappears on hit or after travelling its `distance`
   - Calls `TakeDamage(float)` on whatever it hits (mobs lose health)
-  - `AttachBolt(colour, size)` (raygun shots only, called by `PlayerCombat`): hides the lazer's model (its collider still does the hitting) and shows a `LazerBolt` instead, with `LazerImpact` effects when it hits a mob, a wall, or runs out of range. Abilities and mob shots keep their own models and no hit effects
-- `LazerBolt.cs` - what a raygun shot looks like, the same for every lazer but in its colour: a pointed low-poly hex bolt with a white-hot core inside a see-through glow that spins and flickers, and a light trail (0.12s) that thins and fades. Follows its `Projectile`; when the shot ends the bolt goes and the trail fades out on its own
-- `LazerImpact.cs` - raygun hit effects in the lazer's colour, clean themselves up: **Mob** (sparks spraying back towards the shooter + light flash), **Wall** (sparks, flash, expanding hex ring, and a dark scorch mark on the wall that fades after 6s, at most 25 at once), **Fizzle** (out of range: small puff), **Blast** (shots with an explosion radius: big sparks, flash and ring)
+  - `AttachBolt(colour, size)` (raygun shots from `PlayerCombat`, and `ShooterMob`'s in red): puts a `LazerBolt` glow round the lazer's own model, with `LazerImpact` effects when it hits a mob, a wall, or runs out of range. Enemy shots don't show a hit effect
+  - `SetHitLook(colour, size)` (bullets): the same `LazerImpact` effects without the glow
+  - `SetHitEffect(prefab)` (abilities): played where a shot with a blast radius lands, scaled to the radius (the fireball's explosion). When a shot ends its particles fade out instead of vanishing
+- `LazerBolt.cs` - the glow round a raygun shot, with sparks behind it and a light on what it flies past, the same for every lazer but in its colour: a pointed low-poly hex bolt with a white-hot core inside a see-through glow that spins and flickers, and a light trail (0.12s) that thins and fades. Follows its `Projectile`; when the shot ends the bolt goes and the trail fades out on its own
+- `LazerImpact.cs` - gun hit effects in the lazer's or bullet's colour, clean themselves up: **Mob** (sparks spraying back towards the shooter + light flash), **Wall** (sparks, flash, expanding hex ring, and a dark scorch mark on the wall that fades after 6s, at most 25 at once), **Fizzle** (out of range: small puff), **Blast** (shots with an explosion radius: big sparks, flash and ring)
 
 ## Scripts/Items/
-- `ItemData.cs` - base for every item: `id` (used in the save), `displayName`, `coinCost` (100, assets with the old `tokenCost` still load), `levelRequired` (1)
+- `ItemData.cs` - base for every item: `id` (used in the save), `displayName`, `coinCost` (100, assets with the old `tokenCost` still load), `levelRequired` (1), `icon` (its picture in `Images/`)
 - `ConsumableData.cs` - food/drink: restores `hunger`, `thirst`, `stamina`, `health`
 - `OreData.cs` - a crafting ore (`colour` = its pickup colour). Stone, Iron, Steel in `Data/Ores/`. Dropped by mobs and sold in the shop, kept in the profile's ore pouch (not the food/drink slots). Create > Game > Ore
 - `ArmorData.cs` - one full armour piece: `healthBonus` (the shield bar size), `replaceDelay` (seconds before the next piece goes on after one breaks, shorter = better armour), `repairCost` (coins to fill the shield). Stone / Iron / Steel Armor in `Data/Armor/`. Create > Game > Armor
 - `ItemDatabase.cs` - every item in the game, split into lists: shooters, lazers, melee, food, drinks, abilities, ores, armor
   - The save only stores ids (e.g. `"lazer"`), the game uses this to turn an id back into the item asset
+  - Also holds the glow effects: `foodGlow`, `oreGlow`, `releaseGlow`
   - The asset must be at `Assets/Resources/ItemDatabase.asset`
 
 ## Scripts/Save/
@@ -403,7 +429,7 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 
 ## Scripts/Abilities/
 - `AbilityData.cs` - an ability (Create > Game > Ability): `type` (Fire / Ice / Lightning), `colour`, `model`, base `damage`, `radius`, `cooldown`, `extra` (Ice: slow seconds, Lightning: chains) and the skill tree `nodes`
-- `DashGhost.cs` - the see-through copies of the ball left behind while dashing, made in code
+- `DashGhost.cs` - the see-through copies of the professor (in the pose of that moment) left behind while dashing, made in code
 - `PlayerAbilities.cs` - on Scene 1's Player. Q / E use the equipped abilities, each with its own cooldown. E doesn't fire next to a door or a level 3 mirror (E uses those instead). Stats are the ability's plus its unlocked nodes. `SlotLabel(slot)` gives "Q  Fire  Ready" for the HUD
 - `SkillTreeUI.cs` - on the Hub's `SkillTreeMenu` container. Each time the window opens it shows every branch: unlocked nodes in the ability's colour, buyable ones white with a +, locked ones dark grey. Lines light up when the node above is unlocked. Clicking a buyable node opens `BuyPopup`
 - `SkillNodeUI.cs` - on the `SkillNode` prefab (`Assets/UI/SkillNode`): the circle, its icon and the title under it
@@ -411,6 +437,7 @@ Button scripts go on a Button and hook into its click automatically (no need to 
 ## Scripts/Mobs/
 - `MobData.cs` - a mob profile asset: `id`, `displayName`, `model`, `type` (Follow / Shooter), `health`, `attackDamage`, plus Follow settings (`moveSpeed`, `chaseRange`, `attackRange`, `attackCooldown`) and Shooter settings (`shootRange`, `fireRate`, `projectileModel`, `projectileSpeed`, `projectileSize`), and `drops` (loot: consumable + chance 0-1). Create > Game > Mob
 - `Mob.cs` - base for every mob: health, health bar, dies at 0 (drops its loot and counts the kill for achievements). `Slow(multiplier, seconds)` slows it (Ice), `FollowMob` and `BossMob` multiply their speed by `SpeedMultiplier`, helpers for finding the player
+  - `MobAnimator.cs` - on the root of the Grunt, Zombie and Tank prefabs: walks at the mob's real speed (`Walk Speed` = the speed the clip looks right at), plays the attack, and when the mob dies leaves its model behind to fall over and sink (`Fall Time`). `Muzzle` = where the Tank's shots come out. These mobs count as big as their Box Collider (`Mob.ModelBounds`), so a raised club doesn't change their size
   - `BossMob.cs` - the Plains boss (on `HexRoom/BossArena/Boss`, not spawned by a spawner). Walks at and keeps facing the player, picks a move after `Rest Between Moves`: club if close, otherwise jump slam or boulders. Takes `Shielded Damage` (0.2) of each hit while any pillar stands, full damage for `Weak Time` seconds once they're all broken. Shows its drop, the massive `Level 2 Shard` (`Portal Piece` field), when it dies. Its health is 1 for now (`Data/Mobs/Boss`, was 50) for testing. Profile: `Data/Mobs/Boss`
   - `BossPillar.cs` - a breakable pillar (`Max Health` 50) with a beam to the boss, shows a health bar (`Health Bar Prefab`) once it's hit, tells the boss when it breaks, `Rebuild()` grows it back
   - `Shockwave.cs` - the flat ring that spreads out when the boss lands
@@ -418,7 +445,7 @@ Button scripts go on a Button and hook into its click automatically (no need to 
     - Tracking round walls: once the player has been within `chaseRange` it chases them until they're more than `MobPathfinder.giveUpDistance` (45) away or on a different level (more than 6 up or down, e.g. the boss room), then it goes back to wandering. Without this every mob in the maze searched for a path to the boss room twice a second, which froze or crashed the game. It walks straight at them when nothing is in the way (checked every 0.2s with a box as wide as the mob, at the player's middle height). If a wall is in the way it follows a path from `MobPathfinder` at its normal speed, re-planned every 0.5s or when the player moves 1.5. It goes straight to the furthest path point it can (up to 8 ahead), so it doesn't zig-zag. If it hasn't moved for 1s it re-plans and follows the path square by square for 1.5s
     - Keeping off walls: its wall gap is its collider's furthest corner from its middle (so it fits however it's turned) + 0.15, capped at 1.5. If no path fits with that it tries a tighter gap (about half its width). While chasing it steers away from walls near its sides and front corners, and its colliders get a no-friction material (`MobSlide`, only if they had none) so it slides along a wall instead of catching on it
   - `MobPathfinder.cs` - A* on a grid (`cellSize` 0.5) for `FollowMob`. Nothing is baked: each square is checked for walls (`Physics.OverlapBox`, ignoring the player, mobs and triggers) the first time a mob needs it, then remembered until the scene changes. A square only counts as open if the mob fits there (its clearance, about half its width), so paths keep off walls and corners. Gives up after `maxSearch` (8000) squares, then the mob walks straight at the player. `Blocked(from, to, clearance)` is the mob-width line-of-sight check. Won't search at all if the player is more than `maxPathDistance` (60) away or `maxHeightDifference` (6) up or down. A failed search waits 2s before trying again, and the remembered squares are forgotten past 200,000 so memory can't keep growing. Settings are static (admin panel > World > Mobs)
-  - `ShooterMob.cs` - stays still, faces the player within `shootRange` and shoots `projectileModel` at them
+  - `ShooterMob.cs` - stays still, faces the player within `shootRange` and shoots `projectileModel` at them, out of its cannon if it has a `Muzzle`
   - The spawner adds FollowMob or ShooterMob based on the profile's `type`
 - `MobHealthBar.cs` - on the `UI/MobHealthBar` prefab: slider + health number (e.g. `75 / 100`) above each mob, faces the camera
 - Each mob prefab has a Box Collider on its root covering the whole model, so hits always land
@@ -429,22 +456,25 @@ Button scripts go on a Button and hook into its click automatically (no need to 
   - `Activation Radius` (20) - nothing spawns until the player is this close, timings start from then (yellow circle in the Scene view)
   - `Max Alive` (4) - most mobs from one spawner alive at the same time, it waits for one to die before spawning the next
   - `Health Bar Prefab` - put above each mob it spawns
+  - `MobSpawner.Make(mob, position, healthBar)` (static) spawns a single mob, used by the admin panel
   - Shows a red circle in the Scene view
 
 | Mob | Type | Health | Attack Damage | Speed | Per spawner |
 |---|---|---|---|---|---|
-| Mob Level 1 | Follow | 100 | 10 / hit | 3.5 | 8 |
-| Mob Level 2 | Follow | 125 | 15 / hit | 2.5 | 4 |
-| Mob Level 3 | Shooter | 200 | 22 / shot | stays still | 2 |
+| Grunt (level 1) | Follow | 100 | 10 / hit | 3.5 | 8 |
+| Zombie (level 2) | Follow | 125 | 15 / hit | 2.5 | 4 |
+| Tank (level 3) | Shooter | 200 | 22 / shot | stays still | 2 |
 | Plains Guardian (boss) | Boss | 1500 | 30 slam / 20 boulder / 25 club | 2.5 | 1 (HexRoom) |
+
+Plains and Sand mobs have the same stats and loot. The Plains spawners use the Plains three, the Desert's two guardians are a Sand Zombie (Block Room) and a Sand Tank (Sun Room).
 
 Loot (each rolled separately when the mob dies):
 
 | Mob | Beans | Water Bottle | Soda | Meat | Steak |
 |---|---|---|---|---|---|
-| Mob Level 1 | 30% | 25% | - | 25% | - |
-| Mob Level 2 | 40% | 35% | 20% | 35% | 12% |
-| Mob Level 3 | 55% | 45% | 35% | 35% | 30% |
+| Grunt (level 1) | 30% | 25% | - | 25% | - |
+| Zombie (level 2) | 40% | 35% | 20% | 35% | 12% |
+| Tank (level 3) | 55% | 45% | 35% | 35% | 30% |
 | Sand Wraith | - | - | - | 30% | 10% |
 
 Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
@@ -453,6 +483,7 @@ Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
 - `LootDropper.cs` - `LootDropper.Drop(mobData, position)` rolls the mob's `drops` and spawns a Pickup for each success. Called by `Mob` when it dies
 - `Pickup.cs` - a dropped consumable on the ground
   - `Pickup.Spawn(position, item)` makes one from the item's `model` (Models/Consumables, Models/Ores). Items with no model fall back to a small cube: blue for drinks, orange for food, the ore's colour for ores, white otherwise
+  - Glows so it's easy to spot: green for food and drink, purple for ores (`Effects.AddGlow`)
   - Sits still on the ground, walk over it to pick it up. Food/drink that doesn't fit in the backpack goes into the profile's stored food (pick it in the Hub). Ores always go in the ore pouch
   - Disappears after `Lifetime` (30s)
 - `FoodSpawner.cs` - one `FoodSpawner` object in each level scene (Scene 1 Plains, Scene 2 Desert). Every `Interval` (20s) it drops one random food or drink near the player, up to `Max Alive` (5) at once, each lasting `Lifetime` (60s). Picks from the `ItemDatabase` food and drinks with `spawnsInLevels` on (Beans, Bread, Water Bottle, Soda, Milk, Juice). The spot is 6-14 m from the player, on flat ground, clear of objects and not behind a wall. `spawning` is static (admin panel toggle), `SpawnOne()` drops one straight away
@@ -539,9 +570,11 @@ Meat and Steak only come from mobs (`spawnsInLevels` off, not in the shop).
 
 ## Scripts/TestZone/
 - `TestZoneBrowser.cs` - the prefab browser in testZone. Makes the list and pages from `uiPrefabs`, `buttonTemplates`, `actionButtons` and the groups under `worldPrefabs`. `SetOpen` / `Open` / `Roam`, `Show(page)`, `Next` / `Previous`, `SetZoom` / `Fit` / `RealSize`, `GoTo(target)` stands the player next to a world prefab, `BackToStart()`. H (`GameInput.HideUI`) opens and closes it
+- `EffectPreview.cs` - plays an effect prefab over and over where it stands (`Every`, `Seconds`, `Scale`, `Stretch`). With `Fly Distance` it flies forward like a shot and plays `Hit Effect` where it stops
 
 ## Scripts/Generic/
 - `OnClickMoveToPos.cs` - on a Button: moves the player (tagged `Player`) to `Target`'s position when clicked. Used by the Enter Building pop-up's Enter button
+- `Effects.cs` - puts the effect prefabs in the right place: `Play` (one-off), `AddGlow` (drops), `Release` (red glow round the player, one copy played again each shot), `LetFade` (particles of a finished shot), `Ground` (floor under a point). `itemGlow` / `releaseGlow` switch the glows off
 - `LowPoly.cs` - shared helpers for models and effects made in code (the raygun, lazer bolts and hits): `LowPolyMesh` builds flat-shaded meshes from boxes, n-sided prisms, rings and icospheres (one submesh per colour), `LowPolyFx` makes lit materials, unlit glow materials, parts and square particle systems. Glow, trails and particles use `Sprites/Default`, which is always in the build
 - `FaceCamera.cs` - keeps a label turned towards the camera (used for the names above the portals and stalls). With `Face Player Within` above 0, while the player is that close it smoothly turns to point straight at the camera (which follows the player), so it turns as they walk around it and always reads square-on; it turns back when they leave (`Turn Speed`). The SHOP, INVENTORY and SKILL TREE signs use 10
 - `InactiveOnStart.cs` - turns its object off when the scene starts. Leave the object switched on in the editor, otherwise this won't run until it's first enabled
@@ -556,7 +589,10 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 - `AdminPanel.cs` - spawning, the P key, the shell and the row helpers (`Header` starts a dropdown section, `SubHeader`, `Info`, `Note`, `Buttons`, `SliderRow`, `ToggleRow`, `FieldRow`). Every `SliderRow` has a field next to the slider: type an exact value and press Enter or click away (it can go above the slider's top end, never below its bottom end)
 - `AdminPanelSections.cs` - every control, one method per section, in this order:
   - **Info**: Reset all (every panel setting back to the scene's own values: cheats off, fly speed, time scale 1, boss lights, torch brightness, day length, mob pathfinding, sprint, jump, camera, survival rates. Doesn't touch the save: coins, items, stats and speed stay), Reload scene, then scene, profile, FPS, time scale
+  - World > **Mobs**: a button to spawn any mob in the `ItemDatabase`'s `Mobs` list in front of the player
   - World > **Food on the ground**: how many are out, food spawns by itself on/off, seconds between spawns, most at once, spawn one now. Stats: full health, stamina, food and thirst at the start of every level on/off
+  - Items > **Guns**: for each gun, equip it (gives it to you too), next lazer/bullet, max every upgrade, reset its upgrades. Endless ammo on/off and barrel spin up time (x0 = fires straight away)
+  - Items > **Drops and effects**: drop all food here, drop all ores here (a ring round the player), glow on new drops on/off, red glow when shooting on/off
   - Player: **Smooth movement** toggle (the player's body is smoothed between physics steps, `PlayerController` turns it on at the start; off = how it was before)
   - Portals and level shards > **Turn on Level 2 now**: opens the Level 2 portal (in the Hub it opens straight away, no shard or reload needed)
   - Portals and level shards > **Finished levels (white portals)**: Level 1 finished, Level 2 finished toggles (the portal changes straight away)
@@ -564,6 +600,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
   - **Scenes and save** (second from the top, open by default): load any scene in Build Settings, reload, save profile now. Hub start screen: show it again (reloads the Hub), skip it, camera spin speed
   - **Level 1 (sky islands)** (Scene 1 only, open by default): teleport to Island 1, 2, 3, 4 or the boss room; portal shards: how many are collected, unlock each island portal on its own, go to its shard, unlock all, lock all again; give/take the Level 2 shard; the Plains boss's health (slider or typed) and Kill boss; catch falls on/off and fall damage; the invisible edge walls, the boss room's lava border and hiding the volcano cone on/off
   - **Player**: speed slider and exact value, snap to whole numbers, round speed, reset to 5, sprint multiplier, jump force, dash speed, dash time, dash stamina cost, dodge time, current velocity
+    - Look (saved on the profile): hair, glasses, lab coat and backpack (Next goes through the options), shirt colour buttons
   - **Stats (0-100)**: Health, Food (hunger), Thirst, Stamina sliders, All 100 / All 50 / Food+thirst 20. Damage tests: Hit 10/25 (through armour, like a mob), Heal 25, Health 1, Kill player (tests the death screen). Cheats: invincible, freeze food/thirst/stamina at 100
   - **Collision**: no collision (collider and gravity off, Space flies up, Ctrl down), fly speed
   - **Position**: current position, teleport to X Y Z, save/go to a spot, buttons for `PlayerSpawn`, `LandingSpot`, `HelperSpot`, `DoorSpawn` when the scene has them, middle click teleports to the mouse
@@ -592,7 +629,7 @@ The admin panel is **only for testing**, it isn't part of the game. Owner Ashar.
 # Save Data
 - Saved as JSON in Unity's persistent data folder, not in `Assets/` (Assets is read-only in a build)
 - Windows: `%USERPROFILE%\AppData\LocalLow\DefaultCompany\GAMEDEV26\`
-  - `profile_1.json` to `profile_3.json` - the 3 player profiles (name, passkey, ball colour, created, stats, coins (saved as `tokens`), owned items, item levels, shooter upgrades, skill tree nodes, current inventory incl. abilities on Q/E)
+  - `profile_1.json` to `profile_3.json` - the 3 player profiles (name, passkey, shirt colour, look, created, stats, coins (saved as `tokens`), owned items, item levels, shooter upgrades, skill tree nodes, current inventory incl. abilities on Q/E)
   - `achievements_1.json` to `achievements_3.json` - each profile's achievement progress and unlocks
   - `profile.json` / `achievements.json` - used when a scene is played without picking a profile (testing)
   - The passkey is stored as plain text, it only stops someone clicking into the wrong profile
@@ -627,6 +664,36 @@ Shooters have upgrade bars instead, each bought on its own in the shop (Upgrade 
 | UV Lazer | 100 | Bigger shots (size 1.5) | `UV Lazer` |
 | Gamme Lazer | 200 | Bigger shots, goes through 2 enemies | `Gamme Lazer` |
 
+AK67 (300 coins, magazine: 30 shots):
+
+| Bar | Start | Per upgrade | Max (5 upgrades) | Upgrade costs |
+|---|---|---|---|---|
+| Damage | 9 | +2.5 | 21.5 | 30, 60, 90, 120, 150 |
+| Fire Rate (shots/sec) | 7 | +0.7 | 10.5 | 30, 60, 90, 120, 150 |
+| Bullet Speed | 30 | +4 | 50 | 20, 40, 60, 80, 100 |
+| Reload Time (sec) | 1.8 | -0.2 | 0.8 | 20, 40, 60, 80, 100 |
+
+| Bullets bar | Cost | Perk |
+|---|---|---|
+| Brass Round | starting | - |
+| Red Tip Round | 120 | Bigger shots (size 1.4) |
+| Blue Tip Round | 220 | Bigger shots (size 1.5), goes through 1 enemy |
+
+Deathmachine (750 coins, magazine: 120 shots, barrels spin up for 0.7 s before it fires):
+
+| Bar | Start | Per upgrade | Max (5 upgrades) | Upgrade costs |
+|---|---|---|---|---|
+| Damage | 6 | +1.5 | 13.5 | 50, 100, 150, 200, 250 |
+| Fire Rate (shots/sec) | 14 | +1.2 | 20 | 50, 100, 150, 200, 250 |
+| Bullet Speed | 28 | +4 | 48 | 30, 60, 90, 120, 150 |
+| Reload Time (sec) | 4 | -0.4 | 2 | 30, 60, 90, 120, 150 |
+
+| Bullets bar | Cost | Perk |
+|---|---|---|
+| Iron Slug | starting | - |
+| Toxic Slug | 200 | Bigger shots (size 1.4) |
+| Death Slug | 400 | Bigger shots (size 1.6), goes through 2 enemies |
+
 Melee: level 2 = 1.5x damage, level 3 = 2x damage, everything else the same (change per level in the asset).
 
 | Melee | Damage (Lv 1 / 2 / 3) | Attacks/sec | Radius |
@@ -644,6 +711,8 @@ Every player has Fire, Ice and Lightning for free at their base stats. Put one o
 | Fire | Fireball towards the mouse, explodes on what it hits | 25 | Blast 3 | 6s | - |
 | Ice | Frost nova around you, hurts and slows mobs (half speed) | 10 | 5 | 8s | Slow 2s |
 | Lightning | Hits the nearest mob in range, jumps to more (half the range each jump). Nothing in range = no cooldown | 20 | Range 10 | 5s | Chains 2 |
+
+Each ability asset has a `model` and a `hitEffect`: Fire's is the explosion, Lightning's is the bolt that strikes each mob it hits. Using any ability plays the red release glow (Lightning only if it hits something).
 
 Skill tree: each ability's branch starts at the ability (free) and splits into two paths of 3 nodes. A node can only be bought once the node below it is unlocked. Costs 40, 70, 120 along each path.
 

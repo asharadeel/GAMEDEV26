@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerController
-// Version:     2.3
+// Version:     2.4
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
@@ -9,14 +9,15 @@
 //              Ali (v2.0: left/right arrows spin the camera, up/down arrows zoom, like roblox.
 //              v2.1: can walk while a circle's menu is open, to walk off and close it)
 //              cthullu96 (v2.2: double tap shift to dash, cutscene lock and camera framing for cutscenes)
-//              Ashar (v2.3: the player's body is smoothed between physics steps so movement isn't jerky)
+//              Ashar (v2.3: the player's body is smoothed between physics steps so movement isn't jerky,
+//              v2.4: the professor model shows instead of the ball, the ball is only the hitbox)
 // Description: WASD movement, jump, sprint, dash and the follow camera.
 //              Double tap Shift to dash: a quick burst that costs
 //              stamina, you can't be hurt for a moment (PlayerStats).
 //              Hold right click + drag (or hold the left/right arrows)
 //              to spin the camera 360, scroll (or up/down arrows) to zoom.
 //              WASD moves relative to the camera.
-//              The ball takes the profile's colour.
+//              The body you see is PlayerModel, a child of the Player.
 // ============================================================
 
 using System.Collections;
@@ -32,25 +33,24 @@ public class PlayerController : MonoBehaviour
     {
         public Camera camera;
 
-        //angle
-        public float pitch = 35f;    //90 = straight top-down, 35 + yaw 45 = isometric
+        public float pitch = 35f;    //90 is top down
         public float yaw = 45f;
         public float roll = 0f;
         public float distance = 50f;
-        public float orthographicSize = 10f; //bigger = see more
-        public bool orthographic = true;     //false = perspective (admin panel testing)
+        public float orthographicSize = 10f; //bigger sees more
+        public bool orthographic = true;     //false is perspective
         public float fieldOfView = 60f;      //perspective only
 
         [Header("Follow")]
-        public float followDelay = 0.15f;    //seconds to catch up, 0 = snaps to the player
-        public bool ignoreJumps = true;      //camera doesn't rise when you jump
-        public float snapDistance = 15f;     //further than this (teleport, respawn) and it snaps
+        public float followDelay = 0.15f;    //seconds to catch up
+        public bool ignoreJumps = true;      //camera stays level when jumping
+        public float snapDistance = 15f;     //snaps if further than this
 
         [Header("Controls")]
         public float rotateSpeed = 4f;
-        public float keyRotateSpeed = 120f;  //degrees per second while holding left/right arrow
+        public float keyRotateSpeed = 120f;  //degrees per second
         public float zoomStep = 1f;
-        public float keyZoomSpeed = 8f;      //scroll notches per second while holding up/down arrow
+        public float keyZoomSpeed = 8f;      //scroll notches per second
         public float minZoom = 8f;
         public float maxZoom = 24f;
         public float startZoom = 13f;
@@ -58,7 +58,7 @@ public class PlayerController : MonoBehaviour
         public float maxFov = 100f;
     }
 
-    //true while a menu (OverlayUI) is open
+    //true while a menu is open
     public static bool uiEnabled;
 
     [Header("Movement")]
@@ -67,18 +67,18 @@ public class PlayerController : MonoBehaviour
 
     [Header("Dash (double tap shift)")]
     public float dashSpeed = 26f;
-    public float dashTime = 0.16f;      //seconds of dash, distance = speed x time
+    public float dashTime = 0.16f;      //seconds
     public float dashCost = 25f;        //stamina
     public float dashCooldown = 0.45f;
-    public float dodgeTime = 0.3f;      //can't be hurt for this long from the start of the dash
+    public float dodgeTime = 0.3f;      //seconds you cant be hurt
     public float doubleTapWindow = 0.28f;
 
-    //cutscenes: the player can't move, the camera looks at CutsceneFocus if it's set
+    //player cant move and the camera looks at cutsceneFocus
     public static bool cutsceneLock;
     public static Vector3? cutsceneFocus;
-    public static float cutsceneZoom;   //0 = don't change the zoom
+    public static float cutsceneZoom;   //0 keeps the zoom
 
-    //screen shake, e.g. PlayerController.Shake(0.3f, 0.4f)
+    //shakes the screen
     private static float shakeAmount;
     private static float shakeUntil;
     private static float shakeLength;
@@ -92,14 +92,13 @@ public class PlayerController : MonoBehaviour
 
     public CameraSettings cameraSettings = new CameraSettings();
 
-    //components
     private Rigidbody rb;
     private Collider col;
     private PlayerStats stats;
+    private PlayerModel model;
     private Vector3 input;
     private bool sprintHeld;
 
-    //dash
     private float lastShiftTap = -10f;
     private float dashUntil;
     private float nextDash;
@@ -109,34 +108,31 @@ public class PlayerController : MonoBehaviour
     private float normalZoom;
 
     //camera follow
-    private Vector3 focus;          //the point the camera looks at
+    private Vector3 focus;          //point the camera looks at
     private Vector3 focusVelocity;
     private bool hasFocus;
 
-    //STARTING PROCEDURES
+    //starting procedures
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        rb.interpolation = RigidbodyInterpolation.Interpolate;   //physics runs 50 times a second, this smooths it for the camera
+        rb.interpolation = RigidbodyInterpolation.Interpolate;   //smooths movement between physics steps
         col = GetComponent<Collider>();
         stats = GetComponent<PlayerStats>();
-        rb.freezeRotation = true; //stop the ball spinning from collisions
+        rb.freezeRotation = true; //stops it spinning from collisions
 
-        //ball colour (left as is when testing a scene directly)
-        Renderer ball = GetComponent<Renderer>();
-        if (ProfileManager.HasProfile && ball != null)
-            ball.material.color = ProfileManager.Profile.BallColour;
+        model = GetComponentInChildren<PlayerModel>();
 
         CameraSettings c = cameraSettings;
         c.orthographicSize = Mathf.Clamp(c.startZoom, c.minZoom, c.maxZoom);
 
-        //a new scene never starts mid cutscene
+        //new scenes never start in a cutscene
         cutsceneLock = false;
         cutsceneFocus = null;
         cutsceneZoom = 0f;
     }
 
-    //LISTENERS
+    //listeners
     void Update()
     {
         if (cutsceneLock || (uiEnabled && OverlayUI.BlocksMovement))
@@ -150,13 +146,13 @@ public class PlayerController : MonoBehaviour
         float x = move.x;
         float z = move.y;
 
-        //match the camera so W always moves up the screen
+        //so W always moves up the screen
         input = Quaternion.Euler(0f, cameraSettings.yaw, 0f) * new Vector3(x, 0f, z).normalized;
         sprintHeld = GameInput.Sprint.IsPressed();
         if (input != Vector3.zero)
             lastMove = input;
 
-        //second tap of shift close enough to the first = dash
+        //double tap shift to dash
         if (GameInput.Sprint.WasPressedThisFrame())
         {
             if (Time.time - lastShiftTap <= doubleTapWindow)
@@ -168,44 +164,41 @@ public class PlayerController : MonoBehaviour
                 lastShiftTap = Time.time;
         }
 
-        //a circle's menu is open (walk away menu): walking only, so the player can walk off and close it.
-        //no jumping (space presses the menu's buttons) or camera (scrolling the menu would zoom)
+        //only walking while a walk away menu is open
         if (uiEnabled)
             return;
 
-        if (GameInput.Jump.WasPressedThisFrame() && IsGrounded())
+        if (GameInput.Jump.WasPressedThisFrame() && IsGrounded)
             rb.AddForce(Vector3.up * jumpForce, ForceMode.VelocityChange);
 
         CameraInput();
     }
 
-    //CAMERA
+    //camera
     void CameraInput()
     {
         CameraSettings c = cameraSettings;
 
-        //0.1 matches the old mouse x axis speed
         if (GameInput.RotateCamera.IsPressed())
             c.yaw = Mathf.Repeat(c.yaw + GameInput.Look.ReadValue<Vector2>().x * 0.1f * c.rotateSpeed, 360f);
 
-        //left/right arrows spin the same way, right arrow = same as dragging right
+        //arrow keys spin the camera too
         float keys = GameInput.RotateCameraKeys.ReadValue<float>();
         if (keys != 0f)
             c.yaw = Mathf.Repeat(c.yaw + keys * c.keyRotateSpeed * Time.unscaledDeltaTime, 360f);
 
-        //one step per notch, raw scroll is much bigger than 1 on some mice
+        //one step per notch
         float scroll = GameInput.Zoom.ReadValue<Vector2>().y;
         if (scroll != 0f)
             ZoomBy(Mathf.Sign(scroll));
 
-        //holding up/down arrow zooms smoothly, keyZoomSpeed scroll notches a second
+        //up and down arrows zoom
         float zoomKeys = GameInput.ZoomKeys.ReadValue<float>();
         if (zoomKeys != 0f)
             ZoomBy(zoomKeys * c.keyZoomSpeed * Time.unscaledDeltaTime);
     }
 
-    //zooms in (positive) or out (negative) by a number of scroll notches,
-    //kept between the min/max zoom (or min/max FOV in perspective)
+    //zooms in or out within the min and max
     void ZoomBy(float steps)
     {
         CameraSettings c = cameraSettings;
@@ -215,7 +208,7 @@ public class PlayerController : MonoBehaviour
             c.fieldOfView = Mathf.Clamp(c.fieldOfView - steps * c.zoomStep * 5f, c.minFov, c.maxFov);
     }
 
-    //DASH
+    //dash
     void TryDash()
     {
         if (Time.time < nextDash || stats.Profile.Stamina < dashCost)
@@ -234,18 +227,18 @@ public class PlayerController : MonoBehaviour
         get { return Time.time < dashUntil; }
     }
 
-    //MOVEMENT
+    //movement
     void FixedUpdate()
     {
-        //dashing: straight line, fast, leaves see-through copies of the ball behind
+        //dash in a straight line and leave ghosts behind
         if (IsDashing)
         {
             rb.velocity = new Vector3(dashDirection.x * dashSpeed, rb.velocity.y, dashDirection.z * dashSpeed);
             if (Time.time >= nextGhost)
             {
                 nextGhost = Time.time + 0.03f;
-                Renderer ball = GetComponent<Renderer>();
-                DashGhost.Spawn(transform.position, transform.lossyScale, ball != null ? ball.material.color : Color.white);
+                if (model != null)
+                    DashGhost.Spawn(model.gameObject);
             }
             return;
         }
@@ -257,7 +250,7 @@ public class PlayerController : MonoBehaviour
 
         float speed = stats.Profile.Speed;
 
-        //sprint only while moving with stamina left
+        //only sprint while moving with stamina left
         stats.IsSprinting = sprintHeld && input != Vector3.zero && stats.Profile.Stamina > 0f;
         if (stats.IsSprinting)
             speed *= sprintMultiplier;
@@ -265,26 +258,31 @@ public class PlayerController : MonoBehaviour
         rb.velocity = new Vector3(input.x * speed, rb.velocity.y, input.z * speed); //keep y for gravity
     }
 
-    bool IsGrounded()
+    public bool IsGrounded
     {
-        float distance = col.bounds.extents.y + 0.1f;
-        return Physics.Raycast(transform.position, Vector3.down, distance, ~0, QueryTriggerInteraction.Ignore);
+        get
+        {
+            if (col == null)
+                return true;
+            float distance = col.bounds.extents.y + 0.1f;
+            return Physics.Raycast(transform.position, Vector3.down, distance, ~0, QueryTriggerInteraction.Ignore);
+        }
     }
 
-    //CAMERA FOLLOW
+    //camera follow
     void LateUpdate()
     {
         UpdateFocus();
         ApplyCamera();
     }
 
-    //moves the look point towards the player
+    //moves the look point to the player
     void UpdateFocus()
     {
         CameraSettings c = cameraSettings;
         Vector3 target = transform.position;
 
-        //cutscene: glide over to whatever it wants to show, zoom too if asked
+        //glide to what the cutscene shows
         if (cutsceneFocus.HasValue)
         {
             if (normalZoom <= 0f)
@@ -305,8 +303,8 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        //in the air: only follow the player down (falling off a ledge), not up
-        if (c.ignoreJumps && hasFocus && col != null && !IsGrounded())
+        //only follow down while in the air
+        if (c.ignoreJumps && hasFocus && col != null && !IsGrounded)
             target.y = Mathf.Min(focus.y, target.y);
 
         if (!hasFocus || c.followDelay <= 0f || Vector3.Distance(focus, target) > c.snapDistance)
@@ -320,7 +318,7 @@ public class PlayerController : MonoBehaviour
         focus = Vector3.SmoothDamp(focus, target, ref focusVelocity, c.followDelay);
     }
 
-    //updates the camera in the editor without pressing Play
+    //updates the camera in the editor
     void OnValidate()
     {
         ApplyCamera();
@@ -332,7 +330,7 @@ public class PlayerController : MonoBehaviour
         if (cam == null)
             return;
 
-        //outside play mode there's no look point yet, so use the player
+        //no look point outside play mode
         Vector3 lookAt = Application.isPlaying && hasFocus ? focus : transform.position;
 
         Quaternion rotation = Quaternion.Euler(cameraSettings.pitch, cameraSettings.yaw, cameraSettings.roll);

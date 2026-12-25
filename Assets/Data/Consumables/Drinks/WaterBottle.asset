@@ -16,7 +16,9 @@ MonoBehaviour:
   displayName: Water Bottle
   coinCost: 10
   levelRequired: 1
+  icon: {fileID: 21300000, guid: d932353238c4231448b34a0797378a6d, type: 3}
   model: {fileID: 1295484495843446978, guid: fe4addf956634a6eadbca635241d2e15, type: 3}
+  spawnsInLevels: 1
   hunger: 0
   thirst: 50
   stamina: 0

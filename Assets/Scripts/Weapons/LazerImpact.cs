@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       LazerImpact
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ali
+// Updated by:  Ashar (v1.1: clears up its materials, fast guns make a lot of these)
 // Description: The effect when a raygun shot (LazerBolt) hits something,
 //              in the lazer's colour:
 //              Mob    - sparks spraying back towards the shooter, light flash
@@ -147,6 +148,14 @@ public class LazerImpact : MonoBehaviour
         s.Prism(6, 0.16f, 0.16f, -0.002f, 0.002f, Vector3.zero, 0);
         s.Prism(6, 0.09f, 0.09f, -0.003f, 0.003f, Vector3.zero, 0, 30f);
         scorchMesh = s.ToMesh("LazerScorch");
+    }
+
+    void OnDestroy()
+    {
+        if (ringMat != null)
+            Destroy(ringMat);
+        if (scorchMat != null)
+            Destroy(scorchMat);
     }
 
     //ANIMATION

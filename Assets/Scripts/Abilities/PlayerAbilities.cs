@@ -1,10 +1,12 @@
 // ============================================================
 // Title:       PlayerAbilities
-// Version:     1.2
+// Version:     1.4
 // Written by:  Ali
 // Updated by:  cthullu96 (v1.1: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
 //              cthullu96 (v1.2: E turns a level 3 mirror instead when you're next to one)
+//              Ashar (v1.3: explosion, ice burst and lightning strike effects, red glow on release,
+//              v1.4: the player throws an arm out to cast)
 // Description: Uses the abilities equipped on Q and E (picked in
 //              the Hub's Inventory), each with its own cooldown.
 //              Stats come from the ability plus its unlocked skill
@@ -28,11 +30,13 @@ public class PlayerAbilities : MonoBehaviour
     [Range(0f, 1f)] public float iceSlow = 0.5f;   // mobs move at this x speed while slowed
 
     private PlayerCombat combat;
+    private PlayerModel body;
     private readonly Dictionary<string, float> readyAt = new Dictionary<string, float>();   // ability id -> time it can be used again
 
     void Start()
     {
         combat = GetComponent<PlayerCombat>();
+        body = GetComponentInChildren<PlayerModel>();
     }
 
     void Update()
@@ -66,7 +70,12 @@ public class PlayerAbilities : MonoBehaviour
             used = ChainLightning(ability, damage, radius, Mathf.RoundToInt(extra));
 
         if (used)
+        {
+            Effects.Release(transform);
+            if (body != null)
+                body.Cast();
             readyAt[ability.id] = Time.time + Mathf.Max(0.5f, ProfileManager.GetStat(ability, AbilityStat.Cooldown));
+        }
     }
 
     public float CooldownLeft(AbilityData ability)
@@ -86,8 +95,10 @@ public class PlayerAbilities : MonoBehaviour
 
     bool Fireball(AbilityData ability, float damage, float radius)
     {
-        Projectile.Spawn(ability.model, combat.ShotOrigin(), combat.AimDirection, 1f, Vector3.zero,
-                         fireballSpeed, damage, fireballDistance, radius, false);
+        Projectile shot = Projectile.Spawn(ability.model, combat.ShotOrigin(), combat.AimDirection, 1f, Vector3.zero,
+                                           fireballSpeed, damage, fireballDistance, radius, false);
+        if (shot != null)
+            shot.SetHitEffect(ability.hitEffect);
         return true;
     }
 
@@ -98,12 +109,7 @@ public class PlayerAbilities : MonoBehaviour
         foreach (Mob mob in MobsWithin(centre, radius))
             mob.Slow(iceSlow, slowSeconds);
 
-        if (ability.model != null)
-        {
-            GameObject nova = Instantiate(ability.model, centre, Quaternion.identity);
-            nova.transform.localScale = Vector3.one * radius * 2f;
-            Destroy(nova, 0.3f);
-        }
+        Effects.Play(ability.model, Effects.Ground(centre), Quaternion.identity, radius, 1.5f);   // made for a 1 m radius
         return true;
     }
 
@@ -121,6 +127,7 @@ public class PlayerAbilities : MonoBehaviour
         {
             Vector3 to = target.transform.position;
             Bolt(ability.model, from, to);
+            Effects.Play(ability.hitEffect, Effects.Ground(to), Quaternion.identity, 1f, 1.2f);   // the strike on this mob
             hit.Add(target);
             target.TakeDamage(damage);
             from = to;
@@ -141,7 +148,7 @@ public class PlayerAbilities : MonoBehaviour
         GameObject bolt = Instantiate(model, (from + to) * 0.5f, Quaternion.LookRotation(dir));
         Vector3 s = bolt.transform.localScale;
         bolt.transform.localScale = new Vector3(s.x, s.y, dir.magnitude);
-        Destroy(bolt, 0.15f);
+        Destroy(bolt, 0.35f);
     }
 
     Mob Nearest(Vector3 from, float range, List<Mob> skip)

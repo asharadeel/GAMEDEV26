@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5546605e9e7b4fcaa7c5323071295c28, type: 3}
+  m_Name: Sand Tank
+  m_EditorClassIdentifier: 
+  id: sand_tank
+  displayName: Sand Tank
+  shortName: Tank
+  model: {fileID: 253776311024003141, guid: c2378371e25cac54f9a09e7d120899e6, type: 3}
+  type: 1
+  tier: 3
+  health: 200
+  attackDamage: 22
+  moveSpeed: 3
+  chaseRange: 25
+  attackRange: 0.5
+  attackCooldown: 1
+  shootRange: 20
+  fireRate: 0.5
+  projectileModel: {fileID: 2087813676588361287, guid: f6c8bc097e049b747ac26be915eacddc, type: 3}
+  projectileSpeed: 15
+  projectileSize: 1
+  drops:
+  - item: {fileID: 11400000, guid: c9e943e753964369907b977fe0b6a7ae, type: 2}
+    chance: 0.55
+  - item: {fileID: 11400000, guid: 89e82d5412c0430d975f415afc01a9f1, type: 2}
+    chance: 0.45
+  - item: {fileID: 11400000, guid: de439d0c03f64a1baf3dd14110596cbe, type: 2}
+    chance: 0.35
+  - item: {fileID: 11400000, guid: 2890f01a4c8ed6e4ba701f04dc948d65, type: 2}
+    chance: 0.35
+  - item: {fileID: 11400000, guid: 59f2ad036b3b91940b0dd8a3bbcccbfd, type: 2}
+    chance: 0.3

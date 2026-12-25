@@ -16,7 +16,9 @@ MonoBehaviour:
   displayName: Soda
   coinCost: 15
   levelRequired: 1
+  icon: {fileID: 21300000, guid: cdabd23b4915f9245beec534b73f987d, type: 3}
   model: {fileID: 7359637220241436938, guid: c18b835559cb47fba33844f90584643f, type: 3}
+  spawnsInLevels: 1
   hunger: 0
   thirst: 25
   stamina: 30

@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Iron Armor
   coinCost: 500
   levelRequired: 1
-  model: {fileID: 0}
+  icon: {fileID: 21300000, guid: 07b0b69e79f667c418695afa89a6d938, type: 3}
+  model: {fileID: 919132149155446097, guid: 57450a5aa715434dbfb412c31e050ca0, type: 3}
   healthBonus: 50
   replaceDelay: 7
   repairCost: 30

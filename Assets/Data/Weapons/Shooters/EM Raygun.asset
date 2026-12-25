@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: EM Raygun
   coinCost: 100
   levelRequired: 1
+  icon: {fileID: 21300000, guid: cd9ec3361a67d5d40a0953eab68121b7, type: 3}
   unlocked: 1
   model: {fileID: 0}
   magazineSize: 20

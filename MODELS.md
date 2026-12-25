@@ -13,8 +13,9 @@ Every model in the game should look like it belongs to the same world. Follow th
    - Cylinders use 5–8 sides and spheres are icospheres (subdivision 1–2).
 2. **Flat shading.** Keep shading flat in Blender (no Shade Smooth or Auto Smooth). Each face is one solid colour.
 3. **Colour from one palette texture, no painted textures.**
-   - Every face's UVs sit in the middle of one colour square of the set's palette image. Each set has one palette: `Nature/Textures/NaturePalette.png`, `Cave/Textures/CavePalette.png`, `General/Textures/GeneralPalette.png`, `Shards/Textures/ShardsPalette.png`, `Islands/Textures/IslandsPalette.png`, `Consumables/Textures/ConsumablesPalette.png`. Reusable models (furniture, stalls, torches) go in `Models/General`; a set's own folder keeps only what is specific to it.
+   - Every face's UVs sit in the middle of one colour square of the set's palette image. Each set has one palette: `Nature/Textures/NaturePalette.png`, `Cave/Textures/CavePalette.png`, `General/Textures/GeneralPalette.png`, `Shards/Textures/ShardsPalette.png`, `Islands/Textures/IslandsPalette.png`, `Consumables/Textures/ConsumablesPalette.png`, `Ores/Textures/OresPalette.png`, `Player/Textures/PlayerPalette.png`, `Mobs/Textures/PlainsMobsPalette.png` and `SandMobsPalette.png` (one per domain), `Guns/Textures/GunsPalette.png` (guns and bullets), `Weapons/Textures/WeaponsPalette.png` (also for `Armor/`), `Abilities/Textures/AbilitiesPalette.png` (glows, also for the `RayGun/` bolts). Reusable models (furniture, stalls, torches) go in `Models/General`; a set's own folder keeps only what is specific to it.
    - One model uses one material (`Palette`), which is cheap to draw.
+   - **Exception, parts the player can recolour** (hair, shirt, coat, glasses): their faces sit on the palette's white and grey squares and they get their own material on the same texture, so the material's colour tints them.
    - Need a new colour? Paint it into a free square of the set's palette image; don't add a second material.
    - Palette texture import settings: Filter Mode **Point**, no mipmaps, no compression.
 4. **Colours are saturated but earthy.**
@@ -24,7 +25,7 @@ Every model in the game should look like it belongs to the same world. Follow th
    - Cave browns: `#7D5C43`, `#84573A`, `#A8744C`, `#5B3B29`.
    - Use bright accents (red cloth, gold, crystals, flame orange) on small parts only.
    - Use two or three shades of the same colour on neighbouring faces or parts to give a hand-made look.
-5. **Real size, in metres.** A door is about 2.2 m and a stall is 4 m wide. The player ball is 1 m.
+5. **Real size, in metres.** A door is about 2.2 m and a stall is 4 m wide. The player is 1.8 m tall.
 6. **Pivot at the bottom centre** so the model sits on the floor at y = 0. Wall props (torches) have their pivot where they touch the wall.
 7. **Facing.** The front of a model faces **−Y in Blender**, which becomes **+Z (forward) in Unity**.
 8. **Export as FBX** with:
@@ -35,6 +36,7 @@ Every model in the game should look like it belongs to the same world. Follow th
    - Path mode Relative
 
    Then the model needs no rotation fix in Unity.
+   **Models with a skeleton** (the player, mobs): Apply Transform **off**, Apply Scalings **FBX All**, only Mesh and Armature. People stand in a T pose and use Unity's Humanoid rig, so any humanoid animation fits them.
 9. **One folder per model**: `Assets/Models/<Set>/<ModelName>/<ModelName>.fbx`. Each set has `Textures/` (its palette), `_Source/` (preview images only) and a `README.md`. Models are plain `.fbx` files: **don't keep `.py` or other scripts in `Assets/Models`**. Scripts used to make a model stay outside the project (temporary), unless Ashar asks for one.
 10. **Names** use `PascalCase_With_Underscores` (`Stall_Market`, `Rock_Mossy`, `Tree_Oak`). Name variants `_A`, `_B` or by what differs (`Fence_Rail`, `Fence_Post`).
 11. **Colliders** are added in Unity, not in the model. Use a MeshCollider on big static pieces (the cave shell, stalls) and Box or Capsule colliders on small props.

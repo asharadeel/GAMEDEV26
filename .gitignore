@@ -95,3 +95,7 @@ crashlytics-build.properties
 
 # WebGL build for GitHub Pages (served from /docs)
 !/docs/Build/
+
+# Asset Store packs: can't be shared in a public repo, import them yourself (PROJECT_NOTES.md > Asset packs)
+/Assets/Kevin Iglesias/
+/Assets/Kevin Iglesias.meta
