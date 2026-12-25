@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       FoodCard
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ashar
+// Updated by:  Ashar (v1.2: shows the item's picture)
 // Description: One food/drink in the Hub inventory's Backpack tab
 //              (the FoodCard prefab). Shows how many are stored and
 //              what it restores. Pressing it moves one into the
@@ -18,8 +19,10 @@ public class FoodCard : MonoBehaviour
     public ConsumableData item;
 
     [Header("Card parts")]
-    public Text nameText;        //name, stored count and what it restores
-    public Text infoText;        //one short line
+    public Image picture;
+    public Text nameText;
+    public Text detailText;      //what it restores
+    public Text infoText;        //how many are stored and packed
     public Button actionButton;
     public Text actionLabel;
 
@@ -59,15 +62,17 @@ public class FoodCard : MonoBehaviour
         }
 
         int stored = ProfileManager.Profile.GetStoredFood(item.id);
-        string text = "<b>" + item.displayName + "</b>\nStored: " + stored + "\nIn backpack: " + InBackpack();
-        if (item.hunger > 0) text += "\nHunger +" + item.hunger;
-        if (item.thirst > 0) text += "\nThirst +" + item.thirst;
-        if (item.stamina > 0) text += "\nStamina +" + item.stamina;
-        if (item.health > 0) text += "\nHealth +" + item.health;
-        nameText.text = text;
+        List<string> gives = new List<string>();
+        if (item.hunger > 0) gives.Add("Hunger +" + item.hunger);
+        if (item.thirst > 0) gives.Add("Thirst +" + item.thirst);
+        if (item.stamina > 0) gives.Add("Stamina +" + item.stamina);
+        if (item.health > 0) gives.Add("Health +" + item.health);
 
-        infoText.text = "Press to put one in your backpack";
-        actionLabel.text = stored > 0 ? "Add 1 (" + stored + " to add)" : "0 to add";
+        nameText.text = item.displayName;
+        detailText.text = string.Join("\n", gives);
+        infoText.text = "Stored: " + stored + "  |  In backpack: " + InBackpack();
+        picture.sprite = item.icon;
+        actionLabel.text = stored > 0 ? "PACK  1" : "NONE  STORED";
         actionButton.interactable = stored > 0;
     }
 

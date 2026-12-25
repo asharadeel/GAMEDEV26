@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       ArmorCard
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ashar
+// Updated by:  Ashar (v1.1: shows the armour's picture)
 // Description: One armour in the Hub (the ArmorCard prefab). Drag
 //              the armour asset into Item and pick a Mode:
 //              Craft = Blacksmith, shows the ore recipe, Craft button
@@ -22,7 +23,9 @@ public class ArmorCard : MonoBehaviour
     public Mode mode = Mode.Craft;
 
     [Header("Card parts")]
-    public Text nameText;        //name, owned count and the recipe
+    public Image picture;
+    public Text nameText;
+    public Text detailText;      //owned count and the recipe
     public Text infoText;        //one short line: shield and replace time
     public Button actionButton;
     public Text actionLabel;
@@ -66,7 +69,7 @@ public class ArmorCard : MonoBehaviour
         int owned = p.GetArmorCount(item.id);
         infoText.text = "Shield " + item.healthBonus + "  |  next piece in " + item.replaceDelay + "s";
 
-        string text = "<b>" + item.displayName + "</b>\nOwned: " + owned;
+        string text = "Owned: " + owned;
         if (mode == Mode.Craft)
         {
             foreach (OreCost cost in item.recipe)
@@ -77,21 +80,23 @@ public class ArmorCard : MonoBehaviour
                 string colour = have >= cost.amount ? "#7CFC7C" : "#FF6B6B";
                 text += "\n<color=" + colour + ">" + cost.ore.displayName + " " + have + " / " + cost.amount + "</color>";
             }
-            actionLabel.text = "Craft";
+            actionLabel.text = "CRAFT";
             actionButton.interactable = ProfileManager.CanCraftArmor(item);
         }
         else if (mode == Mode.Buy)
         {
-            actionLabel.text = "Buy: " + item.coinCost;
+            actionLabel.text = "BUY  " + item.coinCost;
             actionButton.interactable = true;
         }
         else
         {
             bool equipped = ProfileManager.IsArmorEquipped(item) && owned > 0;
-            actionLabel.text = owned <= 0 ? "Not owned" : (equipped ? "Unequip" : "Equip");
+            actionLabel.text = owned <= 0 ? "NOT  OWNED" : (equipped ? "TAKE  OFF" : "EQUIP");
             actionButton.interactable = owned > 0;
         }
-        nameText.text = text;
+        nameText.text = item.displayName;
+        detailText.text = text;
+        picture.sprite = item.icon;
     }
 
     //BUTTON

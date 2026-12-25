@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       AbilityCard
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ali
+// Updated by:  Ashar (v1.1: shows the ability's picture)
 // Description: One ability in the Hub's Inventory (the AbilityCard
 //              prefab). Drag the ability asset into Item. Shows its
 //              name and which key it's on, with a Q and an E button:
@@ -18,7 +19,9 @@ public class AbilityCard : MonoBehaviour
     public AbilityData item;
 
     [Header("Card parts")]
+    public Image picture;
     public Text nameText;
+    public Text detailText;
     public GameObject equippedTag;   // fixed above the buttons so it lines up on every card
     public Text equippedText;        // "On Q" / "On E"
     public Button qButton;
@@ -40,11 +43,13 @@ public class AbilityCard : MonoBehaviour
     public void Refresh()
     {
         int slot = ProfileManager.AbilitySlot(item);
-        nameText.text = "<b>" + item.displayName + "</b>\nAbility";
+        nameText.text = item.displayName;
+        detailText.text = "Ability";
+        picture.sprite = item.icon;
         equippedTag.SetActive(slot >= 0);
         equippedText.text = slot == 0 ? "On Q" : "On E";
-        qLabel.text = slot == 0 ? "Unequip Q" : "Equip Q";
-        eLabel.text = slot == 1 ? "Unequip E" : "Equip E";
+        qLabel.text = slot == 0 ? "TAKE  OFF" : "EQUIP  Q";
+        eLabel.text = slot == 1 ? "TAKE  OFF" : "EQUIP  E";
     }
 
     void Toggle(int slot)

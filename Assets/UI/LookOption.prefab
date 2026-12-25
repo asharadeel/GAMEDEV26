@@ -238,7 +238,7 @@ PrefabInstance:
     - target: {fileID: 2012118503591151501, guid: 3dc698e602f5ffd469108c9009c05b36, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
-      objectReference: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+      objectReference: {fileID: 12800000, guid: fc7d1259d174fde429964d9801c54734, type: 3}
     - target: {fileID: 2012118503591151501, guid: 3dc698e602f5ffd469108c9009c05b36, type: 3}
       propertyPath: m_FontData.m_MaxSize
       value: 22

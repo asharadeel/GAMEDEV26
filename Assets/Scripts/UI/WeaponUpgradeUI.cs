@@ -111,7 +111,7 @@ public class WeaponUpgradeUI : MonoBehaviour
             }
 
             bar.value.text = ValueText(bar, level, maxed);
-            bar.buyLabel.text = maxed ? "MAX" : "Buy";
+            bar.buyLabel.text = maxed ? "MAX" : "BUY";
             bar.buy.interactable = !maxed;
         }
     }

@@ -1,9 +1,10 @@
 // ============================================================
 // Title:       ShopItemCard
-// Version:     1.2
+// Version:     1.3
 // Written by:  Ashar
 // Updated by:  Ali (v1.1: shooters open the upgrade bars window,
 //              v1.2: every weapon does)
+//              Ashar (v1.3: shows the weapon's picture and price)
 // Description: One item in the shop (the ShopItemCard prefab).
 //              Drag the item asset into Item. Shows its name and
 //              level, and the buttons that fit:
@@ -24,7 +25,9 @@ public class ShopItemCard : MonoBehaviour
     public WeaponData item;
 
     [Header("Card parts")]
+    public Image picture;
     public Text nameText;
+    public Text detailText;     //the price, or the level once owned
     public Button buyButton;
     public Button upgradeButton;
     public Button refundButton;
@@ -74,7 +77,9 @@ public class ShopItemCard : MonoBehaviour
 
         bool shooter = item is ShooterData;
 
-        nameText.text = shooter ? item.displayName : item.displayName + "\nLevel " + ProfileManager.GetLevel(item);
+        nameText.text = item.displayName;
+        detailText.text = !owned ? item.coinCost + " coins" : shooter ? "Owned" : "Level " + ProfileManager.GetLevel(item);
+        picture.sprite = item.icon;
 
         buyButton.gameObject.SetActive(!owned);
         equipButton.gameObject.SetActive(owned);
@@ -82,7 +87,7 @@ public class ShopItemCard : MonoBehaviour
         refundButton.gameObject.SetActive(owned && !item.unlocked);   //starting items can't be refunded
 
         equipButton.interactable = !equipped;
-        equipLabel.text = equipped ? "Equipped" : "Equip";
+        equipLabel.text = equipped ? "EQUIPPED" : "EQUIP";
         refundButton.interactable = !equipped;                        //unequip first
     }
 

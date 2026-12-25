@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       ConsumableCard
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ashar
+// Updated by:  Ashar (v1.2: shows the item's picture and price)
 // Description: One food or drink in the shop (the ConsumableCard
 //              prefab). Drag the item asset into Item. Shows its
 //              name, a Buy button and how many the player has in
@@ -21,6 +22,7 @@ public class ConsumableCard : MonoBehaviour
     public ConsumableData item;
 
     [Header("Card parts")]
+    public Image picture;
     public Text nameText;
     public Button buyButton;
     public Button refundButton;
@@ -64,7 +66,8 @@ public class ConsumableCard : MonoBehaviour
 
         int owned = ProfileManager.Profile.CountInInventory(item.id);
         nameText.text = item.displayName;
-        quantityText.text = "Amount owned: " + owned;
+        quantityText.text = item.coinCost + " coins\nOwned: " + owned;
+        picture.sprite = item.icon;
         refundButton.interactable = owned > 0;
     }
 }

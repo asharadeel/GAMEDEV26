@@ -185,7 +185,7 @@ public class ProfileSelectUI : MonoBehaviour
     {
         deleting = forDelete;
         passkeyTitle.text = deleting ? "Passkey to delete " + p.PlayerName : "Username: " + p.PlayerName;
-        passkeyEnterLabel.text = deleting ? "Delete" : "Enter";
+        passkeyEnterLabel.text = deleting ? "DELETE" : "ENTER";
         passkeyPopupInput.text = "";
         passkeyMessage.text = "";
         passkeyPopup.SetActive(true);
