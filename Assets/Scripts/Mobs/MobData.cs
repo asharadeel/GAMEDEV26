@@ -17,14 +17,14 @@ using UnityEngine;
 
 public enum MobType
 {
-    Follow, //chases and hits up close
+    Follow, //chases and hits
     Shooter //stays still and shoots
 }
 
 [Serializable]
 public class LootEntry
 {
-    public ItemData item;   //a consumable or an ore
+    public ItemData item;   //consumable or ore
     [Range(0f, 1f)]
     public float chance = 0.25f; //0 never, 1 always
 }
@@ -35,15 +35,15 @@ public class MobData : ScriptableObject
     [Header("Mob")]
     public string id = "";
     public string displayName = "";
-    public string shortName = ""; //Mobs Left tracker, e.g. "Lvl 1"
+    public string shortName = ""; //for the mobs left tracker
     public GameObject model;
     public MobType type = MobType.Follow;
     [Range(1, 3)]
-    public int tier = 1;   //1 easy - 3 hard, harder mobs drop ores more (OreDropper)
+    public int tier = 1;   //1 easy, 3 hard
 
     [Header("Stats")]
     public float health = 100f;
-    public float attackDamage = 10f; //per hit or per shot
+    public float attackDamage = 10f; //per hit or shot
 
     [Header("Follow")]
     public float moveSpeed = 3f;

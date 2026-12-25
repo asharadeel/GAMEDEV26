@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Steak
   coinCost: 50
   levelRequired: 1
+  icon: {fileID: 21300000, guid: 8c578c08ec67e384597aa01e1d5eaee3, type: 3}
   model: {fileID: 919132149155446097, guid: 8be436ddb175a4549aab957a6c23d5be, type: 3}
   spawnsInLevels: 0
   hunger: 80

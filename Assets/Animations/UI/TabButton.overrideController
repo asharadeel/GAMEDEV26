@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: TabButton
+  m_Controller: {fileID: 9100000, guid: 8a99d2dead2cea446bd69c5d497920bb, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 117808cdbebb81241a9fa7aef0bf218b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d02a3cf18734b0442b927156819a45e5, type: 2}

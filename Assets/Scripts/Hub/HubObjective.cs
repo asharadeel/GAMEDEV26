@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       HubObjective
-// Version:     1.0
+// Version:     1.1
 // Written by:  cthullu96
+// Updated by:  Ashar (v1.1: plain font, narrower so it clears the level badge)
 // Description: tells the player what to do next in the Hub, as
 //              playtesters felt lost there. a line of text at the
 //              top of the screen and a spinning yellow marker over
@@ -108,7 +109,7 @@ public class HubObjective : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 1f);
         rt.pivot = new Vector2(0.5f, 1f);
         rt.anchoredPosition = new Vector2(0f, -30f);
-        rt.sizeDelta = new Vector2(760f, 70f);
+        rt.sizeDelta = new Vector2(660f, 70f);
 
         label = go.AddComponent<Text>();
         label.alignment = TextAnchor.MiddleCenter;
@@ -116,12 +117,7 @@ public class HubObjective : MonoBehaviour
         label.color = Color.white;
         label.raycastTarget = false;
 
-        //same font as the name in the top left
-        HubHUD hud = GetComponent<HubHUD>();
-        if (hud != null && hud.nameText != null)
-            label.font = hud.nameText.font;
-        if (label.font == null)
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         Outline outline = go.AddComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.8f);

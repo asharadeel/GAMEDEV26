@@ -1,8 +1,9 @@
 // ============================================================
 // Title:       InventoryCard
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ali
-// Updated by:  Ashar (v1.1: equipped weapons can't be unequipped, only swapped)
+// Updated by:  Ashar (v1.1: equipped weapons can't be unequipped, only swapped,
+//              v1.2: shows the weapon's picture)
 // Description: One weapon in the Hub's Inventory (the
 //              InventoryCard prefab). Drag the weapon asset into
 //              Item. Shows its name, type and whether it's
@@ -21,7 +22,9 @@ public class InventoryCard : MonoBehaviour
     public WeaponData item;
 
     [Header("Card parts")]
+    public Image picture;
     public Text nameText;
+    public Text detailText;
     public GameObject equippedTag;   // "Equipped", fixed above the button so it lines up on every card
     public Button equipButton;
     public Text equipLabel;
@@ -34,9 +37,11 @@ public class InventoryCard : MonoBehaviour
     public void Refresh()
     {
         bool equipped = ProfileManager.IsEquipped(item);
-        nameText.text = "<b>" + item.displayName + "</b>\n" + Kind();
+        nameText.text = item.displayName;
+        detailText.text = Kind();
+        picture.sprite = item.icon;
         equippedTag.SetActive(equipped);
-        equipLabel.text = equipped ? "Equipped" : "Equip";
+        equipLabel.text = equipped ? "EQUIPPED" : "EQUIP";
         equipButton.interactable = !equipped;
     }
 

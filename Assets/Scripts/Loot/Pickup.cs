@@ -1,12 +1,13 @@
 // ============================================================
 // Title:       Pickup
-// Version:     1.8
+// Version:     1.9
 // Written by:  Davud Jabiyev
 // Updated by:  Davud Jabiyev (v1.3: counts pickups for achievements)
 //              Ashar (v1.4: ores, they go in the ore pouch so are never left behind,
 //              v1.5: uses the item's model when it has one, v1.6: drops stay still,
 //              v1.7: food with a full backpack goes to stored food,
-//              v1.8: Spawn gives back the pickup, for the FoodSpawner)
+//              v1.8: Spawn gives back the pickup, for the FoodSpawner,
+//              v1.9: green glow on food and drink, purple on ores)
 // Description: A consumable lying in the world. The player picks it
 //              up by walking over it. If the inventory is full it
 //              stays on the ground. Uses the item's model (or a
@@ -71,6 +72,8 @@ public class Pickup : MonoBehaviour
 
     void Start()
     {
+        // Glow so drops are easy to spot
+        Effects.AddGlow(gameObject, item);
         // De-spawn it after a while
         Destroy(gameObject, lifetime);
     }

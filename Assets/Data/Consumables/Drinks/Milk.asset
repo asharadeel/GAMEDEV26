@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Milk
   coinCost: 12
   levelRequired: 1
+  icon: {fileID: 21300000, guid: a2c989a6c9c7c04429aebb0cd6c448da, type: 3}
   model: {fileID: 919132149155446097, guid: e648477d70d04c54281cc311d32f9185, type: 3}
   spawnsInLevels: 1
   hunger: 10

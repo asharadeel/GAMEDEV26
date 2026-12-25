@@ -1,11 +1,13 @@
 // ============================================================
 // Title:       AdminPanelSections
-// Version:     1.3
+// Version:     1.6
 // Written by:  Ashar
 // Updated by:  Ashar (v1.2: Go to buttons, fall settings and portal shards for the Scene 1 sky islands,
 //              v1.3: Level 1 section (islands, shards, boss, walls), scene buttons at the top,
 //              sliders have a field to type an exact value, Hub start screen buttons,
-//              food spawner and refill on level start)
+//              food spawner and refill on level start,
+//              v1.4: player look: hair, glasses, coat, backpack and shirt,
+//              v1.5: spawn a mob, v1.6: guns)
 // Description: TESTING ONLY. Every control on the admin panel, one
 //              method per dropdown section. The panel is rebuilt on
 //              every scene load, so sections can check what the
@@ -28,6 +30,7 @@
 //              Then list it in PROJECT_NOTES.md (adminPanel).
 // ============================================================
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -36,21 +39,20 @@ using UnityEngine.UI;
 
 public partial class AdminPanel
 {
-    const float DefaultSpeed = 5f;   // PlayerProfile's starting speed
+    const float DefaultSpeed = 5f;   //starting speed
     const float Max = PlayerProfile.MaxStat;
 
-    //scene objects (found again on every scene load)
     private PlayerController player;
     private Rigidbody rb;
     private Collider col;
     private PlayerStats stats;
     private DayNight dayNight;
     private HubObjective hubObjective;
-    private Light[] bossLights;            //BossRoomLights in the plains
+    private Light[] bossLights;
     private float[] bossLightBase;
     private float bossLightScale = 1f;
 
-    //cheats (kept across scenes)
+    //cheats, kept across scenes
     private bool noclip;
     private float noclipSpeed = 10f;
     private bool invincible;
@@ -60,10 +62,9 @@ public partial class AdminPanel
     private Vector3? savedSpot;
     private float fps;
 
-    //the scene's own camera values, for Reset camera
+    //scene values for reset
     private PlayerController.CameraSettings cameraDefaults;
 
-    //the scene's own values, for Reset all
     private PlayerController defaultsFor;
     private float sprintDefault;
     private float jumpDefault;
@@ -81,12 +82,13 @@ public partial class AdminPanel
         get { return player.cameraSettings; }
     }
 
-    //SECTIONS (top to bottom on the panel)
+    //sections in order
     void BuildSections()
     {
         InfoSection();
         SceneSection();
         Level1Section();
+        TestZoneSection();
         PlayerSection();
         StatsSection();
         CollisionSection();
@@ -103,7 +105,19 @@ public partial class AdminPanel
         PortalSection();
     }
 
-    //opens the Level 2 portal: in the Hub the shard drops in and the portal opens straight away, elsewhere it's saved for the next Hub visit
+    //test zone only
+    void TestZoneSection()
+    {
+        if (TestZoneBrowser.Instance == null)
+            return;
+
+        Header("Test zone", true);
+        Info(() => "Walk round the prefabs. H: open/close the prefab browser");
+        ToggleRow("Prefab browser open (H)", () => TestZoneBrowser.Instance.IsOpen, v => TestZoneBrowser.Instance.SetOpen(v));
+        Buttons(("Back to the start", () => TestZoneBrowser.Instance.BackToStart()));
+    }
+
+    //opens the level 2 portal, or saves it for the next hub visit
     void TurnOnLevel2()
     {
         foreach (PortalSlot slot in FindObjectsOfType<PortalSlot>(true))
@@ -117,7 +131,7 @@ public partial class AdminPanel
         ProfileManager.Save();
     }
 
-    //level portal keys and the click/hover circles (ShowUIonApproach)
+    //portals, shards and the click circles
     void PortalSection()
     {
         Header("Portals and level shards");
@@ -137,13 +151,13 @@ public partial class AdminPanel
         SliderRow("Info panel stays (s)", 0f, 5f, () => HoverInfo.linger, v => HoverInfo.linger = v, "0.0");
     }
 
-    //remembers the boss room lights' scene brightness so the slider scales from it
+    //saves the boss lights starting brightness
     void FindBossLights()
     {
         GameObject group = GameObject.Find("BossRoomLights");
         Light[] found = group != null ? group.GetComponentsInChildren<Light>(true) : null;
         if (found != null && bossLights != null && found.Length == bossLights.Length && found.Length > 0 && found[0] == bossLights[0])
-            return;   //same lights as last time
+            return;
 
         bossLights = found;
         bossLightScale = 1f;
@@ -163,7 +177,7 @@ public partial class AdminPanel
                 bossLights[i].intensity = bossLightBase[i] * scale;
     }
 
-    //level 3: jump between the desert and the dungeon, set the trap off, torch brightness
+    //level 3 controls
     void Level3Section()
     {
         Header("Level 3");
@@ -219,7 +233,7 @@ public partial class AdminPanel
         Note("The cutscene starts when you walk into the boss room. Skip to the fight jumps past it");
     }
 
-    //puts the player just inside a dungeon room (or a bit back from a door with a negative z offset)
+    //puts the player just inside a dungeon room
     void TeleportTo(string objectName, Level3Manager level, float zOffset = 0f)
     {
         GameObject target = GameObject.Find(objectName);
@@ -233,14 +247,42 @@ public partial class AdminPanel
         Destroy(temp);
     }
 
-    //kills every mob in the scene, the puzzle rooms then count their guardian as beaten
+    //spawns a mob in front of the player
+    void SpawnMobRows()
+    {
+        ItemDatabase db = ItemDatabase.Instance;
+        if (db == null || db.mobs.Count == 0 || player == null)
+        {
+            Note("Spawning a mob needs a player and mobs in the ItemDatabase");
+            return;
+        }
+        for (int i = 0; i < db.mobs.Count; i += 3)
+        {
+            var row = new List<(string, Action)>();
+            foreach (MobData mob in db.mobs.GetRange(i, Mathf.Min(3, db.mobs.Count - i)))
+                row.Add(("+ " + mob.displayName, () => SpawnMob(mob, db.mobHealthBar)));
+            Buttons(row.ToArray());
+        }
+    }
+
+    void SpawnMob(MobData mob, GameObject healthBar)
+    {
+        PlayerCombat combat = player.GetComponent<PlayerCombat>();
+        Vector3 forward = combat != null ? combat.AimDirection : Vector3.forward;
+        Vector3 spot = player.transform.position + forward * 6f;
+        spot.y = player.transform.position.y - 0.5f;
+        if (Physics.Raycast(spot + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 10f, ~0, QueryTriggerInteraction.Ignore))
+            spot.y = hit.point.y;
+        MobSpawner.Make(mob, spot, healthBar);
+    }
+
+    //kills every mob in the scene
     void KillRoomGuardians()
     {
         foreach (Mob mob in FindObjectsByType<Mob>(FindObjectsSortMode.None))
             mob.TakeDamage(1e9f);
     }
 
-    //objective text + yellow marker in the hub
     void HubGuideSection()
     {
         Header("Hub guide");
@@ -269,7 +311,6 @@ public partial class AdminPanel
         Info(() => "FPS: " + Mathf.RoundToInt(fps) + "   Time scale: " + Num(Time.timeScale));
     }
 
-    //movement
     void PlayerSection()
     {
         Header("Player", true);
@@ -303,9 +344,40 @@ public partial class AdminPanel
             Vector3 v = rb != null ? rb.velocity : Vector3.zero;
             return "Moving at " + Num(new Vector2(v.x, v.z).magnitude, "0.0") + " (vertical " + Num(v.y, "0.0") + ")";
         });
+        LookRows();
     }
 
-    //health, food, thirst, stamina (all 0-100)
+    //what the professor wears
+    void LookRows()
+    {
+        SubHeader("Look (saved)");
+        PlayerLook look = player.GetComponentInChildren<PlayerLook>();
+        if (look == null)
+        {
+            Note("This player has no Player_Model");
+            return;
+        }
+
+        void Row(string label, LookPart part)
+        {
+            CountRow(() => label + ": " + look.NameOf(part), ("Next", () => { look.Next(part); ProfileManager.Save(); }));
+        }
+        Row("Hair", LookPart.Hair);
+        Row("Glasses", LookPart.Glasses);
+        Row("Lab coat", LookPart.Coat);
+        Row("Backpack", LookPart.Backpack);
+
+        void Shirt(Color c)
+        {
+            look.SetShirt(c);
+            ProfileManager.Save();
+        }
+        Note("Shirt (the profile's colour)");
+        Buttons(("Red", () => Shirt(new Color32(0xC2, 0x46, 0x28, 0xFF))), ("Blue", () => Shirt(new Color32(0x3A, 0x6E, 0xA8, 0xFF))),
+                ("Green", () => Shirt(new Color32(0x4F, 0x8A, 0x3A, 0xFF))), ("Purple", () => Shirt(new Color32(0x74, 0x46, 0xA0, 0xFF))),
+                ("Mustard", () => Shirt(new Color32(0xD1, 0x9A, 0x2E, 0xFF))));
+    }
+
     void StatsSection()
     {
         Header("Stats (0-100)", true);
@@ -320,7 +392,7 @@ public partial class AdminPanel
                 ("All 50", () => SetAllStats(50f)),
                 ("Food/thirst 20", () =>
                 {
-                    P.Hunger = 20f;   // under Low level: health starts draining
+                    P.Hunger = 20f;   //low enough to drain health
                     P.Thirst = 20f;
                 }));
 
@@ -330,7 +402,7 @@ public partial class AdminPanel
         Note("Hits go through armour first, like a mob's");
         Buttons(("Kill player", () =>
         {
-            invincible = false;   // or it would heal straight back
+            invincible = false;   //or it would heal straight back
             P.Health = 0f;
         }));
 
@@ -391,7 +463,7 @@ public partial class AdminPanel
                 }));
         Info(() => savedSpot.HasValue ? "Saved spot: " + FormatPos(savedSpot.Value) : "Saved spot: none");
 
-        //shortcuts to known spots, only the ones in this scene show
+        //shortcuts to spots in this scene
         List<Transform> spots = new List<Transform>();
         foreach (string spot in new[] { "PlayerSpawn", "LandingSpot", "HelperSpot", "DoorSpawn" })
         {
@@ -419,11 +491,11 @@ public partial class AdminPanel
         ToggleRow("Middle click teleports to the mouse", () => clickTeleport, v => clickTeleport = v);
     }
 
-    //level 1 (Scene 1, the sky islands): jump between islands, shards, boss, falling, walls
+    //level 1 controls
     void Level1Section()
     {
         if (FindFirstObjectByType<FallCatcher>() == null && PortalShard.Count == 0)
-            return;   //not the sky islands scene
+            return;
 
         Header("Level 1 (sky islands)", true);
         if (!NeedPlayer())
@@ -525,7 +597,7 @@ public partial class AdminPanel
                 ("Reset camera", () => ResetCamera()));
     }
 
-    //PlayerStats' drain/regen rates
+    //drain and regen rates
     void SurvivalRatesSection()
     {
         Header("Survival rates");
@@ -627,6 +699,40 @@ public partial class AdminPanel
                             P.AddSkillNode(a.NodeId(i));
                 }));
 
+        SubHeader("Guns");
+        foreach (ShooterData shooter in db.GetAll<ShooterData>())
+        {
+            ShooterData gun = shooter;
+            CountRow(() => gun.displayName + ": " + (gun.LazerAt(ProfileManager.GetLevel(gun, ShooterStat.Lazer))?.displayName ?? "-")
+                           + (P.EquippedShooter == gun.id ? " (equipped)" : ""),
+                     ("Equip", () =>
+                     {
+                         P.AddOwned(gun.id);
+                         P.EquippedShooter = gun.id;
+                         P.SelectedWeapon = 0;
+                     }),
+                     ("Next " + gun.ammoName.ToLower().TrimEnd('s'), () =>
+                         P.SetShooterLevel(gun.id, ShooterStat.Lazer,
+                             (ProfileManager.GetLevel(gun, ShooterStat.Lazer) + 1) % Mathf.Max(1, gun.lazers.Count))),
+                     ("Max", () =>
+                     {
+                         foreach (ShooterStat stat in System.Enum.GetValues(typeof(ShooterStat)))
+                             P.SetShooterLevel(gun.id, stat, gun.MaxLevel(stat));
+                     }),
+                     ("Reset", () =>
+                     {
+                         foreach (ShooterStat stat in System.Enum.GetValues(typeof(ShooterStat)))
+                             P.SetShooterLevel(gun.id, stat, 0);
+                     }));
+        }
+        ToggleRow("Endless ammo", () => PlayerCombat.endlessAmmo, v => PlayerCombat.endlessAmmo = v);
+        SliderRow("Barrel spin up time x", 0f, 2f, () => PlayerCombat.spinUpScale, v => PlayerCombat.spinUpScale = v);
+
+        SubHeader("Drops and effects");
+        Buttons(("Drop all food here", () => DropAll<ConsumableData>()), ("Drop all ores here", () => DropAll<OreData>()));
+        ToggleRow("Glow on new drops (green food, purple ores)", () => Effects.itemGlow, v => Effects.itemGlow = v);
+        ToggleRow("Red glow when shooting", () => Effects.releaseGlow, v => Effects.releaseGlow = v);
+
         SubHeader("Ores");
         foreach (OreData ore in db.GetAll<OreData>())
         {
@@ -651,7 +757,18 @@ public partial class AdminPanel
         }
     }
 
-    //open/close any of the scene's menus without walking to them
+    //drops one of each in a ring round the player
+    void DropAll<T>() where T : ItemData
+    {
+        GameObject player = GameObject.FindWithTag("Player");
+        if (player == null)
+            return;
+        List<T> items = ItemDatabase.Instance.GetAll<T>();
+        for (int i = 0; i < items.Count; i++)
+            Pickup.Spawn(player.transform.position + Quaternion.Euler(0f, i * 360f / items.Count, 0f) * Vector3.forward * 3f, items[i]);
+    }
+
+    //open and close any menu in the scene
     void MenusSection()
     {
         Header("Scene menus");
@@ -726,8 +843,9 @@ public partial class AdminPanel
         Buttons(("Kill all mobs", () =>
         {
             foreach (Mob m in FindObjectsByType<Mob>(FindObjectsSortMode.None))
-                m.TakeDamage(1e9f);   // big enough to get through the boss's pillar shield
+                m.TakeDamage(1e9f);   //enough to get through the boss shield
         }));
+        SpawnMobRows();
         ToggleRow("Find a way round walls (off = straight at you)", () => MobPathfinder.usePathfinding, v => MobPathfinder.usePathfinding = v);
         SliderRow("Path grid size", 0.25f, 2f, () => MobPathfinder.cellSize, v => MobPathfinder.cellSize = v, "0.00");
         SliderRow("Path search limit", 1000f, 30000f, () => MobPathfinder.maxSearch, v => MobPathfinder.maxSearch = Mathf.RoundToInt(v), "0", true);
@@ -758,7 +876,7 @@ public partial class AdminPanel
         }
         Buttons(("Reload scene", () => LoadScene(SceneManager.GetActiveScene().buildIndex)),
                 ("Save profile now", () => ProfileManager.Save()));
-        //the Hub's start screen (Play / Exit) only shows once per run
+        //hub start screen only shows once per run
         Info(() => "Hub start screen: " + (HubStartMenu.played ? "already played (hidden)" : "will show"));
         Buttons(("Show Hub start screen again", () =>
         {
@@ -779,9 +897,7 @@ public partial class AdminPanel
         Note("Testing only. To add controls see CLAUDE.md");
     }
 
-    //HELPERS
-
-    // shows a note and returns false when the scene has no player
+    //shows a note if there is no player
     bool NeedPlayer()
     {
         if (player != null && stats != null)
@@ -798,7 +914,7 @@ public partial class AdminPanel
         P.Stamina = value;
     }
 
-    // live label + small buttons on one row, e.g. "Iron Ore: 3  [+1] [+10] [0]"
+    //label and small buttons on one row
     void CountRow(System.Func<string> text, params (string label, System.Action onClick)[] buttons)
     {
         Transform row = Row();
@@ -808,7 +924,7 @@ public partial class AdminPanel
             Btn(row, b.label, b.onClick, 0.5f);
     }
 
-    // menu frames: anything under a Canvas with InactiveOnStart or OverlayUI, plus Esc menus
+    //finds every menu in the scene
     List<GameObject> FindMenus()
     {
         HashSet<GameObject> found = new HashSet<GameObject>();
@@ -830,7 +946,7 @@ public partial class AdminPanel
         return menus;
     }
 
-    // frames are called "Frame" (or after their General prefab), so use the container's name
+    //uses the containers name
     static string MenuName(GameObject go)
     {
         Transform parent = go.transform.parent;
@@ -860,7 +976,6 @@ public partial class AdminPanel
             CopyCamera(player.cameraSettings, cameraDefaults);
         }
 
-        //the scene's own values, for Reset all
         if (defaultsFor != player)
         {
             defaultsFor = player;
@@ -879,26 +994,24 @@ public partial class AdminPanel
         }
     }
 
-    //RESET ALL (top of the panel): every panel setting back to the scene's own values
-    //doesn't touch the save (coins, items, stats, speed) - those have their own buttons
+    //puts every setting back, doesnt touch the save
     void ResetAll()
     {
-        //cheats
         noclip = false;
         noclipSpeed = 10f;
         invincible = false;
         freezeSurvival = false;
         snapSpeed = false;
         clickTeleport = false;
+        PlayerCombat.endlessAmmo = false;
+        PlayerCombat.spinUpScale = 1f;
 
-        //world
         Time.timeScale = 1f;
         if (bossLights != null && bossLights.Length > 0)
             SetBossLights(1f);
         if (dayNight != null && dayLengthFor == dayNight)
             dayNight.dayLength = dayLengthDefault;
 
-        //mobs
         MobPathfinder.usePathfinding = true;
         MobPathfinder.cellSize = 0.5f;
         MobPathfinder.maxSearch = 8000;
@@ -918,7 +1031,6 @@ public partial class AdminPanel
         if (player == null)
             return;
 
-        //player and camera
         player.sprintMultiplier = sprintDefault;
         player.jumpForce = jumpDefault;
         ResetCamera();
@@ -989,7 +1101,7 @@ public partial class AdminPanel
         return Num(p.x, "0.0") + ", " + Num(p.y, "0.0") + ", " + Num(p.z, "0.0");
     }
 
-    //CHEATS (run every frame, panel open or not)
+    //cheats run every frame
     void UpdateCheats()
     {
         fps = Mathf.Lerp(fps, 1f / Mathf.Max(Time.unscaledDeltaTime, 0.0001f), 0.1f);
@@ -1000,7 +1112,7 @@ public partial class AdminPanel
         if (stats != null)
             stats.invincible = invincible;
         if (invincible)
-            P.Health = Max;   // starving hits health without TakeDamage
+            P.Health = Max;   //starving skips TakeDamage
         if (freezeSurvival)
         {
             P.Hunger = Max;
@@ -1008,7 +1120,7 @@ public partial class AdminPanel
             P.Stamina = Max;
         }
 
-        //no collision: collider off, no gravity, FixedUpdate does the flying
+        //no collision, FixedUpdate does the flying
         if (col != null && col.enabled == noclip)
             col.enabled = !noclip;
         if (rb != null && rb.useGravity == noclip)
@@ -1035,7 +1147,7 @@ public partial class AdminPanel
             if (k.spaceKey.isPressed) up += 1f;
             if (k.leftCtrlKey.isPressed) up -= 1f;
         }
-        //PlayerController keeps y and sets x/z, so only y is set here
+        //PlayerController sets x and z
         Vector3 v = rb.velocity;
         v.y = up * noclipSpeed;
         rb.velocity = v;

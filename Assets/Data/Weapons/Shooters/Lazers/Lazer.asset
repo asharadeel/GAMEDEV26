@@ -16,8 +16,10 @@ MonoBehaviour:
   displayName: Lazer
   coinCost: 100
   levelRequired: 1
+  icon: {fileID: 21300000, guid: 9d389e0bd45ee8044862599c1862fde2, type: 3}
   unlocked: 1
   model: {fileID: 2087813676588361287, guid: f6c8bc097e049b747ac26be915eacddc, type: 3}
+  colour: {r: 1, g: 0.08, b: 0.05, a: 1}
   distance: 50
   size: 1
   pierce: 0

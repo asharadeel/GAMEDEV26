@@ -16,7 +16,9 @@ MonoBehaviour:
   displayName: Beans
   coinCost: 10
   levelRequired: 1
+  icon: {fileID: 21300000, guid: 6f1cec3c097dde147b829993d86b3476, type: 3}
   model: {fileID: 3173172310298707341, guid: 346c57a2b0884aa897d9c11acf2ae90c, type: 3}
+  spawnsInLevels: 1
   hunger: 40
   thirst: 0
   stamina: 0

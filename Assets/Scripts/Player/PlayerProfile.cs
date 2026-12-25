@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerProfile
-// Version:     2.8
+// Version:     2.9
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.6: portal piece and portal 2 progress)
 //              Ali (v2.0: coins, shooter upgrade bars,
@@ -8,9 +8,10 @@
 //              Ashar (v2.2: ore pouch and armour, v2.3: food slots are 4-9, 0 is the armour slot,
 //              v2.4: welcome seen, shard count, v2.5: stored food, specials removed,
 //              v2.6: new profiles start with 2 of each food/drink stored, v2.7: xp and levelling up,
-//              v2.8: level shards instead of the gold/purple keys)
+//              v2.8: level shards instead of the gold/purple keys,
+//              v2.9: how the professor looks, the ball colour is now the shirt colour)
 // Description: Everything about the player that gets saved:
-//              name, passkey, ball colour, creation date, stats,
+//              name, passkey, shirt colour, look, creation date, stats,
 //              coins, owned items, item levels, shooter upgrades,
 //              skill tree, current inventory, portal progress,
 //              ores and armour.
@@ -21,8 +22,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-//CURRENT INVENTORY
-//only owned items go in here (ProfileManager.Equip checks), stored by id
+//what the player has equipped, stored by id
 [System.Serializable]
 public class CurrentInventory
 {
@@ -31,11 +31,10 @@ public class CurrentInventory
     public string melee = "punch";
     public string abilityQ = "fire";
     public string abilityE = "ice";
-    public List<string> consumables = new List<string>();      // food/drink slots, "" = empty
+    public List<string> consumables = new List<string>();      //food and drink slots, "" is empty
 }
 
-//ITEM LEVEL
-//items not listed are level 1
+//items not in the list are level 1
 [System.Serializable]
 public class ItemLevel
 {
@@ -43,8 +42,7 @@ public class ItemLevel
     public int level = 1;
 }
 
-//ITEM COUNT
-//how many of something (ores, spare armour)
+//how many of an item
 [System.Serializable]
 public class ItemCount
 {
@@ -52,8 +50,7 @@ public class ItemCount
     public int count;
 }
 
-//SHOOTER LEVELS
-//0 = not upgraded, shooters not listed have nothing upgraded
+//upgrades bought on each bar
 [System.Serializable]
 public class ShooterLevels
 {
@@ -89,23 +86,26 @@ public class ShooterLevels
     }
 }
 
-//PLAYER PROFILE
 [System.Serializable]
 public class PlayerProfile
 {
     public const int MaxInventorySlots = 6;
     public const float MaxStat = 100f;    
 
-    //key details (set on the Main Menu's profile select)
     [SerializeField] private string playerName = "";
     [SerializeField] private bool passwordProtected = false;
     [SerializeField] private string passkey = "";
     [SerializeField] private Color ballColour = Color.white;
-    [SerializeField] private string createdAt = "";   // e.g. "22/10/2026 14:05"
+    [SerializeField] private string createdAt = "";
 
-    //games stats
+    //look, ids from PlayerLook, the shirt uses ballColour
+    [SerializeField] private string hairColour = "white";
+    [SerializeField] private string glasses = "square";
+    [SerializeField] private string coatColour = "white";
+    [SerializeField] private string backpack = "explorer";
+
     [SerializeField] private int level = 1;
-    [SerializeField] private int xp = 0;          // towards the next level
+    [SerializeField] private int xp = 0;
     [SerializeField] private int tokens = 150;   
 
     [SerializeField] private float speed = 5f;
@@ -114,20 +114,18 @@ public class PlayerProfile
     [SerializeField] private float hunger = 100f;   
     [SerializeField] private float thirst = 100f;  
 
-    //owned items (ones ticked "unlocked" in their asset aren't listed)
+    //starting items arent in this list
     [SerializeField] private List<string> ownedItems = new List<string>();
     [SerializeField] private List<ItemLevel> itemLevels = new List<ItemLevel>();
     [SerializeField] private List<ShooterLevels> shooterLevels = new List<ShooterLevels>();
     [SerializeField] private List<string> skillNodes = new List<string>();  
 
-    //equipped / carried
     [SerializeField] private CurrentInventory currentInventory = new CurrentInventory();
     [SerializeField] private int selectedWeapon = 0;         
     [SerializeField] private int inventorySlots = MaxInventorySlots;
 
-    //ores and armour
     [SerializeField] private List<ItemCount> ores = new List<ItemCount>();
-    [SerializeField] private List<ItemCount> storedFood = new List<ItemCount>();   // food/drink kept out of the backpack (4-9 slots)
+    [SerializeField] private List<ItemCount> storedFood = new List<ItemCount>();   //food not in the backpack
     [SerializeField] private List<ItemCount> armor = new List<ItemCount>();  
     [SerializeField] private string equippedArmor = "";
     [SerializeField] private float armorShield = 0f;                        
@@ -135,19 +133,18 @@ public class PlayerProfile
     //portal progress
     [SerializeField] private bool hasPortalPiece = false;  
     [SerializeField] private bool portal2Open = false;
-    [SerializeField] private bool hasLevel2Shard = false;      // opens level 2's portal
-    [SerializeField] private bool hasLevel3Shard = false;    // opens level 3's portal
+    [SerializeField] private bool hasLevel2Shard = false;      //opens the level 2 portal
+    [SerializeField] private bool hasLevel3Shard = false;    //opens the level 3 portal
     [SerializeField] private bool portal3Open = false;
-    [SerializeField] private bool level2Complete = false;    // level 2's boss is beaten (its hub portal turns white)
+    [SerializeField] private bool level2Complete = false;    //level 2 boss beaten
     [SerializeField] private bool welcomeSeen = false;
 
-    //IDENTITY
+    //identity
     public static readonly string[] StarterFood = { "beans", "water_bottle", "soda" };
     public const int StarterFoodAmount = 2;
     public const int XpPerLevel = 500;
 
-
-    // A brand new profile, stamped with the date and time it was made
+    //makes a new profile
     public static PlayerProfile CreateNew(string name, bool usePasskey, string key, Color colour)
     {
         PlayerProfile p = new PlayerProfile();
@@ -157,13 +154,13 @@ public class PlayerProfile
         p.passkey = usePasskey ? key : "";
         p.createdAt = System.DateTime.Now.ToString("dd/MM/yyyy HH:mm");
 
-        //starter food, picked into the backpack in the Hub
+        //starter food
         foreach (string id in StarterFood)
             p.AddStoredFood(id, StarterFoodAmount);
         return p;
     }
 
-    // Passkeys are 3-30 characters
+    //passkeys are 3 to 30 characters
     public static bool IsValidPasskey(string key)
     {
         return key != null && Regex.IsMatch(key, "^.{3,30}$");
@@ -180,16 +177,39 @@ public class PlayerProfile
         get { return passwordProtected; }
     }
 
-    // True if the key is right (or the profile has no passkey)
+    //true if the key is right or there isnt one
     public bool CheckPasskey(string key)
     {
         return !passwordProtected || key == passkey;
     }
 
+    //shirt colour
     public Color BallColour
     {
         get { return ballColour; }
         set { ballColour = value; }
+    }
+
+    public string GetLook(LookPart part)
+    {
+        switch (part)
+        {
+            case LookPart.Hair: return hairColour;
+            case LookPart.Glasses: return glasses;
+            case LookPart.Coat: return coatColour;
+            default: return backpack;
+        }
+    }
+
+    public void SetLook(LookPart part, string id)
+    {
+        switch (part)
+        {
+            case LookPart.Hair: hairColour = id; break;
+            case LookPart.Glasses: glasses = id; break;
+            case LookPart.Coat: coatColour = id; break;
+            default: backpack = id; break;
+        }
     }
 
     public string CreatedAt
@@ -197,17 +217,21 @@ public class PlayerProfile
         get { return createdAt; }
     }
 
-    // used when resetting progress but keeping who the profile is
+    //resets progress but keeps the profile details
     public void CopyIdentity(PlayerProfile other)
     {
         playerName = other.playerName;
         passwordProtected = other.passwordProtected;
         passkey = other.passkey;
         ballColour = other.ballColour;
+        hairColour = other.hairColour;
+        glasses = other.glasses;
+        coatColour = other.coatColour;
+        backpack = other.backpack;
         createdAt = other.createdAt;
     }
 
-    //PROGRESS
+    //progress
 
     public bool HasPortalPiece
     {
@@ -221,7 +245,7 @@ public class PlayerProfile
         set { welcomeSeen = value; }
     }
 
-    //shards collected for the hub's shard portal: the piece the level 1 boss drops, once picked up
+    //shards picked up for the hub portals
     public int ShardCount
     {
         get { return hasPortalPiece ? 1 : 0; }
@@ -233,8 +257,7 @@ public class PlayerProfile
         set { portal2Open = value; }
     }
 
-    // level keys, placed in the pedestals by the hub portals (nothing gives them out yet, the admin panel can)
-    // finished levels: their hub portals turn white. Level 1 = its boss dropped the portal piece
+    //finished levels have white portals
     public bool Level2Complete
     {
         get { return level2Complete; }
@@ -264,7 +287,7 @@ public class PlayerProfile
         set { portal3Open = value; }
     }
 
-    //STATS
+    //stats
 
     public int Level
     {
@@ -272,7 +295,7 @@ public class PlayerProfile
         set { level = Mathf.Max(1, value); }
     }
 
-    //xp needed to go from this level to the next (level 1: 500, level 2: 1000...)
+    //xp needed for the next level
     public int XpToNextLevel
     {
         get { return XpPerLevel * level; }
@@ -283,7 +306,7 @@ public class PlayerProfile
         get { return xp; }
     }
 
-    // adds xp and levels up as many times as it covers, returns how many levels were gained
+    //adds xp, returns how many levels were gained
     public int AddXp(int amount)
     {
         int gained = 0;
@@ -341,7 +364,7 @@ public class PlayerProfile
         thirst = MaxStat;
     }
 
-    //OWNED ITEMS
+    //owned items
 
     public IReadOnlyList<string> OwnedItems
     {
@@ -359,7 +382,7 @@ public class PlayerProfile
             ownedItems.Add(itemId);
     }
 
-    // refunded: back to level 1, shooters lose their upgrades
+    //removes the item and its upgrades
     public void RemoveOwned(string itemId)
     {
         ownedItems.Remove(itemId);
@@ -367,7 +390,7 @@ public class PlayerProfile
         shooterLevels.RemoveAll(l => l.id == itemId);
     }
 
-    //ITEM LEVELS
+    //item levels
 
     public int GetItemLevel(string itemId)
     {
@@ -392,7 +415,7 @@ public class PlayerProfile
         itemLevels.Add(new ItemLevel { id = itemId, level = level });
     }
 
-    //SKILL TREE
+    //skill tree
 
     public bool HasSkillNode(string nodeId)
     {
@@ -405,9 +428,9 @@ public class PlayerProfile
             skillNodes.Add(nodeId);
     }
 
-    //SHOOTER UPGRADES
+    //shooter upgrades
 
-    // 0 = not upgraded yet
+    //0 means not upgraded
     public int GetShooterLevel(string shooterId, ShooterStat stat)
     {
         foreach (ShooterLevels l in shooterLevels)
@@ -433,7 +456,7 @@ public class PlayerProfile
         shooterLevels.Add(added);
     }
 
-    //ORES
+    //ores
     public int GetOreCount(string oreId)
     {
         return GetCount(ores, oreId);
@@ -444,7 +467,7 @@ public class PlayerProfile
         AddCount(ores, oreId, amount);
     }
 
-    //false if there aren't enough
+    //false if there arent enough
     public bool TakeOre(string oreId, int amount)
     {
         if (GetOreCount(oreId) < amount)
@@ -453,7 +476,7 @@ public class PlayerProfile
         return true;
     }
 
-    //STORED FOOD
+    //stored food
     public int GetStoredFood(string itemId)
     {
         return GetCount(storedFood, itemId);
@@ -472,7 +495,7 @@ public class PlayerProfile
         return true;
     }
 
-    //ARMOUR
+    //armour
     public string EquippedArmor
     {
         get { return equippedArmor; }
@@ -495,7 +518,7 @@ public class PlayerProfile
         AddCount(armor, armorId, amount);
     }
 
-    //COUNT HELPERS
+    //count helpers
     int GetCount(List<ItemCount> list, string id)
     {
         foreach (ItemCount c in list)
@@ -520,8 +543,6 @@ public class PlayerProfile
             list.Add(new ItemCount { id = id, count = amount });
     }
 
-    //CURRENT INVENTORY
-
     public CurrentInventory CurrentInventory
     {
         get { return currentInventory; }
@@ -545,7 +566,7 @@ public class PlayerProfile
         set { currentInventory.melee = value; }
     }
 
-    // 0 = Q, 1 = E
+    //0 is Q, 1 is E
     public string GetAbility(int slot)
     {
         return slot == 0 ? currentInventory.abilityQ : currentInventory.abilityE;
@@ -559,16 +580,15 @@ public class PlayerProfile
             currentInventory.abilityE = abilityId;
     }
 
-
     public int SelectedWeapon
     {
-        get { return Mathf.Clamp(selectedWeapon, 0, 1); }   // old saves can still say 2 (the special slot)
+        get { return Mathf.Clamp(selectedWeapon, 0, 1); }   //old saves can still say 2
         set { selectedWeapon = Mathf.Clamp(value, 0, 1); }
     }
 
     public int InventorySlots
     {
-        get { return Mathf.Min(inventorySlots, MaxInventorySlots); }   // old saves had 7
+        get { return Mathf.Min(inventorySlots, MaxInventorySlots); }   //old saves had 7
         set { inventorySlots = Mathf.Clamp(value, 0, MaxInventorySlots); }
     }
 
@@ -602,7 +622,7 @@ public class PlayerProfile
         return count;
     }
 
-    // takes from the last slot it's in
+    //takes from the last slot its in
     public bool RemoveFromInventory(string itemId)
     {
         for (int i = InventorySlots - 1; i >= 0; i--)
@@ -616,7 +636,7 @@ public class PlayerProfile
         return false;
     }
 
-    // first empty usable slot, false if full
+    //uses the first empty slot, false if full
     public bool AddToInventory(string itemId)
     {
         for (int i = 0; i < InventorySlots; i++)

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Bread
   coinCost: 8
   levelRequired: 1
+  icon: {fileID: 21300000, guid: c95fb6df668efb1449fbf19d695f9bbd, type: 3}
   model: {fileID: 919132149155446097, guid: 3117574795f00b24bb944a061765bf78, type: 3}
   spawnsInLevels: 1
   hunger: 30

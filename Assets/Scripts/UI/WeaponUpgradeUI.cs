@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       WeaponUpgradeUI
-// Version:     2.0
+// Version:     2.1
 // Written by:  Ali
+// Updated by:  Ashar (v2.1: the first bar takes its name from the gun, e.g. Bullets)
 // Description: The shop's upgrade window, opened by the Upgrade
 //              button on any weapon's ShopItemCard. Bars fill left
 //              to right, each with a Buy button that opens the
@@ -102,7 +103,7 @@ public class WeaponUpgradeUI : MonoBehaviour
             int max = MaxLevel(bar);
             bool maxed = level >= max;
 
-            bar.label.text = shooter != null ? BarNames[i] : "Level";
+            bar.label.text = shooter == null ? "Level" : bars[i].stat == ShooterStat.Lazer ? shooter.ammoName : BarNames[i];
             for (int b = 0; b < bar.blocks.Length; b++)
             {
                 bar.blocks[b].gameObject.SetActive(b < max);
@@ -110,7 +111,7 @@ public class WeaponUpgradeUI : MonoBehaviour
             }
 
             bar.value.text = ValueText(bar, level, maxed);
-            bar.buyLabel.text = maxed ? "MAX" : "Buy";
+            bar.buyLabel.text = maxed ? "MAX" : "BUY";
             bar.buy.interactable = !maxed;
         }
     }

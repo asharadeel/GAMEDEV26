@@ -14,10 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shooters:
   - {fileID: 11400000, guid: 46a9c8b816ce406a9cfbdae02f0d24a5, type: 2}
+  - {fileID: 11400000, guid: 87b5941bb6496674b8aa09b24d8b79b6, type: 2}
+  - {fileID: 11400000, guid: f7145144166d04c47831858d10ca25f4, type: 2}
   lazers:
   - {fileID: 11400000, guid: 56d9c0b5354e4824b84ed502a8addc40, type: 2}
   - {fileID: 11400000, guid: c6dc6cc659ce490f8661ad000ebe844f, type: 2}
   - {fileID: 11400000, guid: ec66294999914629916bc77022c55a36, type: 2}
+  - {fileID: 11400000, guid: 6a065bdf3d9b58141a2fe948105bab2a, type: 2}
+  - {fileID: 11400000, guid: 35e0401557a8da74c8df58ec64943aac, type: 2}
+  - {fileID: 11400000, guid: 08070801af02b9e45bd506a53f68d882, type: 2}
+  - {fileID: 11400000, guid: 2d74445db3a29d341a59574ee7744ea7, type: 2}
+  - {fileID: 11400000, guid: ed8f041365895a74689ce14bc1767210, type: 2}
+  - {fileID: 11400000, guid: c521bc9bc064d3f469c04d187710117d, type: 2}
   melee:
   - {fileID: 11400000, guid: 0c1581bfad8145ff96b101bd33d78f78, type: 2}
   - {fileID: 11400000, guid: 9367d96b515b43d5864fa247365a4632, type: 2}
@@ -44,3 +52,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 94eab3768663455a95a8a19e4d63d1ae, type: 2}
   - {fileID: 11400000, guid: cc46faf29709409eb2bdee9d6fb9653e, type: 2}
   - {fileID: 11400000, guid: 8b0fb5166c444d7a81e7eca448d6fad9, type: 2}
+  foodGlow: {fileID: 4432725391657984325, guid: b6f369a69f0e25f46aabee96b7517004, type: 3}
+  oreGlow: {fileID: 8052005155115858728, guid: 26dc437f02f3b714ca2d2565c891237d, type: 3}
+  releaseGlow: {fileID: 5988427595028730467, guid: 264bcb5db7c28fd41ab6647d178edfef, type: 3}
+  mobs:
+  - {fileID: 11400000, guid: bde723b5ec42463da9086eacc1ca098c, type: 2}
+  - {fileID: 11400000, guid: b5d2ab46e2db4d47b1876afc271e89f3, type: 2}
+  - {fileID: 11400000, guid: 6c655a0db94f44a29060abf315a25d83, type: 2}
+  - {fileID: 11400000, guid: d6caefb2a3291b84aa02c07528d6823a, type: 2}
+  - {fileID: 11400000, guid: 54a362f2673da114080f52cdaf16adf3, type: 2}
+  - {fileID: 11400000, guid: e73da54132c45fb469bc6f93888b5795, type: 2}
+  mobHealthBar: {fileID: 1255808012, guid: 28992143d0a44908a04490044c5b1993, type: 3}

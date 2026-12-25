@@ -1,7 +1,8 @@
 // ============================================================
 // Title:       AbilityData
-// Version:     1.0
+// Version:     1.1
 // Written by:  Ali
+// Updated by:  Ashar (v1.1: hit effect)
 // Description: An ability (Fire, Ice, Lightning) and its branch of
 //              the skill tree. Every player has every ability at
 //              its base stats for free; the skill tree nodes add to
@@ -38,6 +39,7 @@ public class AbilityData : ItemData
     public AbilityType type;
     public Color colour = Color.white;   // nodes, lines and card highlight
     public GameObject model;             // Fire: the fireball, Ice: the nova, Lightning: one bolt
+    public GameObject hitEffect;         // plays where it lands. Fire: the explosion, Lightning: the strike on each mob
 
     [Header("Base stats (with no nodes unlocked)")]
     public float damage = 20f;

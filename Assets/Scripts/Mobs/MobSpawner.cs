@@ -1,8 +1,9 @@
 // ============================================================
 // Title:       MobSpawner
-// Version:     1.4
+// Version:     1.5
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.4: max alive at once so the maze doesn't fill up)
+//              Ashar (v1.5: Make(...) spawns one mob, also used by the admin panel)
 // Description: Spawns mobs around this point. Each row in Spawns
 //              is a mob + how many to spawn, weakest first.
 //              Row 0 starts straight away, every 5s.
@@ -29,7 +30,7 @@ public class MobSpawner : MonoBehaviour
     public SpawnEntry[] spawns;
 
     [Header("UI")]
-    public GameObject healthBarPrefab;   //UI/MobHealthBar
+    public GameObject healthBarPrefab;
 
     [Header("Timing")]
     public float firstInterval = 5f;
@@ -41,13 +42,12 @@ public class MobSpawner : MonoBehaviour
     public float activationRadius = 20f;
     public int maxAlive = 4;
 
-    //spawner state
     private Transform player;
     private bool started;
-    private int[] remaining;             //per row: not spawned yet + alive
+    private int[] remaining;             //left to kill in each row
     private int alive;
 
-    //STARTING PROCEDURES
+    //starting procedures
     void Awake()
     {
         remaining = new int[spawns.Length];
@@ -62,7 +62,7 @@ public class MobSpawner : MonoBehaviour
             player = p.transform;
     }
 
-    //ACTIVATION
+    //activation
     void Update()
     {
         if (started || player == null)
@@ -79,7 +79,7 @@ public class MobSpawner : MonoBehaviour
             StartCoroutine(SpawnRow(i));
     }
 
-    //QUERIES
+    //queries
     public int Remaining(MobData mob)
     {
         int total = 0;
@@ -100,7 +100,7 @@ public class MobSpawner : MonoBehaviour
         }
     }
 
-    //SPAWNING
+    //spawning
     IEnumerator SpawnRow(int row)
     {
         SpawnEntry entry = spawns[row];
@@ -128,32 +128,30 @@ public class MobSpawner : MonoBehaviour
         Vector2 offset = Random.insideUnitCircle * spawnRadius;
         Vector3 pos = transform.position + new Vector3(offset.x, 0f, offset.y);
 
-        GameObject mob = Instantiate(mobData.model, pos, Quaternion.identity);
-        mob.name = mobData.displayName;
-        StandOnGround(mob, transform.position.y);
-
-        //mob type
-        Mob m = mobData.type == MobType.Shooter ? mob.AddComponent<ShooterMob>() : (Mob)mob.AddComponent<FollowMob>();
-        m.Init(mobData, healthBarPrefab);
+        Mob m = Make(mobData, pos, healthBarPrefab);
         alive++;
         m.onDied = () => { remaining[row]--; alive--; };
     }
 
-    //bottom of the model sits at groundY
-    void StandOnGround(GameObject mob, float groundY)
+    //makes one mob at pos
+    public static Mob Make(MobData mobData, Vector3 pos, GameObject healthBarPrefab)
     {
-        Renderer[] renderers = mob.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0)
-            return;
+        GameObject mob = Instantiate(mobData.model, pos, Quaternion.identity);
+        mob.name = mobData.displayName;
+        StandOnGround(mob, pos.y);
 
-        Bounds bounds = renderers[0].bounds;
-        foreach (Renderer r in renderers)
-            bounds.Encapsulate(r.bounds);
-
-        mob.transform.position += Vector3.up * (groundY - bounds.min.y);
+        Mob m = mobData.type == MobType.Shooter ? mob.AddComponent<ShooterMob>() : (Mob)mob.AddComponent<FollowMob>();
+        m.Init(mobData, healthBarPrefab);
+        return m;
     }
 
-    //GIZMOS
+    //puts the bottom of the model on the ground
+    static void StandOnGround(GameObject mob, float groundY)
+    {
+        mob.transform.position += Vector3.up * (groundY - Mob.ModelBounds(mob).min.y);
+    }
+
+    //gizmos
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;

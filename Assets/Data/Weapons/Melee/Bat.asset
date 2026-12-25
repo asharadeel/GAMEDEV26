@@ -16,8 +16,10 @@ MonoBehaviour:
   displayName: Bat
   coinCost: 100
   levelRequired: 1
+  icon: {fileID: 21300000, guid: 0eb44108798f3554f8f696a34cc0a97f, type: 3}
   unlocked: 0
-  model: {fileID: 0}
+  model: {fileID: 919132149155446097, guid: 391cebd52b254f24a2820c41d9daf9df, type: 3}
+  move: 2
   levels:
   - model: {fileID: 0}
     damage: 15

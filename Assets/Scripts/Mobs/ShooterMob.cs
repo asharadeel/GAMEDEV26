@@ -1,7 +1,9 @@
 // ============================================================
 // Title:       ShooterMob
-// Version:     1.0
+// Version:     1.2
 // Written by:  Ashar
+// Updated by:  Ashar (v1.1: shots glow and leave sparks like the raygun's,
+//              v1.2: shots come out of its cannon)
 // Description: Mob that stays still, turns to face the player when
 //              they're in range and shoots at them.
 // ============================================================
@@ -12,9 +14,11 @@ using UnityEngine;
 
 public class ShooterMob : Mob
 {
+    static readonly Color shotColour = new Color(1f, 0.08f, 0.05f);   //red like the lazer
+
     private float nextShotTime;
 
-    //AIM AND FIRE
+    //aim and fire
     void Update()
     {
         if (data == null || player == null)
@@ -33,14 +37,28 @@ public class ShooterMob : Mob
         }
     }
 
-    //SHOOTING
+    //shooting
     void Shoot(Vector3 dir)
     {
-        //player's height so it flies flat into them
+        //players height so it flies flat
         Vector3 pos = transform.position + dir * (myRadius + 0.5f);
         pos.y = player.position.y;
 
-        Projectile.Spawn(data.projectileModel, pos, dir, data.projectileSize, new Vector3(90f, 0f, 0f),
-                         data.projectileSpeed, data.attackDamage, data.shootRange + 10f, 0f, true);
+        //from the cannon unless the player is too close
+        if (look != null)
+        {
+            look.Attack();
+            Vector3 fromMuzzle = look.muzzle != null ? player.position - look.muzzle.position : Vector3.zero;
+            if (Vector3.Dot(fromMuzzle, dir) > 0.5f)
+            {
+                pos = look.muzzle.position;
+                dir = fromMuzzle.normalized;
+            }
+        }
+
+        Projectile shot = Projectile.Spawn(data.projectileModel, pos, dir, data.projectileSize, new Vector3(90f, 0f, 0f),
+                                           data.projectileSpeed, data.attackDamage, data.shootRange + 10f, 0f, true);
+        if (shot != null)
+            shot.AttachBolt(shotColour, data.projectileSize);
     }
 }

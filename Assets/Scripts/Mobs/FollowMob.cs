@@ -1,11 +1,12 @@
 // ============================================================
 // Title:       FollowMob
-// Version:     1.2
+// Version:     1.3
 // Written by:  Ashar
 // Updated by:  Ali (v1.1: finds its way round walls to the player instead of walking into them,
 //              keeps off walls and slides along them instead of catching on edges)
 //              cthullu96 (v1.2: gives up when the player is far away or on another level,
 //              waits before trying again after a failed search, fixes the boss room freeze)
+//              Ashar (v1.3: plays its attack animation)
 // Description: Mob that wanders around until the player comes within
 //              chase range, then walks at them and hits them when
 //              close. Uses a Rigidbody so walls block it.
@@ -24,26 +25,24 @@ public class FollowMob : Mob
     public float wanderSpeedMultiplier = 0.4f;
     public float wanderChangeEvery = 3f; //seconds
 
-    //how often the checks run, spread out so lots of mobs stay cheap
+    //how often the checks run
     const float SightCheckEvery = 0.2f;
     const float RepathEvery = 0.5f;
     const float RepathIfPlayerMoved = 1.5f;
-    const float RetryAfterFail = 2f;   //seconds before searching again when no path was found
-    const int LookAhead = 8;           //path points ahead it tries to go straight to
-    const float StuckAfter = 1f;       //seconds without moving before it re-plans
-    const float WallMargin = 0.15f;    //extra gap kept from walls on top of its size
-    const float AvoidReach = 0.4f;     //how close (past its edge) a wall has to be before it steers away
+    const float RetryAfterFail = 2f;   //seconds before looking for a path again
+    const int LookAhead = 8;           //path points it can skip to
+    const float StuckAfter = 1f;       //seconds stuck before it finds a new path
+    const float WallMargin = 0.15f;    //extra gap from walls
+    const float AvoidReach = 0.4f;     //how close before it steers away
 
-    static PhysicMaterial slippery;    //no friction, so it slides along a wall instead of sticking
+    static PhysicMaterial slippery;    //no friction so it slides along walls
 
-    //movement details
     private Rigidbody rb;
     private Vector3 wanderDirection;
     private float nextWanderChange;
     private float nextAttackTime;
 
-    //chasing
-    private bool hunting;              //true once the player's been in chase range, it never gives up
+    private bool hunting;              //stays true once it has seen the player
     private bool seesPlayer;
     private float nextSightCheck;
     private readonly List<Vector3> path = new List<Vector3>();
@@ -54,11 +53,11 @@ public class FollowMob : Mob
     private float nextLookAhead;
     private Vector3 stuckCheckPos;
     private float stuckCheckTime;
-    private float noShortcutsUntil;    //after being stuck, follow the path square by square for a bit
-    private float bodyRadius;          //furthest its collider reaches from its middle, however it's turned
-    private float pathClearance;       //the gap the current path was made with
+    private float noShortcutsUntil;
+    private float bodyRadius;
+    private float pathClearance;       //gap used for the current path
 
-    //STARTING PROCEDURES
+    //starting procedures
     public override void Init(MobData mobData, GameObject healthBarPrefab)
     {
         base.Init(mobData, healthBarPrefab);
@@ -66,7 +65,7 @@ public class FollowMob : Mob
         rb = GetComponent<Rigidbody>();
         if (rb == null)
             rb = gameObject.AddComponent<Rigidbody>();
-        rb.freezeRotation = true; //Face() handles turning
+        rb.freezeRotation = true;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
 
         bodyRadius = BodyRadius();
@@ -83,25 +82,24 @@ public class FollowMob : Mob
             if (!c.isTrigger && c.sharedMaterial == null)
                 c.sharedMaterial = slippery;
 
-        //spread the checks so every mob doesn't search on the same frame
+        //so mobs dont all check on the same frame
         nextSightCheck = Time.time + Random.value * SightCheckEvery;
         nextRepath = Time.time + Random.value * RepathEvery;
     }
 
-    //how far from walls it keeps: its size when turned at an angle (a box's corners stick out
-    //further than its sides) plus a margin, capped so it still fits down corridors
+    //gap it keeps from walls
     float Clearance
     {
         get { return Mathf.Min(bodyRadius + WallMargin, 1.5f); }
     }
 
-    //smaller gap, only used if no path fits with the full one (a narrow gap in the maze)
+    //smaller gap for tight spots
     float TightClearance
     {
         get { return Mathf.Clamp(myRadius * 0.85f, 0.2f, 1f); }
     }
 
-    //furthest the collider reaches from the mob's middle (flat), measured from the corners of its box
+    //furthest its collider reaches from the middle
     float BodyRadius()
     {
         float r = 0f;
@@ -118,7 +116,7 @@ public class FollowMob : Mob
         return r > 0f ? r : myRadius;
     }
 
-    //MOVEMENT
+    //movement
     void FixedUpdate()
     {
         if (data == null || rb == null)
@@ -131,7 +129,7 @@ public class FollowMob : Mob
         if (!hunting && distance <= data.chaseRange)
             hunting = true;
 
-        //player left (boss room, another level, too far): stop chasing and go back to wandering
+        //player is gone, go back to wandering
         if (hunting && player != null && distance > Mathf.Max(MobPathfinder.giveUpDistance, data.chaseRange)
             || hunting && player != null && Mathf.Abs(player.position.y - transform.position.y) > MobPathfinder.maxHeightDifference)
         {
@@ -144,7 +142,7 @@ public class FollowMob : Mob
             move = AvoidWalls(ChaseDirection());
             Face(move);
 
-            //in range, stop and attack
+            //close enough to attack
             if (distance <= myRadius + playerRadius + data.attackRange)
             {
                 Face(DirectionToPlayer());
@@ -161,8 +159,7 @@ public class FollowMob : Mob
         rb.velocity = new Vector3(move.x * speed, rb.velocity.y, move.z * speed);
     }
 
-    //CHASE
-    //straight at the player if nothing's in the way, otherwise along the path
+    //goes straight at the player, or along the path if something is in the way
     Vector3 ChaseDirection()
     {
         if (!MobPathfinder.usePathfinding)
@@ -182,11 +179,11 @@ public class FollowMob : Mob
 
         UpdatePath();
         if (!hasPath)
-            return DirectionToPlayer();   //no way found (too far or shut in), best guess
+            return DirectionToPlayer();   //no path found
 
         CheckStuck();
 
-        //go straight to the furthest point ahead it can reach
+        //skip to the furthest point it can reach
         if (Time.time >= nextLookAhead && Time.time >= noShortcutsUntil)
         {
             nextLookAhead = Time.time + SightCheckEvery;
@@ -201,7 +198,7 @@ public class FollowMob : Mob
             }
         }
 
-        //reached this point, on to the next
+        //next point
         Vector3 to = path[pathIndex] - transform.position;
         to.y = 0f;
         while (to.magnitude < Mathf.Max(MobPathfinder.cellSize * 0.6f, 0.3f) && pathIndex < path.Count - 1)
@@ -213,10 +210,10 @@ public class FollowMob : Mob
         return to.sqrMagnitude > 0.0001f ? to.normalized : DirectionToPlayer();
     }
 
-    //plans a new path every so often, or sooner if the player has moved a lot
+    //makes a new path every so often
     void UpdatePath()
     {
-        //waits for the timer, even with no path, otherwise a failed search runs again every physics step
+        //wait for the timer or it searches every step
         bool playerMoved = hasPath && (player.position - pathGoal).sqrMagnitude > RepathIfPlayerMoved * RepathIfPlayerMoved;
         if (Time.time < nextRepath && !playerMoved)
             return;
@@ -227,7 +224,7 @@ public class FollowMob : Mob
         hasPath = MobPathfinder.FindPath(transform.position, player.position, pathClearance, player.position.y, path);
         if (!hasPath)
         {
-            //too wide for the full gap somewhere, try squeezing through
+            //try again with a smaller gap
             pathClearance = TightClearance;
             hasPath = MobPathfinder.FindPath(transform.position, player.position, pathClearance, player.position.y, path);
         }
@@ -237,8 +234,7 @@ public class FollowMob : Mob
         nextLookAhead = 0f;
     }
 
-    //steers away from walls it's getting close to, at its sides and front corners,
-    //so it doesn't clip the edge of a wall going round it
+    //steers away from close walls
     Vector3 AvoidWalls(Vector3 move)
     {
         if (!MobPathfinder.usePathfinding || move.sqrMagnitude < 0.0001f || player == null)
@@ -253,13 +249,13 @@ public class FollowMob : Mob
         return (move + right * push * 0.6f).normalized;
     }
 
-    //0 = no wall within reach, 1 = touching
+    //0 no wall, 1 touching
     float Closeness(Vector3 from, Vector3 dir, float reach)
     {
         return 1f - MobPathfinder.WallDistance(from, dir, reach) / reach;
     }
 
-    //hasn't moved for a second (caught on something): plan again and follow the squares exactly for a bit
+    //finds a new path if it gets stuck
     void CheckStuck()
     {
         if (Time.time - stuckCheckTime < StuckAfter)
@@ -283,7 +279,7 @@ public class FollowMob : Mob
         stuckCheckTime = Time.time;
     }
 
-    //where it "looks" from: its own spot at the player's middle height, so checks never touch the floor
+    //point it looks from, at the players height
     Vector3 Eye()
     {
         Vector3 e = transform.position;
@@ -291,7 +287,7 @@ public class FollowMob : Mob
         return e;
     }
 
-    //WANDER
+    //wander
     Vector3 Wander()
     {
         if (Time.time >= nextWanderChange)
@@ -304,17 +300,19 @@ public class FollowMob : Mob
         return wanderDirection;
     }
 
-    //ATTACK
+    //attack
     void TryAttack()
     {
         if (Time.time < nextAttackTime)
             return;
 
         nextAttackTime = Time.time + data.attackCooldown;
+        if (look != null)
+            look.Attack();
         player.SendMessage("TakeDamage", data.attackDamage, SendMessageOptions.DontRequireReceiver);
     }
 
-    //DEBUG
+    //debug
     void OnDrawGizmos()
     {
         if (!MobPathfinder.drawPaths || !hasPath || seesPlayer)

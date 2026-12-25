@@ -1,10 +1,10 @@
 // ============================================================
 // Title:       Mob
-// Version:     1.7
+// Version:     1.8
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: drops loot on death, v1.5: counts kills for achievements)
 //              Ali (v1.6: can be slowed, used by the Ice ability)
-//              Ashar (v1.7: ores drop through OreDropper)
+//              Ashar (v1.7: ores drop through OreDropper, v1.8: rigged mobs fall over when they die)
 // Description: Base for every mob. Holds health, shows the health
 //              bar, dies at 0 (dropping its loot), and has helpers
 //              for finding the player. FollowMob and ShooterMob
@@ -17,26 +17,27 @@ using UnityEngine;
 
 public class Mob : MonoBehaviour
 {
-    //key details
     public MobData data;
     public float health;
 
     public System.Action onDied; //spawner counts kills with this
 
-    //player details
     protected Transform player;
-    protected float myRadius; //half the mob's width
+    protected float myRadius; //half the mobs width
     protected float playerRadius;
+
+    protected MobAnimator look;
 
     private MobHealthBar healthBar;
     private float slowMultiplier = 1f;
     private float slowUntil;
 
-    //STARTING PROCEDURES
+    //starting procedures
     public virtual void Init(MobData mobData, GameObject healthBarPrefab)
     {
         data = mobData;
         health = mobData.health;
+        look = GetComponent<MobAnimator>();
 
         GameObject p = GameObject.FindWithTag("Player");
         if (p != null)
@@ -46,12 +47,12 @@ public class Mob : MonoBehaviour
             playerRadius = pc != null ? pc.bounds.extents.x : 0.5f;
         }
 
-        Bounds bounds = ModelBounds();
+        Bounds bounds = ModelBounds(gameObject);
         myRadius = Mathf.Max(bounds.extents.x, bounds.extents.z);
 
         if (healthBarPrefab != null)
         {
-            //bar sits just above the model
+            //just above the model
             Vector3 pos = new Vector3(transform.position.x, bounds.max.y + 0.6f, transform.position.z);
             healthBar = Instantiate(healthBarPrefab, pos, Quaternion.identity, transform).GetComponent<MobHealthBar>();
         }
@@ -64,7 +65,7 @@ public class Mob : MonoBehaviour
         get { return data != null ? data.attackDamage : 0f; }
     }
 
-    //DAMAGE
+    //damage
     public virtual void TakeDamage(float amount)
     {
         health -= amount;
@@ -77,26 +78,27 @@ public class Mob : MonoBehaviour
         }
         if (health <= 0f)
         {
-            //DROP LOOT
+            //drop loot
             Vector3 feet = transform.position;
-            feet.y = ModelBounds().min.y;
+            feet.y = ModelBounds(gameObject).min.y;
             LootDropper.Drop(data, feet);
             if (!(this is BossMob))
-                OreDropper.Drop(feet, data.tier);   //ores, more from harder mobs
+                OreDropper.Drop(feet, data.tier);   //harder mobs drop more
             AchievementManager.Add(AchievementStat.MobsKilled, 1);
             SessionTracker.AddKill(data.displayName);
+            if (look != null)
+                look.Die();
             Destroy(gameObject);
         }
     }
 
-    //SLOW
+    //slow
     public void Slow(float multiplier, float seconds)
     {
         slowMultiplier = multiplier;
         slowUntil = Time.time + seconds;
     }
 
-    //HELPERS
     protected float SpeedMultiplier
     {
         get { return Time.time < slowUntil ? slowMultiplier : 1f; }
@@ -130,11 +132,16 @@ public class Mob : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(direction);
     }
 
-    Bounds ModelBounds()
+    //rigged mobs use their box collider for size
+    public static Bounds ModelBounds(GameObject mob)
     {
-        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        BoxCollider box = mob.GetComponent<MobAnimator>() != null ? mob.GetComponent<BoxCollider>() : null;
+        if (box != null)
+            return new Bounds(mob.transform.TransformPoint(box.center), Vector3.Scale(box.size, mob.transform.lossyScale));
+
+        Renderer[] renderers = mob.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0)
-            return new Bounds(transform.position, Vector3.one);
+            return new Bounds(mob.transform.position, Vector3.one);
 
         Bounds bounds = renderers[0].bounds;
         foreach (Renderer r in renderers)

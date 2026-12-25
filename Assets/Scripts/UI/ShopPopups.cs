@@ -10,8 +10,8 @@
 //              the bars in WeaponUpgradeUI and the SkillTreeUI nodes
 //              (Buy). Each pop-up
 //              is a GeneralPopUpWindow copy:
-//              Buy:     "Buy <item>",               button "Buy: <cost>"
-//              Refund:  "Refund <item>: <refund>",  button "Refund"
+//              Buy:     "Buy <item>",               button "BUY  <cost>"
+//              Refund:  "Refund <item>: <refund>",  button "REFUND"
 //              Goes on the shop's container (always active).
 // ============================================================
 
@@ -58,7 +58,7 @@ public class ShopPopups : MonoBehaviour
         card = from;
         consumable = null;
         buyAction = null;
-        Open(buy, "Buy " + card.item.displayName, "Buy: " + card.item.coinCost);
+        Open(buy, "Buy " + card.item.displayName, "BUY  " + card.item.coinCost);
     }
 
     public void OpenBuy(ConsumableCard from)
@@ -66,7 +66,7 @@ public class ShopPopups : MonoBehaviour
         consumable = from;
         card = null;
         buyAction = null;
-        Open(buy, "Buy " + consumable.item.displayName, "Buy: " + consumable.item.coinCost);
+        Open(buy, "Buy " + consumable.item.displayName, "BUY  " + consumable.item.coinCost);
     }
 
     //anything else (upgrades, skill nodes), tryBuy returns false if not enough coins
@@ -75,21 +75,21 @@ public class ShopPopups : MonoBehaviour
         buyAction = tryBuy;
         card = null;
         consumable = null;
-        Open(buy, "Buy " + name, "Buy: " + cost);
+        Open(buy, "Buy " + name, "BUY  " + cost);
     }
 
     public void OpenRefund(ConsumableCard from)
     {
         consumable = from;
         card = null;
-        Open(refund, "Refund " + consumable.item.displayName + ": " + consumable.item.RefundValue, "Refund");
+        Open(refund, "Refund " + consumable.item.displayName + ": " + consumable.item.RefundValue, "REFUND");
     }
 
     public void OpenRefund(ShopItemCard from)
     {
         card = from;
         consumable = null;
-        Open(refund, "Refund " + card.item.displayName + ": " + card.item.RefundValue, "Refund");
+        Open(refund, "Refund " + card.item.displayName + ": " + card.item.RefundValue, "REFUND");
     }
 
     void Open(ShopPopup popup, string title, string action)

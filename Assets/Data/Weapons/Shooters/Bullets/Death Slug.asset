@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f28944de6bf424395872a89e061d793, type: 3}
+  m_Name: Death Slug
+  m_EditorClassIdentifier: 
+  id: death_slug
+  displayName: Death Slug
+  coinCost: 400
+  levelRequired: 1
+  icon: {fileID: 21300000, guid: e95b0beac0cb4ba4b8b0029fba191b8a, type: 3}
+  unlocked: 0
+  model: {fileID: 8370683391660933523, guid: 44be225c2c64d6643bcb8d88fac134f1, type: 3}
+  bullet: 1
+  colour: {r: 0.7764706, g: 0.29411766, b: 1, a: 1}
+  distance: 50
+  size: 1.6
+  pierce: 2
+  rotationOffset: {x: 90, y: 0, z: 0}

@@ -1,9 +1,12 @@
 // ============================================================
 // Title:       Projectile
-// Version:     1.5
+// Version:     1.7
 // Written by:  Ashar
 // Updated by:  Ali (v1.4: pierce, shots that go through mobs,
 //              v1.5: raygun shots can show a LazerBolt with hit effects)
+//              Ashar (v1.6: hit effect, the fireball explodes. particles fade out after the shot ends,
+//              raygun shots show the lazer's own model inside the glow,
+//              v1.7: bullets, the same hit effects without the glow)
 // Description: Moves a fired lazer/special and deals damage on hit.
 //              Player shots hit everything except the player.
 //              Enemy shots (fromEnemy) hit the player and pass
@@ -14,10 +17,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-//radius 0 = hits one thing, radius > 0 = explodes
+//radius 0 hits one thing, more than 0 explodes
 public class Projectile : MonoBehaviour
 {
-    //shot stats
     private float damage;
     private float speed;
     private float radius;
@@ -26,11 +28,14 @@ public class Projectile : MonoBehaviour
     private bool fromEnemy;
     private int pierce;
     private Vector3 direction;
-    private readonly HashSet<Mob> hitMobs = new HashSet<Mob>();   //multi-collider mobs only get hit once
-    private LazerBolt bolt;          //raygun shots only, see AttachBolt
+    private readonly HashSet<Mob> hitMobs = new HashSet<Mob>();   //so each mob is only hit once
+    private GameObject hitEffect;    //plays where it hits
+    private LazerBolt bolt;          //raygun shots only
+    private bool showHits;
+    private Color hitColour;
+    private float hitSize = 1f;
 
-    //SPAWN
-    //used by the player and shooter mobs, pierce is player shots only
+    //fires a shot, used by the player and mobs
     public static Projectile Spawn(GameObject model, Vector3 position, Vector3 direction, float size, Vector3 rotationOffset,
                                    float speed, float damage, float distance, float radius, bool fromEnemy, int pierce = 0)
     {
@@ -41,7 +46,7 @@ public class Projectile : MonoBehaviour
         GameObject obj = Instantiate(model, position, rotation);
         obj.transform.localScale *= size;
 
-        //triggers + kinematic rb so it detects hits without being pushed
+        //detects hits without being pushed
         foreach (Collider c in obj.GetComponentsInChildren<Collider>())
             c.isTrigger = true;
 
@@ -61,16 +66,28 @@ public class Projectile : MonoBehaviour
         return p;
     }
 
-    //raygun shots: hide the lazer's model (its collider still hits) and show a
-    //glowing bolt with a trail in the lazer's colour, plus effects when it hits
-    public void AttachBolt(Color colour, float size)
+    //effect for when it lands
+    public void SetHitEffect(GameObject effect)
     {
-        foreach (Renderer r in GetComponentsInChildren<Renderer>())
-            r.enabled = false;
-        bolt = LazerBolt.Create(colour, size, transform.position, direction);
+        hitEffect = effect;
     }
 
-    //MOVEMENT
+    //glow and trail for raygun shots
+    public void AttachBolt(Color colour, float size)
+    {
+        bolt = LazerBolt.Create(colour, size, transform.position, direction);
+        SetHitLook(colour, size);
+    }
+
+    //bullets only get sparks where they land
+    public void SetHitLook(Color colour, float size)
+    {
+        showHits = true;
+        hitColour = colour;
+        hitSize = size;
+    }
+
+    //movement
     void Update()
     {
         float step = speed * Time.deltaTime;
@@ -81,20 +98,27 @@ public class Projectile : MonoBehaviour
         travelled += step;
         if (travelled >= maxDistance)
         {
-            if (bolt != null)
-                LazerImpact.Spawn(LazerImpact.Kind.Fizzle, transform.position, direction, bolt.Colour, bolt.Size);
-            Destroy(gameObject);
+            if (showHits)
+                LazerImpact.Spawn(LazerImpact.Kind.Fizzle, transform.position, direction, hitColour, hitSize);
+            End();
         }
     }
 
-    //the bolt's trail fades out on its own once the shot is gone
+    //ending
+    void End()
+    {
+        Effects.LetFade(gameObject);
+        Destroy(gameObject);
+    }
+
+    //lets the trail fade out
     void OnDestroy()
     {
         if (bolt != null)
             bolt.End();
     }
 
-    //where it hit and which way that surface faces
+    //where it hit and which way the surface faces
     Vector3 HitPoint(Collider other, out Vector3 normal)
     {
         normal = -direction;
@@ -107,18 +131,18 @@ public class Projectile : MonoBehaviour
         return transform.position;
     }
 
-    //hit effect for raygun shots (nothing for other projectiles)
+    //hit effect for gun shots
     void ShowHit(LazerImpact.Kind kind, Collider other)
     {
-        if (bolt == null)
+        if (!showHits)
             return;
         Vector3 point = HitPoint(other, out Vector3 normal);
         if (kind == LazerImpact.Kind.Mob)
-            normal = -direction;   //sparks spray back towards the shooter
-        LazerImpact.Spawn(kind, point, normal, bolt.Colour, bolt.Size);
+            normal = -direction;   //sparks fly back at the shooter
+        LazerImpact.Spawn(kind, point, normal, hitColour, hitSize);
     }
 
-    //HITS
+    //hits
     void OnTriggerEnter(Collider other)
     {
         if (other.GetComponentInParent<Projectile>() != null)
@@ -126,12 +150,11 @@ public class Projectile : MonoBehaviour
 
         if (fromEnemy)
         {
-            //enemy shots pass through mobs
             if (other.GetComponentInParent<Mob>() != null)
                 return;
             if (other.CompareTag("Player"))
                 Damage.Hit(other, damage);
-            Destroy(gameObject);
+            End();
             return;
         }
 
@@ -142,24 +165,24 @@ public class Projectile : MonoBehaviour
         {
             Damage.HitArea(transform.position, radius, damage);
             ShowHit(LazerImpact.Kind.Blast, other);
-            Destroy(gameObject);
+            Effects.Play(hitEffect, transform.position, Quaternion.identity, radius, 2f);
+            End();
             return;
         }
 
         Mob mob = other.GetComponentInParent<Mob>();
         if (mob != null && !hitMobs.Add(mob))
-            return;   //already hit another part of this mob
+            return;   //already hit this mob
 
         Damage.Hit(other, damage);
-        //mobs and other triggers get sparks, walls get a ring and a scorch mark
         ShowHit(mob != null || other.isTrigger ? LazerImpact.Kind.Mob : LazerImpact.Kind.Wall, other);
 
-        //pierce goes through mobs, walls still stop it
+        //pierce goes through mobs but not walls
         if (mob != null && pierce > 0)
         {
             pierce--;
             return;
         }
-        Destroy(gameObject);
+        End();
     }
 }

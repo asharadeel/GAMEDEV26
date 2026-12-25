@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f28944de6bf424395872a89e061d793, type: 3}
+  m_Name: Blue Tip Round
+  m_EditorClassIdentifier: 
+  id: blue_tip_round
+  displayName: Blue Tip Round
+  coinCost: 220
+  levelRequired: 1
+  icon: {fileID: 21300000, guid: dac8aca0c7d7cae42ac849714ad11aec, type: 3}
+  unlocked: 0
+  model: {fileID: 5205322534081387136, guid: d3b797a7c72bcf248bbe6ea70bbda419, type: 3}
+  bullet: 1
+  colour: {r: 0.24705882, g: 0.6627451, b: 1, a: 1}
+  distance: 50
+  size: 1.5
+  pierce: 1
+  rotationOffset: {x: 90, y: 0, z: 0}
