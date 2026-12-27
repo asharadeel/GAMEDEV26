@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // ai use: written with claude (anthropic) to move the game onto the input system package. owner: cthullu96
+// defend control added by Davud Jabiyev. ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 //
 // every control in the game lives here, made with the input system package
 // so the keys only need changing in one place and a gamepad works too
@@ -13,6 +14,7 @@ public static class GameInput
     public static readonly InputAction Sprint;
     public static readonly InputAction Jump;
     public static readonly InputAction Attack;
+    public static readonly InputAction Defend;         // added by Davud: hold C to block
 
     // camera
     public static readonly InputAction RotateCamera;   // hold to spin the camera
@@ -55,6 +57,7 @@ public static class GameInput
         Sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
         Jump = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
         Attack = Button("Attack", "<Mouse>/leftButton", "<Keyboard>/x", "<Gamepad>/rightTrigger");
+        Defend = Button("Defend", "<Keyboard>/c", "<Gamepad>/leftTrigger");
 
         RotateCamera = Button("RotateCamera", "<Mouse>/rightButton");
         Look = new InputAction("Look", InputActionType.Value, "<Mouse>/delta");
@@ -96,7 +99,7 @@ public static class GameInput
         Zoom.Enable();
         RotateCameraKeys.Enable();
         ZoomKeys.Enable();
-        foreach (InputAction a in new[] { Sprint, Jump, Attack, RotateCamera, Weapon1, Weapon2, Reload, AbilityQ, AbilityE,
+        foreach (InputAction a in new[] { Sprint, Jump, Attack, RotateCamera, Weapon1, Weapon2, Reload, AbilityQ, AbilityE, Defend,
                                           Interact, Inventory, Achievements, HideUI, Menu, Flashlight, AdminPanel })
             a.Enable();
         foreach (InputAction a in UseSlot)

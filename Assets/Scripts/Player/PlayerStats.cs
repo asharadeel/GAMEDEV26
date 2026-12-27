@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerStats
-// Version:     2.0
+// Version:     2.1
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: counts eating and drinking for achievements)
 //              Ashar (v1.5: armour takes damage before health, v1.6: +1 health a second while hunger is above 90,
@@ -8,6 +8,8 @@
 //              Ashar (v1.8: invincible flag for the admin panel)
 //              cthullu96 (v1.9: can't be hurt while dodging, set by the dash in PlayerController)
 //              Ashar (v2.0: health, stamina, food and thirst are full again at the start of every level)
+//              Davud Jabiyev (v2.1: blocking cuts damage before armour and pauses stamina regen, see PlayerDefend)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Survival: hunger, thirst, stamina, health and death.
 // ============================================================
 
@@ -56,6 +58,7 @@ public class PlayerStats : MonoBehaviour
     private float healthTimer;
     private float regenTimer;
     private PlayerArmor armor;
+    private PlayerDefend defend;
     private bool dead;
 
     //STARTING PROCEDURES
@@ -70,6 +73,10 @@ public class PlayerStats : MonoBehaviour
         armor = GetComponent<PlayerArmor>();
         if (armor == null)
             armor = gameObject.AddComponent<PlayerArmor>();
+            
+        defend = GetComponent<PlayerDefend>();
+        if (defend == null)
+            defend = gameObject.AddComponent<PlayerDefend>();
     }
 
     //SURVIVAL
@@ -99,7 +106,7 @@ public class PlayerStats : MonoBehaviour
 
         if (IsSprinting)
             profile.Stamina -= sprintCost * dt;
-        else
+        else if (!defend.IsBlocking)
             profile.Stamina += staminaRegen * dt;
 
         if (profile.Health <= 0f)
@@ -128,7 +135,7 @@ public class PlayerStats : MonoBehaviour
             FloatingText.Show(transform.position + Vector3.up * 0.5f, "Dodged!");
             return;
         }
-        amount = armor.Absorb(amount);   //shield first, the rest hits health
+        amount = armor.Absorb( defend.ReduceDamage(amount) ); // defend key first, then shield, the rest hits health
         profile.Health -= amount;
     }
 
