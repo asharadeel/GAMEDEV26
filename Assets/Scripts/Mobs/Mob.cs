@@ -1,10 +1,12 @@
 // ============================================================
 // Title:       Mob
-// Version:     1.8
+// Version:     1.9
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: drops loot on death, v1.5: counts kills for achievements)
 //              Ali (v1.6: can be slowed, used by the Ice ability)
 //              Ashar (v1.7: ores drop through OreDropper, v1.8: rigged mobs fall over when they die)
+//              Davud Jabiyev (v1.9: kills give weapon mastery xp)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Base for every mob. Holds health, shows the health
 //              bar, dies at 0 (dropping its loot), and has helpers
 //              for finding the player. FollowMob and ShooterMob
@@ -86,6 +88,7 @@ public class Mob : MonoBehaviour
                 OreDropper.Drop(feet, data.tier);   //harder mobs drop more
             AchievementManager.Add(AchievementStat.MobsKilled, 1);
             SessionTracker.AddKill(data.displayName);
+            WeaponMastery.AddKill(feet);
             if (look != null)
                 look.Die();
             Destroy(gameObject);

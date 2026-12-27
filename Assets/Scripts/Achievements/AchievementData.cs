@@ -1,7 +1,9 @@
 // ============================================================
 // Title:       AchievementData
-// Version:     1.0
+// Version:     1.1
 // Written by:  Davud Jabiyev
+// Updated by:  Davud Jabiyev (v1.1: weapon mastery stats)
+//              ai use: claude opus 5.6 (claude code) wrote the two mastery stat lines, owner Davud Jabiyev
 // Description: One achievement: a name, a description and a goal.
 //              The goal is reached when the matching stat
 //              (AchievementStat) gets to goal or higher.
@@ -16,7 +18,9 @@ public enum AchievementStat
     DrinksConsumed,     // only drinks consumed
     FoodEaten,          // only food consumed
     DropsMissed,        // tries to pick up with a full inventory
-    BossesKilled        // bosses the player defeated
+    BossesKilled,       // bosses the player defeated
+    MasteryLevels,      // mastery levels foreach weapon
+    WeaponsMastered     // weapons at max level mastery
 }
 
 // An achievement entry

@@ -1,7 +1,9 @@
 // ============================================================
 // Title:       SandWraithBoss
-// Version:     1.0
+// Version:     1.1
 // Written by:  cthullu96
+// Updated by:  Davud Jabiyev (v1.1: killing it gives weapon mastery xp)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Sekhara, Wraith of the Dunes, the level 3 boss.
 //              a hooded skull in a sand robe with four arms and four
 //              curved blades. it floats, glides round the player and
@@ -358,7 +360,7 @@ public class SandWraithBoss : Mob
             Destroy(barRoot);
         SetColliders(false);
         model.localScale = Vector3.one;
-
+        
         //rewards and counting, the same as any other mob
         if (onDied != null)
         {
@@ -371,8 +373,9 @@ public class SandWraithBoss : Mob
             SessionTracker.AddKill(data.displayName);
         }
         AchievementManager.Add(AchievementStat.MobsKilled, 1);
+        WeaponMastery.AddKill(transform.position);
         BossReward.Give(transform.position);
-
+        
         //slow motion while it comes apart into sand
         Time.timeScale = 0.3f;
         PlayerController.Shake(0.5f, 1.2f);

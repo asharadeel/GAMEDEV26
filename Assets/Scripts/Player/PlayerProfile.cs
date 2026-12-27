@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerProfile
-// Version:     2.9
+// Version:     3.0
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.6: portal piece and portal 2 progress)
 //              Ali (v2.0: coins, shooter upgrade bars,
@@ -10,11 +10,13 @@
 //              v2.6: new profiles start with 2 of each food/drink stored, v2.7: xp and levelling up,
 //              v2.8: level shards instead of the gold/purple keys,
 //              v2.9: how the professor looks, the ball colour is now the shirt colour)
+//              Davud Jabiyev (v3.0: weapon mastery xp)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Everything about the player that gets saved:
 //              name, passkey, shirt colour, look, creation date, stats,
 //              coins, owned items, item levels, shooter upgrades,
 //              skill tree, current inventory, portal progress,
-//              ores and armour.
+//              ores, armour and weapon mastery.
 // ============================================================
 
 using System.Collections;
@@ -125,6 +127,7 @@ public class PlayerProfile
     [SerializeField] private int inventorySlots = MaxInventorySlots;
 
     [SerializeField] private List<ItemCount> ores = new List<ItemCount>();
+    [SerializeField] private List<ItemCount> mastery = new List<ItemCount>();
     [SerializeField] private List<ItemCount> storedFood = new List<ItemCount>();   //food not in the backpack
     [SerializeField] private List<ItemCount> armor = new List<ItemCount>();  
     [SerializeField] private string equippedArmor = "";
@@ -465,6 +468,15 @@ public class PlayerProfile
     public void AddOre(string oreId, int amount)
     {
         AddCount(ores, oreId, amount);
+    }
+    
+    // mastery
+    public int GetMasteryXP(string weaponId) {
+        return GetCount(mastery, weaponId);
+    }
+    
+    public void AddMasteryXP(string weaponId, int amount) {
+        AddCount(mastery, weaponId, amount);
     }
 
     //false if there arent enough
