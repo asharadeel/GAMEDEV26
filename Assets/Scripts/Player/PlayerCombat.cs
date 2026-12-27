@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerCombat
-// Version:     2.7
+// Version:     2.8
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: capsule fist shows while punch is selected)
 //              Ali (v1.9: shooter magazine + reload, shooter upgrade bars,
@@ -13,7 +13,7 @@
 //              v2.5: the professor holds the gun, punches, kicks and swings, no more floating fist,
 //              v2.6: guns with their own model (AK67, Deathmachine), barrels that spin up
 //              before they fire, bullets as well as lazers)
-//              Davud Jabiyev (v2.7: no attacking while blocking)
+//              Davud Jabiyev (v2.7: no attacking while blocking, v2.8: weapon mastery adds damage)
 //              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Aiming, weapon slots and attacking. Each weapon
 //              uses the stats of its current upgrade level.
@@ -133,7 +133,7 @@ public class PlayerCombat : MonoBehaviour
             //counts from when the shot was due so fast guns dont lose shots
             float interval = 1f / ProfileManager.GetStat(gun, ShooterStat.FireRate);
             nextAttackTime = Mathf.Max(nextAttackTime, Time.time - Time.deltaTime) + interval;
-            Fire(lazer, ProfileManager.GetStat(gun, ShooterStat.BulletSpeed), ProfileManager.GetStat(gun, ShooterStat.Damage));
+            Fire(lazer, ProfileManager.GetStat(gun, ShooterStat.BulletSpeed), ProfileManager.GetStat(gun, ShooterStat.Damage) * WeaponMastery.DamageMultiplier(gun.id));
             Effects.Release(transform);
             if (heldGun != null)
                 heldGun.OnFire(LazerColour(lazer), interval);
@@ -333,7 +333,7 @@ public class PlayerCombat : MonoBehaviour
     {
         Vector3 centre = transform.position + aimDirection * (PlayerRadius() + melee.radius * 0.5f);
 
-        Damage.HitArea(centre, melee.radius, melee.damage);
+        Damage.HitArea(centre, melee.radius, melee.damage * WeaponMastery.DamageMultiplier(weapon.id));
 
         if (body != null)
             body.Attack(weapon.move, melee.fireRate);
