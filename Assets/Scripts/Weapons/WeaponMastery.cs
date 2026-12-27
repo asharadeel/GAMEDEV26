@@ -1,11 +1,12 @@
 // ============================================================
 // Title:       WeaponMastery
-// Version:     1.0
+// Version:     1.1
 // Written by:  Davud Jabiyev
 //              ai use: claude opus 5.6 (claude code) used for planning, a code outline to fill in and debugging, owner Davud Jabiyev
 // Description: Weapons get better the more they're used. Every kill
 //              gives 1 xp to the weapon in use, and enough xp raises
-//              its mastery level. DamageMultiplier gives the damage
+//              its mastery level and counts towards achievements.
+//              DamageMultiplier gives the damage
 //              bonus for that level. The xp is saved in PlayerProfile.
 //              Separate from the upgrades bought with coins.
 // ============================================================
@@ -55,6 +56,13 @@ public static class WeaponMastery
         if (after > before)
         {
             FloatingText.Show(position, "Weapon mastery "+after+"!");
+            
+            // increment mastery achievements
+            AchievementManager.Add(AchievementStat.MasteryLevels, 1);
+            if (after == MaxLevel)
+            {
+                AchievementManager.Add(AchievementStat.WeaponsMastered, 1);
+            }
         }
     }
 }

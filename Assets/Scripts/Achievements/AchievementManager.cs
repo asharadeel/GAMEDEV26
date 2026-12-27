@@ -1,8 +1,10 @@
 // ============================================================
 // Title:       AchievementManager
-// Version:     1.1
+// Version:     1.2
 // Written by:  Davud Jabiyev
 // Updated by:  Ashar (v1.1: one save per profile)
+//              Davud Jabiyev (v1.2: weapon mastery achievements)
+//              ai use: claude opus 5.6 (claude code) wrote the two mastery achievement lines, owner Davud Jabiyev
 // Description: Keeps a counter for each AchievementStat and unlocks
 //              achievements when their goal is reached. Other scripts
 //              just call AchievementManager.Add(stat, 1) when
@@ -75,6 +77,10 @@ public static class AchievementManager
         // Full inventory
         All.Add(new AchievementData("full1", "Bag Full", "Try to pick up with a full inventory", AchievementStat.DropsMissed, 1));
         All.Add(new AchievementData("full5", "Pack Mule", "Walk over 5 pickups with a full inventory", AchievementStat.DropsMissed, 5));
+        
+        // Weapon Mastery
+        All.Add(new AchievementData("mastery1", "Getting the Hang of It", "Gain 1 weapon mastery level", AchievementStat.MasteryLevels, 1));
+        All.Add(new AchievementData("mastery5", "Weapon Master", "Reach mastery level 5 with a weapon", AchievementStat.WeaponsMastered, 1));
     }
 
     // Loads in saved progress from the file
