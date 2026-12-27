@@ -1,11 +1,11 @@
 // ============================================================
 // Title:       PlayerDefend
-// Version:     1.0
+// Version:     1.1
 // Written by:  Davud Jabiyev
 //              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Hold C (or the left trigger) to block. Blocking cuts
-//              the damage taken and uses up stamina, and ends when
-//              the key is let go or stamina runs out.
+//              the damage taken, slows movement and uses up stamina,
+//              and ends when the key is let go or stamina runs out.
 //              PlayerStats adds this to the player by itself.
 // ============================================================
 
@@ -18,6 +18,7 @@ public class PlayerDefend : MonoBehaviour
     public bool IsBlocking { get; private set; }
     public float damageMultiplier = 0.3f;
     public int staminaPerSecond = 20;
+    public float moveMultiplier = 0.5f; // speed multiplier while blocking
     private PlayerStats stats;
     
     
