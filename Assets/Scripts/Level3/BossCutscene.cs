@@ -1,8 +1,9 @@
 // ============================================================
 // Title:       BossCutscene
-// Version:     1.0
+// Version:     1.1
 // Written by:  cthullu96
 // Updated by:  Ashar (beating the boss saves Level 2 as finished, for the white hub portal)
+//              cthullu96 (v1.1: the boss drops the level 3 shard)
 // Description: the boss room's opening scene and what happens after
 //              the fight. walk into the room and:
 //              1. bars rise behind you, you can't move, the camera
@@ -55,6 +56,7 @@ public class BossCutscene : MonoBehaviour
     public Transform gate;              //bars over the way in
     public float gateDrop = 4.6f;
     public GameObject returnPortal;     //rises out of the floor when the boss dies
+    public GameObject shardModel;       //the level 3 shard model, dropped when the boss dies
     public float cutsceneZoom = 15f;
 
     [Header("Text")]
@@ -297,6 +299,26 @@ public class BossCutscene : MonoBehaviour
     }
 
     //AFTER THE FIGHT
+    //drops the shard where the boss fell, away from the portal
+    void DropShard()
+    {
+        Vector3 at = boss.transform.position;
+        at.y = bossLand.position.y;
+        if (returnPortal != null)
+        {
+            Vector3 portal = returnPortal.transform.parent.TransformPoint(portalUp);
+            Vector3 away = Flat(at - portal);
+            if (away.magnitude < 4f)
+                at = new Vector3(portal.x, at.y, portal.z) + (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.back) * 4f;
+        }
+        Vector3 centre = boss.arenaCentre != null ? boss.arenaCentre.position : bossLand.position;
+        Vector3 off = at - centre;
+        off.x = Mathf.Clamp(off.x, -boss.arenaHalfSize.x + 2f, boss.arenaHalfSize.x - 2f);
+        off.z = Mathf.Clamp(off.z, -boss.arenaHalfSize.y + 2f, boss.arenaHalfSize.y - 2f);
+        at = new Vector3(centre.x + off.x, at.y, centre.z + off.z);
+        BossShard.Spawn(shardModel, at);
+    }
+
     IEnumerator WaitForEnd()
     {
         while (!boss.IsDead)
@@ -311,8 +333,9 @@ public class BossCutscene : MonoBehaviour
         }
         StartCoroutine(MoveGate(false));
         StartCoroutine(Torches(1f, 2f));
-        Title("LEVEL 3 COMPLETE");
-        Level3Manager.Banner("A portal back to the Hub has opened");
+        Title("LEVEL 2 COMPLETE");
+        DropShard();
+        Level3Manager.Banner("Sekhara dropped a shard. A portal back to the Hub has opened");
         if (returnPortal != null)
         {
             returnPortal.SetActive(true);

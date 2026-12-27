@@ -1,12 +1,13 @@
 // ============================================================
 // Title:       PlayerAbilities
-// Version:     1.4
+// Version:     1.5
 // Written by:  Ali
 // Updated by:  cthullu96 (v1.1: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
 //              cthullu96 (v1.2: E turns a level 3 mirror instead when you're next to one)
 //              Ashar (v1.3: explosion, ice burst and lightning strike effects, red glow on release,
 //              v1.4: the player throws an arm out to cast)
+//              cthullu96 (v1.5: each power used costs some food and thirst)
 // Description: Uses the abilities equipped on Q and E (picked in
 //              the Hub's Inventory), each with its own cooldown.
 //              Stats come from the ability plus its unlocked skill
@@ -31,12 +32,14 @@ public class PlayerAbilities : MonoBehaviour
 
     private PlayerCombat combat;
     private PlayerModel body;
+    private PlayerStats stats;
     private readonly Dictionary<string, float> readyAt = new Dictionary<string, float>();   // ability id -> time it can be used again
 
     void Start()
     {
         combat = GetComponent<PlayerCombat>();
         body = GetComponentInChildren<PlayerModel>();
+        stats = GetComponent<PlayerStats>();
     }
 
     void Update()
@@ -74,6 +77,8 @@ public class PlayerAbilities : MonoBehaviour
             Effects.Release(transform);
             if (body != null)
                 body.Cast();
+            if (stats != null)
+                stats.UsedPower();
             readyAt[ability.id] = Time.time + Mathf.Max(0.5f, ProfileManager.GetStat(ability, AbilityStat.Cooldown));
         }
     }

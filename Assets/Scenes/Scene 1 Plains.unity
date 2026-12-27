@@ -25395,7 +25395,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb58fff71d0f3a14998986bbb3f93682, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  interval: 20
+  interval: 30
   maxAlive: 5
   minDistance: 6
   maxDistance: 14
@@ -120523,10 +120523,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68b4e8db44fca6443b4e512c016167a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hungerDropEvery: 5
-  thirstDropEvery: 5
+  hungerDropEvery: 2.5
+  thirstDropEvery: 2
   lowLevel: 25
-  healthDropEvery: 8
+  healthDropEvery: 2
   wellFedLevel: 90
   regenEvery: 1
   sprintCost: 20
@@ -162772,7 +162772,7 @@ MonoBehaviour:
     4-9
     - Eat / drink from inventory (0 = armour)
 
-    I - Inventory
+    I - Bag (stored food and drink)
 
     J - Achievements
 
