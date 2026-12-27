@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerStats
-// Version:     2.1
+// Version:     2.2
 // Written by:  Ashar
 // Updated by:  Davud Jabiyev (v1.4: counts eating and drinking for achievements)
 //              Ashar (v1.5: armour takes damage before health, v1.6: +1 health a second while hunger is above 90,
@@ -10,6 +10,8 @@
 //              Ashar (v2.0: health, stamina, food and thirst are full again at the start of every level)
 //              cthullu96 (v2.1: faster food and thirst, stamina and powers use them up,
 //              empty bars hurt you)
+//              Davud Jabiyev (v2.2: blocking cuts damage before armour and pauses stamina regen, see PlayerDefend)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Survival: hunger, thirst, stamina, health and death.
 // ============================================================
 
@@ -68,6 +70,7 @@ public class PlayerStats : MonoBehaviour
     private float lastStamina;
     private bool warnedHunger, warnedThirst;
     private PlayerArmor armor;
+    private PlayerDefend defend;
     private bool dead;
 
     //STARTING PROCEDURES
@@ -86,6 +89,10 @@ public class PlayerStats : MonoBehaviour
         armor = GetComponent<PlayerArmor>();
         if (armor == null)
             armor = gameObject.AddComponent<PlayerArmor>();
+            
+        defend = GetComponent<PlayerDefend>();
+        if (defend == null)
+            defend = gameObject.AddComponent<PlayerDefend>();
     }
 
     //SURVIVAL
@@ -124,7 +131,7 @@ public class PlayerStats : MonoBehaviour
         float before = profile.Stamina;
         if (IsSprinting)
             profile.Stamina -= sprintCost * dt;
-        else
+        else if (!defend.IsBlocking)
             profile.Stamina += staminaRegen * dt;
         used += Mathf.Max(0f, before - profile.Stamina);
         lastStamina = profile.Stamina;
@@ -179,7 +186,7 @@ public class PlayerStats : MonoBehaviour
             FloatingText.Show(transform.position + Vector3.up * 0.5f, "Dodged!");
             return;
         }
-        amount = armor.Absorb(amount);   //shield first, the rest hits health
+        amount = armor.Absorb( defend.ReduceDamage(amount) ); // defend key first, then shield, the rest hits health
         profile.Health -= amount;
     }
 

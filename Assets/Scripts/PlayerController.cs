@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerController
-// Version:     2.4
+// Version:     2.5
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: input system package)
 //              ai use: input system change written with claude (anthropic), owner cthullu96
@@ -11,6 +11,8 @@
 //              cthullu96 (v2.2: double tap shift to dash, cutscene lock and camera framing for cutscenes)
 //              Ashar (v2.3: the player's body is smoothed between physics steps so movement isn't jerky,
 //              v2.4: the professor model shows instead of the ball, the ball is only the hitbox)
+//              Davud Jabiyev (v2.5: slower movement while blocking)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: WASD movement, jump, sprint, dash and the follow camera.
 //              Double tap Shift to dash: a quick burst that costs
 //              stamina, you can't be hurt for a moment (PlayerStats).
@@ -95,6 +97,7 @@ public class PlayerController : MonoBehaviour
     private Rigidbody rb;
     private Collider col;
     private PlayerStats stats;
+    private PlayerDefend defend;
     private PlayerModel model;
     private Vector3 input;
     private bool sprintHeld;
@@ -119,6 +122,7 @@ public class PlayerController : MonoBehaviour
         rb.interpolation = RigidbodyInterpolation.Interpolate;   //smooths movement between physics steps
         col = GetComponent<Collider>();
         stats = GetComponent<PlayerStats>();
+        defend = GetComponent<PlayerDefend>();
         rb.freezeRotation = true; //stops it spinning from collisions
 
         model = GetComponentInChildren<PlayerModel>();
@@ -254,6 +258,11 @@ public class PlayerController : MonoBehaviour
         stats.IsSprinting = sprintHeld && input != Vector3.zero && stats.Profile.Stamina > 0f;
         if (stats.IsSprinting)
             speed *= sprintMultiplier;
+        
+        // blocking slows player (can still sprint to compensate)
+        if (defend.IsBlocking) {
+            speed *= defend.moveMultiplier;
+        }
 
         rb.velocity = new Vector3(input.x * speed, rb.velocity.y, input.z * speed); //keep y for gravity
     }

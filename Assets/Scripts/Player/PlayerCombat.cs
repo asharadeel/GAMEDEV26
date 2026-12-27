@@ -1,6 +1,6 @@
 // ============================================================
 // Title:       PlayerCombat
-// Version:     2.6
+// Version:     2.7
 // Written by:  Ashar
 // Updated by:  cthullu96 (v1.7: capsule fist shows while punch is selected)
 //              Ali (v1.9: shooter magazine + reload, shooter upgrade bars,
@@ -13,6 +13,8 @@
 //              v2.5: the professor holds the gun, punches, kicks and swings, no more floating fist,
 //              v2.6: guns with their own model (AK67, Deathmachine), barrels that spin up
 //              before they fire, bullets as well as lazers)
+//              Davud Jabiyev (v2.7: no attacking while blocking)
+//              ai use: claude opus 5.6 (claude code) used for planning, small code examples and debugging, owner Davud Jabiyev
 // Description: Aiming, weapon slots and attacking. Each weapon
 //              uses the stats of its current upgrade level.
 // ============================================================
@@ -35,6 +37,7 @@ public class PlayerCombat : MonoBehaviour
     public float arrowSpin = 0f;        //extra turn if the image doesnt point up
 
     private PlayerStats stats;
+    private PlayerDefend defend;
     private PlayerModel body;
     private HeldGun heldGun;                 //gun in use
     private readonly Dictionary<ShooterData, HeldGun> guns = new Dictionary<ShooterData, HeldGun>();
@@ -62,6 +65,7 @@ public class PlayerCombat : MonoBehaviour
     void Start()
     {
         stats = GetComponent<PlayerStats>();
+        defend = GetComponent<PlayerDefend>();
         if (cam == null)
             cam = Camera.main;
 
@@ -97,7 +101,7 @@ public class PlayerCombat : MonoBehaviour
 
         //dont shoot when clicking ui
         bool clickOnUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-        bool attacking = GameInput.Attack.IsPressed() && !clickOnUI;
+        bool attacking = GameInput.Attack.IsPressed() && !clickOnUI && !defend.IsBlocking;
         UpdateSpin(attacking);
         if (attacking)
             Attack();
