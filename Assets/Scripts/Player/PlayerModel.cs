@@ -1,8 +1,9 @@
 // ============================================================
 // Title:       PlayerModel
-// Version:     1.1
+// Version:     1.2
 // Written by:  Ashar
 // Updated by:  Ashar (v1.1: holds any HeldGun, not just the raygun)
+//              cthullu96 (v1.2: keeps the feet on the floor when the walking clips are missing)
 // Description: Moves the professor (Models/Player/Player_Model, a
 //              child of the Player). The Player's ball is still
 //              there as the hitbox, just not drawn.
@@ -27,6 +28,9 @@ public class PlayerModel : MonoBehaviour
     [Header("Parts")]
     public Transform hand;               //right hand
 
+    [Header("Feet")]
+    public float ankleHeight = 0.08f;    //how far the ankles sit above the floor
+
     //where the gun is held, right, up, forward
     public static readonly Vector3 GunHold = new Vector3(0.15f, 0.5f, 0.3f);
 
@@ -39,6 +43,10 @@ public class PlayerModel : MonoBehaviour
     private MeleeData heldFor;
     private Vector3 lookDirection = Vector3.forward;
     private float airTime;
+    private Vector3 restPosition;        //where the model normally sits
+    private Transform leftFoot, rightFoot;
+    private float lifted;
+    private bool warnedNoClips;
 
     static readonly int MoveX = Animator.StringToHash("MoveX");
     static readonly int MoveZ = Animator.StringToHash("MoveZ");
@@ -57,6 +65,12 @@ public class PlayerModel : MonoBehaviour
         controller = GetComponentInParent<PlayerController>();
         combat = GetComponentInParent<PlayerCombat>();
         body = GetComponentInParent<Rigidbody>();
+        restPosition = transform.localPosition;
+        if (animator.isHuman)
+        {
+            leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+        }
     }
 
     //gun for the hands to hold
@@ -107,6 +121,31 @@ public class PlayerModel : MonoBehaviour
         animator.SetBool(Grounded, airTime < (body.velocity.y > 1.5f ? 0.02f : 0.15f));
 
         UpdateMelee();
+    }
+
+    //without the walking animations the legs sink into the floor,
+    //so this lifts the model until the feet touch the floor
+    void LateUpdate()
+    {
+        if (leftFoot == null || rightFoot == null)
+            return;
+
+        float lift = 0f;
+        if (animator.GetCurrentAnimatorClipInfoCount(0) == 0)
+        {
+            if (!warnedNoClips)
+            {
+                warnedNoClips = true;
+                Debug.LogWarning("player walking clips are missing: import Human Basic Motions FREE (PROJECT_NOTES.md > Asset packs). keeping the feet on the floor for now");
+            }
+            float lowest = Mathf.Min(leftFoot.position.y, rightFoot.position.y) - transform.position.y;
+            lift = Mathf.Max(0f, ankleHeight - lowest);
+        }
+
+        if (Mathf.Approximately(lift, lifted))
+            return;
+        lifted = lift;
+        transform.localPosition = restPosition + Vector3.up * lift;
     }
 
     //fists up for punch, bat in the hand for swing

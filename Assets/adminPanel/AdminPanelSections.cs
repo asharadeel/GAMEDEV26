@@ -180,7 +180,7 @@ public partial class AdminPanel
     //level 3 controls
     void Level3Section()
     {
-        Header("Level 3");
+        Header("Level 2 (desert)");
         Level3Manager level = Level3Manager.Instance;
         if (level == null)
         {
@@ -198,6 +198,12 @@ public partial class AdminPanel
             Note("Back to desert puts the treasure back so the trap works again");
         }
         SliderRow("Torch brightness (x)", 0f, 3f, () => TorchFlicker.brightness, v => TorchFlicker.brightness = v, "0.00");
+        SliderRow("Desert thirst speed (x)", 0.1f, 5f, () => level.desertThirst, v =>
+        {
+            level.desertThirst = v;
+            if (!level.InDungeon)
+                PlayerStats.thirstMultiplier = v;
+        }, "0.00");
 
         SubHeader("Dungeon");
         Info(() => "Keys held " + DungeonKeys.Held + ", found " + DungeonKeys.Found + "/" + level.keysNeeded);
@@ -231,6 +237,13 @@ public partial class AdminPanel
         Buttons(("Boss health 10", () => { if (boss.Fighting) boss.health = 10f; }),
                 ("Boss full health", () => { if (boss.Fighting) boss.health = boss.MaxHealth; }));
         Note("The cutscene starts when you walk into the boss room. Skip to the fight jumps past it");
+        Info(() => BossShard.Current == null ? "Level 3 shard: not dropped yet" : BossShard.Current.Collected ? "Level 3 shard: picked up" : "Level 3 shard: on the floor");
+        Buttons(("Drop the Level 3 shard here", () =>
+        {
+            if (stats != null)
+                BossShard.Spawn(cutscene.shardModel, stats.transform.position + Vector3.forward * 3f + Vector3.down * 0.5f);
+        }));
+        Note("Sekhara drops it when he dies. Picking it up gives the shard, the Level 3 portal in the Hub opens with it (Portals section has the flags)");
     }
 
     //puts the player just inside a dungeon room
@@ -394,6 +407,11 @@ public partial class AdminPanel
                 {
                     P.Hunger = 20f;   //low enough to drain health
                     P.Thirst = 20f;
+                }),
+                ("Food/thirst 0", () =>
+                {
+                    P.Hunger = 0f;    //empty, health drops
+                    P.Thirst = 0f;
                 }));
 
         SubHeader("Damage tests");
@@ -607,12 +625,21 @@ public partial class AdminPanel
         SubHeader("Seconds per -1 / +1");
         SliderRow("Food drop", 0.1f, 30f, () => stats.hungerDropEvery, v => stats.hungerDropEvery = v, "0.0");
         SliderRow("Thirst drop", 0.1f, 30f, () => stats.thirstDropEvery, v => stats.thirstDropEvery = v, "0.0");
-        SliderRow("Health drop", 0.1f, 30f, () => stats.healthDropEvery, v => stats.healthDropEvery = v, "0.0");
+        SliderRow("Starving hit", 0.1f, 30f, () => stats.healthDropEvery, v => stats.healthDropEvery = v, "0.0");
         SliderRow("Health regen", 0.1f, 10f, () => stats.regenEvery, v => stats.regenEvery = v, "0.0");
+        SliderRow("Starving damage", 0f, 20f, () => stats.starveDamage, v => stats.starveDamage = v, "0.0");
+        Note("An empty food or thirst bar hits for Starving damage every Starving hit seconds (each empty bar counts), until you eat or drink");
+        SubHeader("Using stamina and powers");
+        SliderRow("Food per stamina", 0f, 0.5f, () => stats.hungerPerStamina, v => stats.hungerPerStamina = v, "0.00");
+        SliderRow("Thirst per stamina", 0f, 0.5f, () => stats.thirstPerStamina, v => stats.thirstPerStamina = v, "0.00");
+        SliderRow("Food per power", 0f, 20f, () => stats.powerHunger, v => stats.powerHunger = v, "0.0");
+        SliderRow("Thirst per power", 0f, 20f, () => stats.powerThirst, v => stats.powerThirst = v, "0.0");
+        SliderRow("Thirst speed (x, hot places)", 0.1f, 5f, () => PlayerStats.thirstMultiplier, v => PlayerStats.thirstMultiplier = v, "0.00");
+        Note("Sprinting a full stamina bar costs about 4 food and 6 thirst. The desert sets the thirst speed to 1.5, the dungeon back to 1");
         SubHeader("Levels");
         SliderRow("Low level", 0f, Max, () => stats.lowLevel, v => stats.lowLevel = v, "0", true);
         SliderRow("Well fed level", 0f, Max, () => stats.wellFedLevel, v => stats.wellFedLevel = v, "0", true);
-        Note("Food or thirst at Low level drains health, food above Well fed regens it");
+        Note("Food or thirst at Low level shows a warning, food above Well fed regens health");
         SubHeader("Stamina per second");
         SliderRow("Sprint cost", 0f, 100f, () => stats.sprintCost, v => stats.sprintCost = v, "0");
         SliderRow("Stamina regen", 0f, 100f, () => stats.staminaRegen, v => stats.staminaRegen = v, "0");

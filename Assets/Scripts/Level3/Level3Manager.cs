@@ -1,8 +1,9 @@
 // ============================================================
 // Title:       Level3Manager
-// Version:     1.0
+// Version:     1.1
 // Written by:  cthullu96
 // Updated by:  Ashar (the desert is Level 2 now: title and complete text)
+//              cthullu96 (v1.1: the desert heat drains thirst faster, the dungeon is cool)
 // Description: runs level 3 (the desert). the player starts in
 //              the desert, the SandTrap pulls them under the sand
 //              and EnterDungeon() moves them down to the dungeon.
@@ -41,6 +42,7 @@ public class Level3Manager : MonoBehaviour
     public DayNight dayNight;
     public Color desertAmbient = new Color(0.62f, 0.55f, 0.45f);
     public Color desertBackground = new Color(0.82f, 0.72f, 0.55f);
+    public float desertThirst = 1.5f;   //thirst drains faster in the desert
 
     [Header("Dungeon look")]
     public Color dungeonAmbient = new Color(0.16f, 0.13f, 0.11f);
@@ -229,7 +231,9 @@ public class Level3Manager : MonoBehaviour
         if (bossCutscene != null && bossCutscene.Started)
         {
             if (bossCutscene.Finished)
-                return "Level 2 complete! Take the portal back to the Hub";
+                return BossShard.Current != null && !BossShard.Current.Collected
+                    ? "Pick up the Level 3 shard Sekhara dropped"
+                    : "Level 2 complete! Take the portal back to the Hub";
             if (bossCutscene.FightActive && bossCutscene.boss != null)
                 return "Defeat " + bossCutscene.boss.bossName + ", " + bossCutscene.boss.bossTitle;
             return "";
@@ -285,6 +289,7 @@ public class Level3Manager : MonoBehaviour
     //sun and sky for the desert, dark and torch lit for the dungeon
     void ApplyLook(bool dungeon)
     {
+        PlayerStats.thirstMultiplier = dungeon ? 1f : desertThirst;
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = dungeon ? dungeonAmbient : desertAmbient;
 
